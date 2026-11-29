@@ -14,7 +14,8 @@
         "man",
         "likes-stink",
         "gym",
-        "dacha"
+        "dacha",
+        "sd"
       ],
       "events": [
         "shallow-grave",
@@ -546,7 +547,8 @@
         "man",
         "gym",
         "mustache",
-        "dacha"
+        "dacha",
+        "sd"
       ],
       "events": [
         "shallow-grave",
@@ -929,7 +931,8 @@
         "offline-goth",
         "orthodox",
         "alcoholic",
-        "metal"
+        "metal",
+        "sd"
       ],
       "events": [
         "shallow-grave"
