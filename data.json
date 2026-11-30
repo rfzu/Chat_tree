@@ -15,7 +15,8 @@
         "likes-stink",
         "gym",
         "dacha",
-        "sd"
+        "sd",
+        "kozlobar"
       ],
       "events": [
         "shallow-grave",
@@ -87,7 +88,8 @@
         "metal",
         "aspid-fan",
         "sber",
-        "philosopher"
+        "philosopher",
+        "kozlobar"
       ],
       "events": [
         "gothic-brawl",
@@ -114,7 +116,8 @@
         "goth-king",
         "metal",
         "alcoholic",
-        "man"
+        "man",
+        "kozlobar"
       ],
       "events": [
         "gothic-brawl",
@@ -331,7 +334,8 @@
         "troll-hater",
         "psychologist",
         "censorship",
-        "sd"
+        "sd",
+        "kozlobar"
       ],
       "events": [
         "shallow-grave",
@@ -357,7 +361,8 @@
         "scooter",
         "belyashi",
         "sber",
-        "slav-founder"
+        "slav-founder",
+        "kozlobar"
       ],
       "events": [
         "gothic-brawl",
@@ -480,7 +485,8 @@
         "gym",
         "belyashi",
         "sber",
-        "perfumer"
+        "perfumer",
+        "kozlobar"
       ],
       "events": [
         "china-trip",
@@ -551,7 +557,8 @@
         "gym",
         "mustache",
         "dacha",
-        "sd"
+        "sd",
+        "kozlobar"
       ],
       "events": [
         "shallow-grave",
@@ -609,7 +616,8 @@
         "aspid-song",
         "italian",
         "belyashi",
-        "perfumer"
+        "perfumer",
+        "kozlobar"
       ],
       "events": [
         "bar-fight",
@@ -935,7 +943,8 @@
         "orthodox",
         "alcoholic",
         "metal",
-        "sd"
+        "sd",
+        "kozlobar"
       ],
       "events": [
         "shallow-grave"
@@ -984,7 +993,8 @@
         "goth",
         "alcoholic",
         "slav-expelled",
-        "bulk"
+        "bulk",
+        "kozlobar"
       ],
       "events": [
         "gothic-brawl",
@@ -1418,6 +1428,11 @@
       "id": "philosopher",
       "label": "философ",
       "text": "Философы оценивают друг друга на +1."
+    },
+    {
+      "id": "kozlobar",
+      "label": "Козлобар",
+      "text": "Легендарный бар, воспетый в песне ASPID: место, с которого начался путь Эльвиры в Москве, место, в котором все собирались и пили, дефолтный respawn для многих Славян. Проиграл войну коммерции, но навсегда останется в нашей памяти, как и другие давно ушедшие места вроде клуба Relax или гот-бара Bad Crown. RIP, прекрасный бар: ты был хорош, а твоя подворотня — ещё лучше. СВД и Эльвира в нём стали относиться друг к другу на +1."
     }
   ],
   "traitRules": [
@@ -3129,6 +3144,20 @@
       "score": 1,
       "reason": "за ипу на Сказке",
       "event": "skazka"
+    },
+    {
+      "from": "17",
+      "to": "32",
+      "score": 1,
+      "reason": "Козлобар",
+      "trait": "kozlobar"
+    },
+    {
+      "from": "32",
+      "to": "17",
+      "score": 1,
+      "reason": "Козлобар",
+      "trait": "kozlobar"
     }
   ],
   "bondPerks": [
