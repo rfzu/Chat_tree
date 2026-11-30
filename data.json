@@ -684,7 +684,8 @@
         "psychologist",
         "anarchist",
         "orthodox",
-        "sd"
+        "sd",
+        "grim-party"
       ],
       "events": [
         "gothic-brawl",
@@ -1363,6 +1364,11 @@
       "id": "grim-founder",
       "label": "основатель Grim Party",
       "text": "Создатель лучшей тусы своего времени, организатор кучи походов и вылазок на заброшки. Все, кто застал эти времена, уважают и ценят его на +1. Обратно это само не идёт."
+    },
+    {
+      "id": "grim-party",
+      "label": "Grim Party",
+      "text": "Застал тусовку Grim Party. Уважает основателя Даню на +1."
     },
     {
       "id": "anarchist",
@@ -2962,7 +2968,7 @@
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "10",
