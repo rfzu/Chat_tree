@@ -16,7 +16,8 @@
         "gym",
         "dacha",
         "sd",
-        "kozlobar"
+        "kozlobar",
+        "grim-party"
       ],
       "events": [
         "shallow-grave",
@@ -89,7 +90,8 @@
         "aspid-fan",
         "sber",
         "philosopher",
-        "kozlobar"
+        "kozlobar",
+        "grim-party"
       ],
       "events": [
         "gothic-brawl",
@@ -118,7 +120,8 @@
         "metal",
         "alcoholic",
         "man",
-        "kozlobar"
+        "kozlobar",
+        "grim-party"
       ],
       "events": [
         "gothic-brawl",
@@ -154,7 +157,8 @@
         "unemployed",
         "rot-founder",
         "likes-lovelace",
-        "twins"
+        "twins",
+        "grim-party"
       ],
       "events": [
         "shallow-grave",
@@ -236,7 +240,8 @@
         "stalker",
         "man",
         "driver",
-        "bdsm"
+        "bdsm",
+        "grim-party"
       ]
     },
     {
@@ -252,7 +257,8 @@
         "likes-lovelace",
         "twins",
         "sd",
-        "bdsm"
+        "bdsm",
+        "grim-party"
       ],
       "events": [
         "technotatu",
@@ -315,7 +321,8 @@
         "bulk",
         "sends-dickpics",
         "stalker",
-        "scooter"
+        "scooter",
+        "grim-party"
       ],
       "events": [
         "ment-ny",
@@ -368,7 +375,8 @@
         "belyashi",
         "sber",
         "slav-founder",
-        "kozlobar"
+        "kozlobar",
+        "grim-party"
       ],
       "events": [
         "gothic-brawl",
@@ -389,7 +397,8 @@
         "man",
         "driver",
         "astronomer",
-        "anime"
+        "anime",
+        "grim-party"
       ],
       "events": [
         "olegovich-bday",
@@ -493,7 +502,8 @@
         "belyashi",
         "sber",
         "perfumer",
-        "kozlobar"
+        "kozlobar",
+        "grim-party"
       ],
       "events": [
         "china-trip",
@@ -566,7 +576,8 @@
         "mustache",
         "dacha",
         "sd",
-        "kozlobar"
+        "kozlobar",
+        "grim-party"
       ],
       "events": [
         "shallow-grave",
@@ -586,7 +597,8 @@
         "alt",
         "likes-lovelace",
         "orthodox",
-        "raver"
+        "raver",
+        "grim-party"
       ],
       "events": [
         "ment-bday",
@@ -600,7 +612,8 @@
       "name": "Фрид",
       "traits": [
         "man",
-        "alcoholic"
+        "alcoholic",
+        "grim-party"
       ]
     },
     {
@@ -749,7 +762,8 @@
         "girl",
         "fem",
         "snitch",
-        "bdsm"
+        "bdsm",
+        "grim-party"
       ],
       "events": [
         "shallow-grave",
@@ -782,7 +796,8 @@
       "name": "Bastardo Von Morgen",
       "traits": [
         "man",
-        "stalker"
+        "stalker",
+        "grim-party"
       ]
     },
     {
@@ -803,7 +818,8 @@
         "sober",
         "metal",
         "gym",
-        "anime"
+        "anime",
+        "grim-party"
       ],
       "events": [
         "ment-bday"
@@ -936,7 +952,8 @@
       "traits": [
         "man",
         "raver",
-        "mustache"
+        "mustache",
+        "grim-party"
       ],
       "photo": "photos/54.png",
       "events": [
@@ -956,7 +973,8 @@
         "alcoholic",
         "metal",
         "sd",
-        "kozlobar"
+        "kozlobar",
+        "grim-party"
       ],
       "events": [
         "shallow-grave",
@@ -973,7 +991,8 @@
         "metal",
         "man",
         "satanist",
-        "unwashed"
+        "unwashed",
+        "grim-party"
       ],
       "photo": "photos/57.png"
     },
@@ -2950,35 +2969,35 @@
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "18",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "24",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "7",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "1",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "35",
@@ -2999,98 +3018,98 @@
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "57",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "28",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "16",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "29",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "55",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "38",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "54",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "12",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "19",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "11",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "30",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "42",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "40",
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "57",
