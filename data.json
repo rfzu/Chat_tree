@@ -216,7 +216,8 @@
         "troll",
         "anarchist",
         "metal",
-        "sd"
+        "sd",
+        "grim-party"
       ],
       "events": [
         "gothic-brawl",
@@ -2990,7 +2991,7 @@
       "to": "34",
       "score": 1,
       "reason": "Grim Party",
-      "trait": "grim-founder"
+      "trait": "grim-party"
     },
     {
       "from": "5",
