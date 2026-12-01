@@ -851,7 +851,9 @@
         "unemployed",
         "criminal",
         "astronomer",
-        "perfumer"
+        "perfumer",
+        "sd",
+        "kozlobar"
       ],
       "events": [
         "bar-fight",
@@ -1006,7 +1008,8 @@
         "alcoholic",
         "slav-expelled",
         "bulk",
-        "kozlobar"
+        "kozlobar",
+        "sd"
       ],
       "events": [
         "gothic-brawl",
