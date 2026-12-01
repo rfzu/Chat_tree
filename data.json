@@ -1,5 +1,5 @@
 {
-  "actual_count": 60,
+  "actual_count": 59,
   "people": [
     {
       "id": "1",
@@ -462,26 +462,6 @@
         "olegovich-bday"
       ],
       "photo": "photos/22.png"
-    },
-    {
-      "id": "23",
-      "number": 23,
-      "name": "Даша Грим",
-      "traits": [
-        "girl",
-        "likes-lovelace",
-        "alcoholic",
-        "cabbage",
-        "philosopher",
-        "metal",
-        "sber"
-      ],
-      "events": [
-        "karaoke",
-        "shallow-grave",
-        "gothic-brawl"
-      ],
-      "photo": "photos/23.png"
     },
     {
       "id": "24",
@@ -2104,30 +2084,6 @@
       "reason": "приятель"
     },
     {
-      "from": "23",
-      "to": "25",
-      "score": 1,
-      "reason": "приятель"
-    },
-    {
-      "from": "25",
-      "to": "23",
-      "score": 1,
-      "reason": "приятель"
-    },
-    {
-      "from": "23",
-      "to": "21",
-      "score": 1,
-      "reason": "приятель"
-    },
-    {
-      "from": "21",
-      "to": "23",
-      "score": 1,
-      "reason": "приятель"
-    },
-    {
       "from": "2",
       "to": "3",
       "score": 1,
@@ -2403,18 +2359,6 @@
       "reason": "старые друзья"
     },
     {
-      "from": "23",
-      "to": "51",
-      "score": 2,
-      "reason": "старые друзья"
-    },
-    {
-      "from": "51",
-      "to": "23",
-      "score": 2,
-      "reason": "старые друзья"
-    },
-    {
       "from": "57",
       "to": "7",
       "score": 2,
@@ -2426,20 +2370,6 @@
       "score": -1,
       "reason": "ТехноТату",
       "event": "technotatu"
-    },
-    {
-      "from": "23",
-      "to": "58",
-      "score": -2,
-      "reason": "караоке войны",
-      "event": "karaoke"
-    },
-    {
-      "from": "58",
-      "to": "23",
-      "score": -2,
-      "reason": "караоке войны",
-      "event": "karaoke"
     },
     {
       "from": "58",
@@ -2460,13 +2390,6 @@
       "to": "5",
       "score": 1,
       "reason": "посвятил в готы",
-      "event": "gothic-brawl"
-    },
-    {
-      "from": "4",
-      "to": "23",
-      "score": 1,
-      "reason": "отмазала от ментов",
       "event": "gothic-brawl"
     },
     {
