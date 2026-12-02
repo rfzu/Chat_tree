@@ -1,5 +1,5 @@
 {
-  "actual_count": 59,
+  "actual_count": 60,
   "people": [
     {
       "id": "1",
@@ -1061,6 +1061,21 @@
         "skazka"
       ],
       "photo": "photos/61.png"
+    },
+    {
+      "id": "63",
+      "number": 63,
+      "name": "Ярослав Скай",
+      "traits": [
+        "man",
+        "goth",
+        "unwashed",
+        "joker"
+      ],
+      "events": [
+        "gothic-brawl"
+      ],
+      "photo": "photos/63.png"
     }
   ],
   "traits": [
@@ -2364,6 +2379,12 @@
     {
       "from": "57",
       "to": "7",
+      "score": 2,
+      "reason": "влюблен"
+    },
+    {
+      "from": "63",
+      "to": "24",
       "score": 2,
       "reason": "влюблен"
     },
