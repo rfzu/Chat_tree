@@ -10,7 +10,7 @@ function communityName(members) {
   const share = trait => members.filter(person => person.traits.includes(trait)).length / members.length;
   if (share("alcoholic") >= 0.8 && share("kozlobar") >= 0.4) return "Собутыльники ASPID";
   if (share("raver") >= 0.5 && members.some(person => (person.events || []).includes("skazka"))) {
-    return "ТЕХ, Ешка и друзья";
+    return "Рейверы и шизы";
   }
   if (share("metal") >= 0.5 && share("grim-party") >= 0.4) return "Олдовые металлисты";
   return members.slice(0, 2).map(person => person.name).join(" и ");
@@ -128,6 +128,7 @@ function create(container, people, nodeOptions) {
       y: cy.height() / 2 - position.y * cy.zoom()
     });
   }
+  const egoTight = 0.7;
   function narrowCommunities() {
     return mode === "communities" && container.clientWidth <= 600;
   }
@@ -146,6 +147,19 @@ function create(container, people, nodeOptions) {
       top = group.boundingBox().y2 + 240;
     });
   }
+  function fitViewToWidth(visible, padX, padY) {
+    if (!visible.length) return;
+    const bounds = visible.boundingBox();
+    if (!bounds.w) return;
+    const narrow = container.clientWidth <= 600;
+    const targetZoom = (cy.width() - padX * 2) / bounds.w;
+    cy.zoom(narrow ? Math.min(1, targetZoom) : targetZoom);
+    const zoom = cy.zoom();
+    cy.pan({
+      x: cy.width() / 2 - (bounds.x1 + bounds.w / 2) * zoom,
+      y: padY - bounds.y1 * zoom
+    });
+  }
   function fitView(options = {}) {
     cy.resize();
     if (mode === "communities" && stacked !== narrowCommunities()) {
@@ -153,17 +167,18 @@ function create(container, people, nodeOptions) {
       return;
     }
     const visible = cy.elements(":visible");
-    if (container.clientWidth <= 600 && mode !== "ego" && !options.all) {
-      const bounds = visible.boundingBox();
-      cy.zoom(Math.min(1, (cy.width() - 40) / bounds.w));
-      cy.pan({
-        x: cy.width() / 2 - (bounds.x1 + bounds.w / 2) * cy.zoom(),
-        y: 30 - bounds.y1 * cy.zoom()
-      });
+    if (options.all) {
+      cy.fit(visible, 60);
+      if (mode === "ego" && selected) centerOnNode(selected);
       return;
     }
-    cy.fit(visible, 60);
-    if (mode === "ego" && selected) centerOnNode(selected);
+    if (mode === "ego") {
+      cy.fit(visible, 60);
+      if (selected) centerOnNode(selected);
+      return;
+    }
+    const padX = container.clientWidth <= 600 ? 20 : 32;
+    fitViewToWidth(visible, padX, container.clientWidth <= 600 ? 30 : 48);
   }
   function layout(nextMode = mode, center = selected) {
     if (runningLayout) runningLayout.stop();
@@ -200,11 +215,16 @@ function create(container, people, nodeOptions) {
     const options = mode === "ego"
       ? { name: "concentric",
           concentric: node => node.id() === selected ? maxMetric * 2 : node.data("metric") || 0,
-          levelWidth: () => maxMetric / 3, minNodeSpacing: 70 }
+          levelWidth: () => (maxMetric / 3) * egoTight,
+          minNodeSpacing: 70 * egoTight }
       : { name: "fcose", quality: "default", randomize: true, animate: false,
           nodeRepulsion: 5000, idealEdgeLength: edge => 110 / Math.sqrt(edge.data("weight") || 1),
           nodeSeparation: 45, packComponents: true };
-    runningLayout = visible.layout({ ...options, padding: 60, animate: false });
+    runningLayout = visible.layout({
+      ...options,
+      padding: mode === "ego" ? 60 * egoTight : 60,
+      animate: false
+    });
     runningLayout.run();
     if (mode === "ego" && selected) centerOnNode(selected);
   }
