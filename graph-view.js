@@ -153,7 +153,7 @@ function create(container, people, nodeOptions) {
       return;
     }
     const visible = cy.elements(":visible");
-    if (narrowCommunities() && !options.all) {
+    if (container.clientWidth <= 600 && mode !== "ego" && !options.all) {
       const bounds = visible.boundingBox();
       cy.zoom(Math.min(1, (cy.width() - 40) / bounds.w));
       cy.pan({
@@ -188,7 +188,7 @@ function create(container, people, nodeOptions) {
     const visible = cy.elements(":visible");
     if (mode === "default") {
       people.forEach(person => cy.getElementById(person.id).position({ x: person.x, y: person.y }));
-      cy.fit(visible, 60);
+      fitView();
       return;
     }
     if (narrowCommunities()) {
