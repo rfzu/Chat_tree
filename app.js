@@ -84,7 +84,7 @@
   var view = { type: "empty" };
   var lastHighlightKey = "";
   var selectionGraphCache = {};
-  var catalogTab = "traits";
+  var catalogTab = "events";
   var detailFrom = "person";
   var edgeFilter = "all";
   var relationTab = "out";
