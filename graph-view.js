@@ -16,6 +16,61 @@ function communityName(members) {
   return members.slice(0, 2).map(person => person.name).join(" и ");
 }
 
+function redistributeSmallCommunities(people, graph, membership, sizes) {
+  const mainKeys = [...sizes.keys()].filter(key => sizes.get(key) >= 5);
+  if (!mainKeys.length) return membership;
+
+  function edgeWeight(a, b) {
+    if (!graph.hasEdge(a, b)) return 0;
+    return graph.getUndirectedEdgeAttribute(a, b, "weight") || 0;
+  }
+
+  function affinityToMain(personId, mainKey) {
+    let sum = 0;
+    people.forEach(other => {
+      if (membership[other.id] !== mainKey || other.id === personId) return;
+      sum += edgeWeight(personId, other.id);
+    });
+    return sum;
+  }
+
+  function traitPick(personId) {
+    const person = people.find(p => p.id === personId);
+    const scores = mainKeys.map(mainKey => {
+      const members = people.filter(p => membership[p.id] === mainKey);
+      const share = trait => members.filter(p => p.traits.includes(trait)).length / members.length;
+      let score = 0;
+      const traits = person.traits || [];
+      if (share("alcoholic") >= 0.5 && traits.includes("alcoholic")) score += 2;
+      if (share("kozlobar") >= 0.35 && traits.includes("kozlobar")) score += 2;
+      if (share("raver") >= 0.35 && traits.includes("raver")) score += 2;
+      if (share("metal") >= 0.35 && traits.includes("metal")) score += 2;
+      if (share("grim-party") >= 0.35 && traits.includes("grim-party")) score += 2;
+      const events = person.events || [];
+      if (members.some(p => (p.events || []).includes("skazka")) && events.includes("skazka")) score += 2;
+      return { mainKey, score };
+    });
+    scores.sort((a, b) => b.score - a.score);
+    return scores[0].score > 0 ? scores[0].mainKey : mainKeys[0];
+  }
+
+  const assigned = { ...membership };
+  people.forEach(person => {
+    if (sizes.get(membership[person.id]) >= 5) return;
+    let bestKey = mainKeys[0];
+    let bestWeight = -1;
+    mainKeys.forEach(mainKey => {
+      const weight = affinityToMain(person.id, mainKey);
+      if (weight > bestWeight) {
+        bestWeight = weight;
+        bestKey = mainKey;
+      }
+    });
+    assigned[person.id] = bestWeight > 0 ? bestKey : traitPick(person.id);
+  });
+  return assigned;
+}
+
 function analyse(people, relation) {
   const graph = new UndirectedGraph();
   people.forEach(person => graph.addNode(person.id));
@@ -29,30 +84,29 @@ function analyse(people, relation) {
     seed = (1664525 * seed + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  const membership = louvain(graph, { getEdgeWeight: "weight", rng });
+  const louvainMembership = louvain(graph, { getEdgeWeight: "weight", rng });
   const sizes = new Map();
   people.forEach(person => {
-    const key = membership[person.id];
+    const key = louvainMembership[person.id];
     sizes.set(key, (sizes.get(key) || 0) + 1);
   });
+  const membership = redistributeSmallCommunities(people, graph, louvainMembership, sizes);
   const groups = new Map();
   people.forEach(person => {
-    const original = membership[person.id];
-    // Collect small clusters for display while preserving the original graph.
-    const key = sizes.get(original) < 5 ? "separate" : original;
+    const key = membership[person.id];
     if (!groups.has(key)) groups.set(key, groups.size);
     person.community = groups.get(key);
     person.degree = graph.degree(person.id);
   });
   groups.forEach((group, key) => {
     const members = people.filter(person => person.community === group);
-    const label = key === "separate" ? "Другое" : communityName(members);
+    const label = communityName(members);
     members.forEach(person => { person.communityLabel = label; });
   });
   return groups.size;
 }
 
-function create(container, people, nodeOptions) {
+function create(container, people, nodeOptions, relationFn) {
   let mode = "default";
   let selected = null;
   let runningLayout = null;
@@ -115,8 +169,7 @@ function create(container, people, nodeOptions) {
   }
   function updateEgo() {
     if (mode !== "ego" || !selected) return;
-    const center = cy.getElementById(selected);
-    const keep = center.closedNeighborhood();
+    const keep = cy.getElementById(selected).closedNeighborhood();
     cy.nodes(":childless").forEach(node => {
       if (!keep.contains(node)) node.style("display", "none");
     });
@@ -129,6 +182,33 @@ function create(container, people, nodeOptions) {
     });
   }
   const egoTight = 0.7;
+  const egoRingPull = 0.7;
+  function egoTieSum(a, b) {
+    if (!relationFn) return 0;
+    const ab = relationFn(a, b);
+    const ba = relationFn(b, a);
+    return Math.abs(ab.level) + Math.abs(ba.level);
+  }
+  function egoDirectEdge(a, b) {
+    return cy.getElementById(a).edgesWith(cy.getElementById(b))
+      .filter(edge => edge.style("display") !== "none").length > 0;
+  }
+  function egoPullRingInward(ringScore, maxMetric) {
+    const center = maxMetric * 2;
+    return center - (center - ringScore) * egoRingPull;
+  }
+  /** Metric rings; direct ties ranked by |A→B|+|B→A|; rings pulled inward by egoRingPull. */
+  function egoConcentric(nodeId, maxMetric) {
+    if (nodeId === selected) return maxMetric * 2;
+    const metric = cy.getElementById(nodeId).data("metric") || 0;
+    let ring = metric;
+    if (egoDirectEdge(selected, nodeId)) {
+      const tie = egoTieSum(selected, nodeId);
+      const tieRing = (tie / 10) * maxMetric;
+      ring = tie > 0 ? tieRing : maxMetric * 0.2;
+    }
+    return egoPullRingInward(ring, maxMetric);
+  }
   function narrowCommunities() {
     return mode === "communities" && container.clientWidth <= 600;
   }
@@ -214,7 +294,7 @@ function create(container, people, nodeOptions) {
     const maxMetric = Math.max(1, ...visible.nodes().map(node => node.data("metric") || 0));
     const options = mode === "ego"
       ? { name: "concentric",
-          concentric: node => node.id() === selected ? maxMetric * 2 : node.data("metric") || 0,
+          concentric: node => egoConcentric(node.id(), maxMetric),
           levelWidth: () => (maxMetric / 3) * egoTight,
           minNodeSpacing: 70 * egoTight }
       : { name: "fcose", quality: "default", randomize: true, animate: false,

@@ -73,7 +73,7 @@
 
   document.getElementById("count").textContent = people.length + " участников";
 
-  var graph = StageOneGraph.create(document.getElementById("graph"), people, nodeOptions);
+  var graph = StageOneGraph.create(document.getElementById("graph"), people, nodeOptions, relation);
   var nodes = graph.nodes;
   var edges = graph.edges;
   var network = graph.network;
@@ -301,11 +301,16 @@
   if (!narrow.matches) view = { type: "catalog" };
   paintEdges();
   paint();
+  function layoutModeCommunities() {
+    return document.getElementById("layout-mode").value === "communities";
+  }
+
   function applyLayout() {
     if (document.getElementById("layout-mode").value === "default") { saved = readPositions(); arrange(); }
     paintEdges();
     network.setMetrics(function (id) { return metricWeight(byId[id]); });
     network.layout(document.getElementById("layout-mode").value, selectedId);
+    paintSelection();
   }
   document.getElementById("layout-mode").addEventListener("change", function () {
     if (this.value === "ego" && !selectedId) choose(people.slice().sort(function (a, b) { return rankWeight(b) - rankWeight(a); })[0].id, false);
@@ -528,6 +533,7 @@
   }
 
   function nodeOptions(person, selected) {
+    var communities = layoutModeCommunities();
     var group = groupHighlightActive();
     var highlighted = group && matchesHighlight(person);
     return {
@@ -540,7 +546,7 @@
       size: highlighted || selected && !group ? Math.round(nodeSize(person) * 1.2) : nodeSize(person),
       color: { background: selected ? "#edf2f5" : person.color, border: "transparent" },
       font: { color: "#ffffff", size: selected ? 16 : 12 },
-      opacity: group ? (highlighted ? 1 : 0.18) : selectedId && !selected ? 0.55 : 1,
+      opacity: group ? (highlighted ? 1 : 0.18) : (communities || !selectedId || selected) ? 1 : 0.55,
       hidden: !!(popularOnly && popularOnly.checked && !strongCount(person) && !highlighted)
     };
   }
@@ -610,7 +616,7 @@
   }
 
   function groupHighlightActive() {
-    return !!view && (view.type === "trait" || view.type === "event");
+    return !!view && (view.type === "trait" || view.type === "event") && !layoutModeCommunities();
   }
 
   function matchesHighlight(person) {
