@@ -602,6 +602,32 @@ main { grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 430px); }
 .trait-heading .trait-icon { width: 58px; height: 58px; border-radius: 18px; }
 .trait-heading .trait-icon svg { width: 34px; height: 34px; }
 .trait-heading h2 { margin: 0; font-size: 25px; line-height: 1.2; letter-spacing: -.5px; overflow-wrap: anywhere; }
+.map-highlight {
+  position: absolute;
+  z-index: 3;
+  top: 64px;
+  right: 12px;
+  max-width: min(320px, calc(100% - 130px));
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #b7a4e555;
+  border-radius: 12px;
+  background: #37334ef2;
+  color: #d3c4f4;
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.map-highlight.is-event { background: #423b2df2; border-color: #e3bd7e55; color: #efd4a7; }
+.event-illustration { margin: 12px 24px 20px; }
+.event-illustration img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); }
+@media (max-width: 800px) {
+  .event-illustration { margin-left: 18px; margin-right: 18px; }
+}
+@container map (max-width: 1120px) {
+  .map-highlight { top: 12px; }
+}
+body.page-zoomed .map-highlight { top: 12px; }
 @media (max-width: 800px) {
   .trait-heading { padding-left: 18px; padding-right: 18px; gap: 12px; }
   .trait-heading h2 { font-size: 23px; }

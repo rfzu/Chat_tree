@@ -10,7 +10,7 @@
     status.appendChild(retry);
     status.hidden = false;
   }
-  fetch("data.json").then(function (response) {
+  fetch("data.json", { cache: "no-cache" }).then(function (response) {
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   }).then(boot).catch(loadError);
@@ -71,6 +71,8 @@
 
   var selectedId = null;
   var view = { type: "empty" };
+  var lastHighlightKey = "";
+  var selectionGraphCache = {};
   var catalogTab = "traits";
   var detailFrom = "person";
   var edgeFilter = "all";
@@ -326,22 +328,24 @@
     return person.traits.slice();
   }
 
-  function contributions(fromId, toId) {
+  function contributions(fromId, toId, scope) {
     if (fromId === toId) return [];
     var list = [];
     var viewer = byId[fromId];
     var subject = byId[toId];
-    applyRules(data.traitRules, hasTrait, "trait");
-    applyRules(data.eventRules || [], hasEvent, "event");
+    if (!scope || scope.type === "trait") applyRules(data.traitRules, hasTrait, "trait");
+    if (!scope || scope.type === "event") applyRules(data.eventRules || [], hasEvent, "event");
     data.pairs.forEach(function (pair) {
-      if (pair.from === fromId && pair.to === toId) list.push({ score: pair.score, reason: pair.reason, kind: "pair" });
+      if ((!scope || pair[scope.type] === scope.id) && pair.from === fromId && pair.to === toId) list.push({ score: pair.score, reason: pair.reason, kind: "pair" });
     });
     data.bonds.forEach(function (bond) {
+      if (scope) return;
       var match = (bond.a === fromId && bond.b === toId) || (bond.b === fromId && bond.a === toId);
       if (!match) return;
       list.push({ score: bondPerkById[bond.perkId].score, reason: bondPerkById[bond.perkId].label, kind: "bond" });
     });
     (data.notes || []).forEach(function (note) {
+      if (scope && note[scope.type] !== scope.id) return;
       var directed = note.from && note.to;
       var match = directed ? note.from === fromId && note.to === toId : (note.a === fromId && note.b === toId) || (note.b === fromId && note.a === toId);
       if (!match || !note.score) return;
@@ -351,6 +355,12 @@
 
     function applyRules(rules, has, kind) {
       rules.forEach(function (rule) {
+        if (scope) {
+          var involved = [rule.from, rule.to].concat(rule.fromAlso || [], rule.fromAlsoLacks || [], rule.alsoHas || [], rule.alsoLacks || []);
+          var trait = scope.type === "trait" && traitById[scope.id];
+          var named = trait && rule.toWord && trait.label.toLowerCase().indexOf(String(rule.toWord).toLowerCase()) !== -1;
+          if (involved.indexOf(scope.id) === -1 && !named) return;
+        }
         if (rule.fromAll) {
           if (!has(subject, rule.to)) return;
           list.push({ score: rule.score, reason: rule.reason, kind: kind });
@@ -492,27 +502,34 @@
   }
 
   function nodeOptions(person, selected) {
+    var group = groupHighlightActive();
+    var highlighted = group && matchesHighlight(person);
     return {
       id: person.id,
       label: person.initials,
       title: person.name,
       x: person.x,
       y: person.y,
-      size: selected ? Math.round(nodeSize(person) * 1.2) : nodeSize(person),
+      size: highlighted || selected && !group ? Math.round(nodeSize(person) * 1.2) : nodeSize(person),
       color: { background: selected ? "#edf2f5" : person.color, border: "transparent" },
       font: { color: "#ffffff", size: selected ? 16 : 12 },
-      opacity: selectedId && !selected ? 0.55 : 1,
-      hidden: !!(popularOnly && popularOnly.checked && !strongCount(person))
+      opacity: group ? 1 : selectedId && !selected ? 0.55 : 1,
+      hidden: !!(popularOnly && popularOnly.checked && !strongCount(person) && !highlighted)
     };
   }
 
   function drawPerson(props) {
     var ctx = props.ctx;
     var radius = props.style.size || 18;
-    var selected = props.state.selected || (selectedId && props.id === selectedId);
+    var group = groupHighlightActive();
+    var selected = !group && (props.state.selected || (selectedId && props.id === selectedId));
     var person = byId[props.id];
+    var highlighted = group && matchesHighlight(person);
+    var accent = view && view.type === "event" ? "#e3bd7e" : "#b7a4e5";
     return {
       drawNode: function () {
+        ctx.save();
+        if (group && !highlighted) ctx.globalAlpha *= 0.18;
         if (selected) {
           ctx.shadowColor = "rgba(237, 242, 245, 0.4)";
           ctx.shadowBlur = 12;
@@ -546,13 +563,25 @@
           ctx.strokeStyle = "#edf2f5";
           ctx.stroke();
         }
+        if (highlighted) {
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(props.x, props.y, radius + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        ctx.restore();
       },
       drawExternalLabel: function () {
+        ctx.save();
+        if (group && !highlighted) ctx.globalAlpha *= 0.18;
         ctx.font = "12px Segoe UI";
-        ctx.fillStyle = selected ? "#ffffff" : "rgba(231,238,248,0.82)";
+        ctx.fillStyle = highlighted ? accent : selected ? "#ffffff" : "rgba(231,238,248,0.82)";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillText(shortName(person.name), props.x, props.y + radius + 6);
+        ctx.restore();
       },
       nodeDimensions: { width: radius * 2, height: radius * 2 }
     };
@@ -583,7 +612,52 @@
     return parts.some(function (part) { return part.kind === "pair" || part.kind === "bond"; });
   }
 
+  function groupHighlightActive() {
+    return !!view && (view.type === "trait" || view.type === "event");
+  }
+
+  function matchesHighlight(person) {
+    if (!groupHighlightActive()) return false;
+    var owns = view.type === "trait" ? hasTrait(person, view.id) : hasEvent(person, view.id);
+    return owns || !!selectionGraph(view.type, view.id).people[person.id];
+  }
+
+  function selectionGraph(type, id) {
+    var key = type + ":" + id;
+    if (selectionGraphCache[key]) return selectionGraphCache[key];
+    var graph = { edges: [], people: {} };
+    people.forEach(function (from) {
+      people.forEach(function (to) {
+        var parts = contributions(from.id, to.id, { type: type, id: id });
+        if (!parts.length) return;
+        graph.people[from.id] = true;
+        graph.people[to.id] = true;
+        var score = parts.reduce(function (sum, part) { return sum + part.score; }, 0);
+        if (!score) return;
+        var color = edgeColor(score);
+        graph.edges.push({
+          id: from.id + ">" + to.id,
+          from: from.id,
+          to: to.id,
+          width: 2.6,
+          font: { size: 18 },
+          scaling: { label: { drawThreshold: 0 } },
+          color: { color: color, highlight: color, hover: color, opacity: 1 },
+          label: signed(score),
+          title: from.name + " → " + to.name + ": " + signed(score) + "\n" + parts.map(function (part) { return part.reason + " " + signed(part.score); }).join("\n")
+        });
+      });
+    });
+    selectionGraphCache[key] = graph;
+    return graph;
+  }
+
   function paintEdges() {
+    if (groupHighlightActive()) {
+      edges.clear();
+      edges.add(selectionGraph(view.type, view.id).edges);
+      return;
+    }
     var next = [];
     people.forEach(function (from) {
       people.forEach(function (to) {
@@ -592,8 +666,9 @@
         if (popularOnly.checked && (!strongCount(from) || !strongCount(to))) return;
         var strong = Math.abs(rel.level) >= 3;
         if (!strong && !showWeak.checked) return;
-        var touches = selectedId && (from.id === selectedId || to.id === selectedId);
-        if (selectedOnly.checked && selectedId && !touches) return;
+        var group = groupHighlightActive();
+        var touches = !group && selectedId && (from.id === selectedId || to.id === selectedId);
+        if (!group && selectedOnly.checked && selectedId && !touches) return;
         var solid = structural(rel.parts);
         if (!strong && !touches && !solid) return;
         var color = edgeColor(rel.level);
@@ -602,7 +677,7 @@
           from: from.id,
           to: to.id,
           width: strong ? (touches ? 5 : 3.6) : (touches ? 1.3 : 0.7),
-          color: { color: color, highlight: color, hover: color, opacity: touches || !selectedId ? 1 : 0.18 },
+          color: { color: color, highlight: color, hover: color, opacity: group ? 0.08 : touches || !selectedId ? 1 : 0.18 },
           label: touches && (Math.abs(rel.level) >= 2 || edgeFilter !== "all") ? signed(rel.level) : "",
           title: from.name + " → " + to.name + ": " + signed(rel.level)
         });
@@ -630,9 +705,29 @@
     else if (view.type === "catalog") paintCatalog(card);
     else paintEmpty(card);
     setPanel(view.type !== "empty");
+    syncGroupHighlight();
     if (active) {
       var replacement = activeAttr ? card.querySelector("[" + activeAttr + "=\"" + activeValue + "\"]") : card.querySelector("button");
       if (replacement) replacement.focus();
+    }
+  }
+
+  function syncGroupHighlight() {
+    var active = groupHighlightActive();
+    var key = active ? view.type + ":" + view.id : "";
+    var status = document.getElementById("graph-highlight");
+    status.hidden = !active;
+    if (active) {
+      var item = view.type === "trait" ? traitById[view.id] : eventById[view.id];
+      var count = people.filter(matchesHighlight).length;
+      status.textContent = item.label + " · " + count + " из " + people.length;
+      status.classList.toggle("is-event", view.type === "event");
+    }
+    if (key !== lastHighlightKey) {
+      lastHighlightKey = key;
+      paintSelection();
+      paintEdges();
+      network.redraw();
     }
   }
 
@@ -876,6 +971,16 @@
     card.appendChild(panelHeader("СОБЫТИЕ"));
     card.appendChild(backButton());
     addHeading(card, item.label);
+    if (item.image) {
+      var figure = document.createElement("figure");
+      figure.className = "event-illustration";
+      var picture = document.createElement("img");
+      picture.src = item.image;
+      picture.alt = item.imageAlt || "Иллюстрация события «" + item.label + "»";
+      picture.decoding = "async";
+      figure.appendChild(picture);
+      card.appendChild(figure);
+    }
     addText(card, item.text);
     addHeading(card, "Как влияет");
     var rules = (data.eventRules || []).filter(function (rule) {
