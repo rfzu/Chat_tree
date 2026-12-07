@@ -8,11 +8,11 @@ const communityColors = ["#6eaaa4", "#b59bd3", "#d0ae71", "#859dc8", "#a3b87a", 
 
 function communityName(members) {
   const share = trait => members.filter(person => person.traits.includes(trait)).length / members.length;
-  if (share("alcoholic") >= 0.8 && share("kozlobar") >= 0.4) return "Козлобар и друзья";
+  if (share("alcoholic") >= 0.8 && share("kozlobar") >= 0.4) return "Собутыльники ASPID";
   if (share("raver") >= 0.5 && members.some(person => (person.events || []).includes("skazka"))) {
-    return "Рейверы и «Сказка»";
+    return "ТЕХ, Ешка и друзья";
   }
-  if (share("metal") >= 0.5 && share("grim-party") >= 0.4) return "Металлисты и Grim Party";
+  if (share("metal") >= 0.5 && share("grim-party") >= 0.4) return "Олдовые металлисты";
   return members.slice(0, 2).map(person => person.name).join(" и ");
 }
 
