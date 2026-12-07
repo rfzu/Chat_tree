@@ -65,6 +65,15 @@
     </section>
     <aside id="card" aria-live="polite"></aside>
   </main>
+  <dialog class="image-viewer" id="image-viewer" aria-labelledby="image-viewer-title">
+    <header class="image-viewer-header">
+      <h2 id="image-viewer-title"></h2>
+      <button type="button" class="ghost" id="image-viewer-close" aria-label="Закрыть фото" autofocus>Закрыть ×</button>
+    </header>
+    <div class="image-viewer-stage" id="image-viewer-stage">
+      <img id="image-viewer-photo" alt="">
+    </div>
+  </dialog>
   <script src="trait-icons.js"></script>
   <script src="app.js"></script>
 </body>

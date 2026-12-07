@@ -1,4 +1,25 @@
 (function () {
+  var imageViewer = document.getElementById("image-viewer");
+  var viewerPhoto = document.getElementById("image-viewer-photo");
+  var imageOpener = null;
+
+  function openEventImage(item, opener) {
+    imageOpener = opener;
+    document.getElementById("image-viewer-title").textContent = item.label;
+    viewerPhoto.src = item.image;
+    viewerPhoto.alt = item.imageAlt || "Иллюстрация события «" + item.label + "»";
+    imageViewer.showModal();
+  }
+  document.getElementById("image-viewer-close").addEventListener("click", function () { imageViewer.close(); });
+  imageViewer.addEventListener("click", function (event) {
+    if (event.target === imageViewer || event.target.id === "image-viewer-stage") imageViewer.close();
+  });
+  imageViewer.addEventListener("close", function () {
+    viewerPhoto.removeAttribute("src");
+    if (imageOpener && imageOpener.isConnected) imageOpener.focus({ preventScroll: true });
+    imageOpener = null;
+  });
+
   function loadError() {
     var status = document.getElementById("load-state");
     status.replaceChildren(document.createTextNode("Не удалось загрузить карту. "));
@@ -146,6 +167,7 @@
     network.moveTo({ scale: Math.max(0.1, Math.min(3, network.getScale() * factor)), animation: reduceMotion.matches ? false : { duration: 180 } });
   }
   document.addEventListener("keydown", function (event) {
+    if (imageViewer.open) return;
     if (event.key !== "Escape") return;
     if (!results.hidden) { closeSearch(); search.focus(); return; }
     if (document.body.classList.contains("filters-open")) { setFiltersOpen(false); mapFilters.focus(); return; }
@@ -978,7 +1000,19 @@
       picture.src = item.image;
       picture.alt = item.imageAlt || "Иллюстрация события «" + item.label + "»";
       picture.decoding = "async";
-      figure.appendChild(picture);
+      var open = document.createElement("button");
+      open.type = "button";
+      open.className = "event-image-open";
+      open.setAttribute("data-open-image", item.id);
+      open.setAttribute("aria-label", "Развернуть фото события «" + item.label + "»");
+      open.setAttribute("aria-haspopup", "dialog");
+      open.appendChild(picture);
+      var hint = document.createElement("span");
+      hint.className = "event-image-hint";
+      hint.setAttribute("aria-hidden", "true");
+      hint.textContent = "На весь экран ⤢";
+      open.appendChild(hint);
+      figure.appendChild(open);
       card.appendChild(figure);
     }
     addText(card, item.text);
@@ -1188,6 +1222,11 @@
   }
 
   function onCardClick(event) {
+    var imageButton = event.target.closest("[data-open-image]");
+    if (imageButton) {
+      openEventImage(eventById[imageButton.getAttribute("data-open-image")], imageButton);
+      return;
+    }
     if (event.target.closest("[data-expand-panel]")) {
       var expanded = document.body.classList.toggle("panel-expanded");
       event.target.closest("button").setAttribute("aria-expanded", expanded ? "true" : "false");
