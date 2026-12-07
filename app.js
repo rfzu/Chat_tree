@@ -713,9 +713,12 @@
     else paintEmpty(card);
     setPanel(view.type !== "empty");
     syncGroupHighlight();
+    card.scrollTop = 0;
     if (active) {
       var replacement = activeAttr ? card.querySelector("[" + activeAttr + "=\"" + activeValue + "\"]") : card.querySelector("button");
-      if (replacement) replacement.focus();
+      if (replacement && typeof replacement.focus === "function") {
+        replacement.focus({ preventScroll: true });
+      }
     }
   }
 
