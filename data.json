@@ -49,7 +49,8 @@
       "events": [
         "shallow-grave",
         "china-trip",
-        "skazka"
+        "skazka",
+        "sober-movie-night"
       ],
       "photo": "photos/2.png"
     },
@@ -104,7 +105,8 @@
         "zabroha_fight",
         "olegovich-bday",
         "skazka",
-        "sleero-hike"
+        "sleero-hike",
+        "sober-movie-night"
       ],
       "photo": "photos/4.jpg"
     },
@@ -228,7 +230,8 @@
         "gothic-brawl",
         "shallow-grave",
         "darkness",
-        "sleero-hike"
+        "sleero-hike",
+        "sober-movie-night"
       ],
       "photo": "photos/10.jpg"
     },
@@ -262,7 +265,8 @@
       ],
       "events": [
         "technotatu",
-        "olegovich-bday"
+        "olegovich-bday",
+        "sober-movie-night"
       ],
       "photo": "photos/12.png"
     },
@@ -385,7 +389,8 @@
         "stoned-repair",
         "ment-ny",
         "alisa-cafe",
-        "olegovich-bday"
+        "olegovich-bday",
+        "sober-movie-night"
       ],
       "photo": "photos/18.jpg"
     },
@@ -443,7 +448,8 @@
       "events": [
         "shallow-grave",
         "china-trip",
-        "skazka"
+        "skazka",
+        "sober-movie-night"
       ],
       "photo": "photos/21.png"
     },
@@ -488,7 +494,8 @@
       "events": [
         "china-trip",
         "stoned-repair",
-        "skazka"
+        "skazka",
+        "sober-movie-night"
       ],
       "photo": "photos/24.jpg"
     },
@@ -582,7 +589,8 @@
       ],
       "events": [
         "ment-bday",
-        "skazka"
+        "skazka",
+        "sober-movie-night"
       ],
       "photo": "photos/29.jpg"
     },
@@ -696,7 +704,8 @@
         "shashlik",
         "stoned-repair",
         "olegovich-bday",
-        "sleero-hike"
+        "sleero-hike",
+        "sober-movie-night"
       ],
       "photo": "photos/35.jpg"
     },
@@ -730,7 +739,8 @@
       "events": [
         "shallow-grave",
         "china-trip",
-        "skazka"
+        "skazka",
+        "sober-movie-night"
       ],
       "photo": "photos/37.png"
     },
@@ -768,7 +778,10 @@
         "humor",
         "sd"
       ],
-      "photo": "photos/39.png"
+      "photo": "photos/39.png",
+      "events": [
+        "sober-movie-night"
+      ]
     },
     {
       "id": "40",
@@ -2073,6 +2086,13 @@
       "imageAlt": "Уставшие друзья в походе: Тех с картой, СВД с натёртыми ногами, Миша с колонкой",
       "label": "СлеероПоход с Дискотекой",
       "text": "Однажды Слеер пообещал всех отвести в поход, но передумал и решил его отменить. В итоге повели всех Немец и Тех, но каждый раз, когда от них хотели что-то как от организаторов, они отмораживались и говорили, что орг — Слеер. Все прошли по 20 км, СВД стоптал себе ноги, Персик и Колос купались голые, Миша вёл антиалкогольную компанию и радовал нас прекрасной музыкой, заслужив прозвище Дискотека. Дмитрий Олегович сломал ногу, Налари показала сиськи. Отличный поход вышел."
+    },
+    {
+      "id": "sober-movie-night",
+      "label": "Трезвый Кинопоказ",
+      "text": "Вика устроила у себя показ кино на котором было только одно правило: все должны были быть трезвые. Никто не пил алкоголь, но через какое-то время все начали буянить, а потом нашли пустые бутылки. Детективное расследование ведется до сих пор..",
+      "image": "images/events/sober-movie-night.png",
+      "imageAlt": "Фотография участников домашнего кинопоказа у Вики Китай: компания у проектора"
     }
   ],
   "eventRules": [
