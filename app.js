@@ -79,6 +79,7 @@
   var network = graph.network;
   network.fit({ animation: false });
 
+  var EGO_DEFAULT_ID = "24";
   var selectedId = null;
   var view = { type: "empty" };
   var lastHighlightKey = "";
@@ -156,12 +157,7 @@
     if (!document.getElementById("layout-menu").hidden) { setLayoutOpen(false); layoutToggle.focus(); return; }
     if (document.body.classList.contains("filters-open")) { setFiltersOpen(false); mapFilters.focus(); return; }
     if (view.type !== "empty" && view.type !== "catalog" || narrow.matches && view.type === "catalog") {
-      restView();
-      network.unselectAll();
-      paintSelection();
-      paintEdges();
-      paint();
-      restorePanelFocus();
+      closePanel();
     }
   });
   function restorePanelFocus() {
@@ -218,16 +214,45 @@
   });
   var panelToggle = document.getElementById("panel-toggle");
   var panelScrim = document.getElementById("panel-scrim");
+  var graphHighlightEl = document.getElementById("graph-highlight");
+  var mobileSheetOpen = true;
 
-  function setPanel(open) {
-    var show = open && narrow.matches && view.type !== "empty";
+  function syncMobileSheet() {
+    var show = narrow.matches && mobileSheetOpen && view.type !== "empty";
     document.body.classList.toggle("panel-open", show);
     if (!show) document.body.classList.remove("panel-expanded");
     panelToggle.setAttribute("aria-expanded", show ? "true" : "false");
     panelScrim.hidden = true;
   }
 
-  panelScrim.addEventListener("click", function () { setPanel(false); });
+  function setPanel(open) {
+    if (typeof open === "boolean") mobileSheetOpen = open;
+    syncMobileSheet();
+  }
+
+  function openMobileSheet() {
+    mobileSheetOpen = true;
+    syncMobileSheet();
+  }
+
+  function collapseMobileSheetIfHighlight() {
+    if (!narrow.matches || !groupHighlightActive()) return false;
+    mobileSheetOpen = false;
+    syncMobileSheet();
+    restorePanelFocus();
+    refreshGraphHighlightLabel();
+    return true;
+  }
+
+  panelScrim.addEventListener("click", function () {
+    if (!collapseMobileSheetIfHighlight()) setPanel(false);
+  });
+
+  graphHighlightEl.addEventListener("click", function () {
+    if (!narrow.matches || graphHighlightEl.hidden || !groupHighlightActive()) return;
+    openMobileSheet();
+    refreshGraphHighlightLabel();
+  });
   function showAllLinks() {
     edgeFilter = "all";
     showWeak.checked = true;
@@ -257,6 +282,40 @@
     network.redraw();
     network.fit({ animation: false });
   }
+
+  function resetGraphToInitial() {
+    try {
+      localStorage.removeItem("govtree-positions-v8");
+      localStorage.removeItem("govtree-positions-mobile-v6");
+    } catch (error) {}
+    saved = {};
+    arrange();
+    document.getElementById("layout-mode").value = "default";
+    edgeFilter = "all";
+    showWeak.checked = false;
+    popularOnly.checked = false;
+    selectedOnly.checked = false;
+    document.querySelectorAll(".pill[data-filter]").forEach(function (item) {
+      var on = item.getAttribute("data-filter") === "all";
+      item.classList.toggle("on", on);
+      item.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    setFiltersOpen(false);
+    setLayoutOpen(false);
+    lastHighlightKey = "";
+    restView();
+    network.unselectAll();
+    applyLayout();
+    paintSelection();
+    paintEdges();
+    paint();
+    refit();
+    restorePanelFocus();
+  }
+
+  document.getElementById("graph-reset").addEventListener("click", resetGraphToInitial);
+  document.getElementById("graph-reset-pill").addEventListener("click", resetGraphToInitial);
+  document.getElementById("graph-reset-menu").addEventListener("click", resetGraphToInitial);
 
   function syncPageZoom() {
     var scale = window.visualViewport ? window.visualViewport.scale : 1;
@@ -312,8 +371,14 @@
     network.layout(document.getElementById("layout-mode").value, selectedId);
     paintSelection();
   }
+  function ensureEgoCenterForLayout() {
+    if (document.getElementById("layout-mode").value !== "ego" || selectedId) return;
+    if (byId[EGO_DEFAULT_ID]) choose(EGO_DEFAULT_ID, false);
+    else choose(people.slice().sort(function (a, b) { return rankWeight(b) - rankWeight(a); })[0].id, false);
+  }
+
   document.getElementById("layout-mode").addEventListener("change", function () {
-    if (this.value === "ego" && !selectedId) choose(people.slice().sort(function (a, b) { return rankWeight(b) - rankWeight(a); })[0].id, false);
+    ensureEgoCenterForLayout();
     applyLayout();
     setLayoutOpen(false);
     layoutToggle.focus();
@@ -711,7 +776,8 @@
     else if (view.type === "person") paintPerson(card, byId[view.id]);
     else if (view.type === "catalog") paintCatalog(card);
     else paintEmpty(card);
-    setPanel(view.type !== "empty");
+    mobileSheetOpen = true;
+    syncMobileSheet();
     syncGroupHighlight();
     card.scrollTop = 0;
     if (active) {
@@ -722,16 +788,22 @@
     }
   }
 
+  function refreshGraphHighlightLabel() {
+    if (!groupHighlightActive()) return;
+    var item = view.type === "trait" ? traitById[view.id] : eventById[view.id];
+    var count = people.filter(matchesHighlight).length;
+    var text = item.label + " · " + count + " из " + people.length;
+    if (narrow.matches && !mobileSheetOpen) text += " · нажмите, чтобы открыть";
+    graphHighlightEl.textContent = text;
+  }
+
   function syncGroupHighlight() {
     var active = groupHighlightActive();
     var key = active ? view.type + ":" + view.id : "";
-    var status = document.getElementById("graph-highlight");
-    status.hidden = !active;
+    graphHighlightEl.hidden = !active;
     if (active) {
-      var item = view.type === "trait" ? traitById[view.id] : eventById[view.id];
-      var count = people.filter(matchesHighlight).length;
-      status.textContent = item.label + " · " + count + " из " + people.length;
-      status.classList.toggle("is-event", view.type === "event");
+      graphHighlightEl.classList.toggle("is-event", view.type === "event");
+      refreshGraphHighlightLabel();
     }
     if (key !== lastHighlightKey) {
       lastHighlightKey = key;
@@ -745,6 +817,31 @@
     selectedId = null;
     detailFrom = "person";
     view = narrow.matches ? { type: "empty" } : { type: "catalog" };
+  }
+
+  function isDetailSubview() {
+    return view.type === "event" || view.type === "trait" || view.type === "bond";
+  }
+
+  function popDetailView() {
+    view = detailFrom === "catalog" || !selectedId
+      ? { type: "catalog" }
+      : { type: "person", id: selectedId };
+    paint();
+  }
+
+  function closePanel() {
+    if ((view.type === "event" || view.type === "trait") && collapseMobileSheetIfHighlight()) return;
+    if (isDetailSubview()) {
+      popDetailView();
+      return;
+    }
+    restView();
+    network.unselectAll();
+    paintSelection();
+    paintEdges();
+    paint();
+    restorePanelFocus();
   }
 
   function showCatalog() {
@@ -1244,12 +1341,7 @@
       return;
     }
     if (event.target.closest("[data-close]")) {
-      restView();
-      network.unselectAll();
-      paintSelection();
-      paintEdges();
-      paint();
-      restorePanelFocus();
+      closePanel();
       return;
     }
     if (event.target.closest("[data-catalog]")) {
@@ -1295,8 +1387,7 @@
       return;
     }
     if (event.target.closest("[data-back]")) {
-      view = detailFrom === "catalog" || !selectedId ? { type: "catalog" } : { type: "person", id: selectedId };
-      paint();
+      popDetailView();
     }
   }
 
