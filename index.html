@@ -14,6 +14,11 @@
       <strong>Нормисы</strong>
     </div>
     <p class="count" id="count"></p>
+    <div class="people-search">
+      <label class="sr-only" for="people-search">Найти участника</label>
+      <input id="people-search" type="search" placeholder="Найти человека…" autocomplete="off" aria-controls="search-results" aria-expanded="false">
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
     <button type="button" class="ghost" id="panel-toggle" aria-expanded="false" aria-controls="card">Карточка</button>
   </header>
   <button type="button" class="panel-scrim" id="panel-scrim" hidden aria-label="Закрыть карточку"></button>
@@ -34,14 +39,22 @@
           </svg>
         </button>
       </div>
-      <div class="pills" id="pills" role="tablist">
+      <div class="pills" id="pills" role="group" aria-label="Фильтры связей">
         <button type="button" class="pill on" data-filter="all">Все связи</button>
         <button type="button" class="pill" data-filter="friend">Дружба</button>
         <button type="button" class="pill" data-filter="conflict">Конфликты</button>
         <label class="pill check"><input type="checkbox" id="show-weak"> Показать слабые связи</label>
         <label class="pill check" id="popular-only-label"><input type="checkbox" id="popular-only"> Только популярные</label>
+        <label class="pill check"><input type="checkbox" id="selected-only"> Связи выбранного</label>
       </div>
       <div id="graph" aria-label="Граф участников"></div>
+      <div class="map-navigation" role="group" aria-label="Масштаб карты">
+        <button type="button" class="ghost" id="zoom-in" aria-label="Приблизить">+</button>
+        <button type="button" class="ghost" id="zoom-out" aria-label="Отдалить">−</button>
+        <button type="button" class="ghost" id="fit-all">Показать всех</button>
+      </div>
+      <p class="map-hint">Стрелка — от того, кто оценивает. Размер — особенности и сильные связи.</p>
+      <div class="load-state" id="load-state" role="status">Загружаем карту сообщества…</div>
       <ul class="legend">
         <li><i class="friend"></i> Дружба</li>
         <li><i class="like"></i> Симпатия</li>
@@ -50,6 +63,7 @@
     </section>
     <aside id="card" aria-live="polite"></aside>
   </main>
+  <script src="trait-icons.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

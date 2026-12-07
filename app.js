@@ -1,13 +1,22 @@
 (function () {
+  function loadError() {
+    var status = document.getElementById("load-state");
+    status.replaceChildren(document.createTextNode("Не удалось загрузить карту. "));
+    var retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "ghost";
+    retry.textContent = "Повторить";
+    retry.addEventListener("click", function () { window.location.reload(); });
+    status.appendChild(retry);
+    status.hidden = false;
+  }
   fetch("data.json").then(function (response) {
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
-  }).then(boot).catch(function () {
-    var count = document.getElementById("count");
-    if (count) count.textContent = "Не удалось загрузить данные";
-  });
+  }).then(boot).catch(loadError);
 
   function boot(data) {
+  if (!window.vis) throw new Error("Graph library unavailable");
   var people = data.people;
   var byId = {};
   var traitById = {};
@@ -26,7 +35,7 @@
   var layoutQuery = window.matchMedia("(max-width: 800px)");
 
   function positionsKey() {
-    return layoutQuery.matches ? "govtree-positions-mobile-v5" : "govtree-positions-v7";
+    return layoutQuery.matches ? "govtree-positions-mobile-v6" : "govtree-positions-v8";
   }
 
   function readPositions() {
@@ -55,7 +64,7 @@
     edges: {
       arrows: { to: { enabled: true, scaleFactor: 0.55 } },
       smooth: { type: "curvedCW", roundness: 0.18 },
-      font: { color: "#f4f7fb", size: 12, strokeWidth: 4, strokeColor: "#0b1220", face: "Segoe UI" }
+      font: { color: "#f4f7fb", size: 12, strokeWidth: 4, strokeColor: "#111820", face: "Segoe UI" }
     }
   });
   network.fit({ animation: false });
@@ -68,6 +77,89 @@
   var relationTab = "out";
   var showWeak = document.getElementById("show-weak");
   var popularOnly = document.getElementById("popular-only");
+  var selectedOnly = document.getElementById("selected-only");
+  var search = document.getElementById("people-search");
+  var results = document.getElementById("search-results");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var panelOpener = null;
+
+  function closeSearch() {
+    results.hidden = true;
+    search.setAttribute("aria-expanded", "false");
+  }
+  function searchPeople() {
+    var query = search.value.trim().toLocaleLowerCase("ru");
+    results.replaceChildren();
+    if (!query) { closeSearch(); return; }
+    var matches = people.filter(function (person) {
+      return [person.name].concat(person.aliases || []).join(" ").toLocaleLowerCase("ru").includes(query);
+    });
+    matches.slice(0, 8).forEach(function (person) {
+      var button = ownerRow(person);
+      button.addEventListener("click", function () {
+        // A search result must remain visible even with the popularity filter on.
+        popularOnly.checked = false;
+        choose(person.id, true);
+        search.value = person.name;
+        closeSearch();
+        document.querySelector("#card [data-close]").focus();
+      });
+      results.appendChild(button);
+    });
+    if (!matches.length) addText(results, "Никого не нашли. Попробуйте имя или псевдоним.", "empty");
+    results.hidden = false;
+    search.setAttribute("aria-expanded", "true");
+  }
+  search.addEventListener("input", searchPeople);
+  search.addEventListener("click", searchPeople);
+  search.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowDown") {
+      if (results.hidden) searchPeople();
+      var first = results.querySelector("button");
+      if (first) { event.preventDefault(); first.focus(); }
+    }
+    if (event.key === "Enter") {
+      var match = results.querySelector("button");
+      if (match) { event.preventDefault(); match.click(); }
+    }
+  });
+  results.addEventListener("keydown", function (event) {
+    var buttons = Array.from(results.querySelectorAll("button"));
+    var index = buttons.indexOf(document.activeElement);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      var next = index + (event.key === "ArrowDown" ? 1 : -1);
+      if (next < 0) search.focus();
+      else buttons[Math.min(next, buttons.length - 1)].focus();
+    }
+  });
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".people-search")) closeSearch();
+  });
+  document.getElementById("zoom-in").addEventListener("click", function () { zoomMap(1.25); });
+  document.getElementById("zoom-out").addEventListener("click", function () { zoomMap(0.8); });
+  document.getElementById("fit-all").addEventListener("click", refit);
+  selectedOnly.addEventListener("change", paintEdges);
+  function zoomMap(factor) {
+    network.moveTo({ scale: Math.max(0.1, Math.min(3, network.getScale() * factor)), animation: reduceMotion.matches ? false : { duration: 180 } });
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    if (!results.hidden) { closeSearch(); search.focus(); return; }
+    if (document.body.classList.contains("filters-open")) { setFiltersOpen(false); mapFilters.focus(); return; }
+    if (view.type !== "empty" && view.type !== "catalog" || narrow.matches && view.type === "catalog") {
+      restView();
+      network.unselectAll();
+      paintSelection();
+      paintEdges();
+      paint();
+      restorePanelFocus();
+    }
+  });
+  function restorePanelFocus() {
+    if (panelOpener && panelOpener.isConnected) panelOpener.focus();
+    else search.focus();
+  }
 
   network.on("click", function (params) {
     if (!params.nodes.length) return;
@@ -89,6 +181,7 @@
     button.addEventListener("click", function () {
       edgeFilter = button.getAttribute("data-filter");
       document.querySelectorAll(".pill[data-filter]").forEach(function (item) { item.classList.toggle("on", item === button); });
+      document.querySelectorAll(".pill[data-filter]").forEach(function (item) { item.setAttribute("aria-pressed", item === button ? "true" : "false"); });
       paintEdges();
       paint();
     });
@@ -123,6 +216,7 @@
   function setPanel(open) {
     var show = open && narrow.matches && view.type !== "empty";
     document.body.classList.toggle("panel-open", show);
+    if (!show) document.body.classList.remove("panel-expanded");
     panelToggle.setAttribute("aria-expanded", show ? "true" : "false");
     panelScrim.hidden = true;
   }
@@ -133,6 +227,7 @@
     showWeak.checked = true;
     document.querySelectorAll(".pill[data-filter]").forEach(function (item) {
       item.classList.toggle("on", item.getAttribute("data-filter") === "all");
+      item.setAttribute("aria-pressed", item.getAttribute("data-filter") === "all" ? "true" : "false");
     });
   }
 
@@ -198,17 +293,25 @@
   paintEdges();
   paint();
   loadPhotos();
+  document.getElementById("load-state").hidden = true;
+  document.querySelectorAll(".pill[data-filter]").forEach(function (item) { item.setAttribute("aria-pressed", item.classList.contains("on") ? "true" : "false"); });
 
   function choose(id, focus) {
+    if (!document.getElementById("card").contains(document.activeElement)) panelOpener = document.activeElement;
     selectedId = id;
     view = { type: "person", id: id };
     relationTab = "out";
     paintSelection();
     paintEdges();
     network.selectNodes([id]);
-    if (focus) network.focus(id, { scale: 1.15, animation: { duration: 180 } });
+    if (focus) network.focus(id, {
+      scale: narrow.matches ? 0.85 : 1.15,
+      offset: { x: 0, y: narrow.matches ? -window.innerHeight * 0.275 : 0 },
+      animation: reduceMotion.matches ? false : { duration: 180 }
+    });
     setPanel(true);
     paint();
+    document.getElementById("card").scrollTop = 0;
   }
 
   function hasTrait(person, traitId) {
@@ -341,6 +444,17 @@
       var band = !score || !maxWeight ? 0 : 1 + Math.min(4, Math.floor(((score - 1) / maxWeight) * 5));
       bands[band].push(person);
     });
+    // Keep a shared top row even when the highest weight band has one person.
+    var topBand = bands.length - 1;
+    while (topBand > 0 && !bands[topBand].length) topBand -= 1;
+    for (var lower = topBand - 1; lower >= 0 && bands[topBand].length < 4; lower -= 1) {
+      bands[lower].sort(function (a, b) {
+        return rankWeight(b) - rankWeight(a) || a.name.localeCompare(b.name, "ru");
+      });
+      while (bands[lower].length && bands[topBand].length < 4) {
+        bands[topBand].push(bands[lower].shift());
+      }
+    }
     var y = 0;
     var placed = false;
     for (var band = bands.length - 1; band >= 0; band -= 1) {
@@ -367,7 +481,7 @@
     });
     var y = 0;
     var index = 0;
-    var rowSize = 3;
+    var rowSize = 4;
     while (index < ordered.length) {
       var row = ordered.slice(index, index + rowSize);
       placeRow(row, y, 168);
@@ -385,7 +499,7 @@
       x: person.x,
       y: person.y,
       size: selected ? Math.round(nodeSize(person) * 1.2) : nodeSize(person),
-      color: { background: selected ? "#e39a3a" : person.color, border: "transparent" },
+      color: { background: selected ? "#edf2f5" : person.color, border: "transparent" },
       font: { color: "#ffffff", size: selected ? 16 : 12 },
       opacity: selectedId && !selected ? 0.55 : 1,
       hidden: !!(popularOnly && popularOnly.checked && !strongCount(person))
@@ -400,8 +514,8 @@
     return {
       drawNode: function () {
         if (selected) {
-          ctx.shadowColor = "rgba(227, 154, 58, 0.85)";
-          ctx.shadowBlur = 28;
+          ctx.shadowColor = "rgba(237, 242, 245, 0.4)";
+          ctx.shadowBlur = 12;
         }
         ctx.beginPath();
         ctx.arc(props.x, props.y, radius, 0, Math.PI * 2);
@@ -417,7 +531,7 @@
           ctx.drawImage(person._image, props.x - w / 2, props.y - h / 2, w, h);
           ctx.restore();
         } else {
-          ctx.fillStyle = selected ? "#e39a3a" : person.color;
+          ctx.fillStyle = selected ? "#edf2f5" : person.color;
           ctx.fill();
           ctx.shadowBlur = 0;
           ctx.fillStyle = "#ffffff";
@@ -429,7 +543,7 @@
         if (selected) {
           ctx.shadowBlur = 0;
           ctx.lineWidth = 3;
-          ctx.strokeStyle = "#e39a3a";
+          ctx.strokeStyle = "#edf2f5";
           ctx.stroke();
         }
       },
@@ -460,9 +574,9 @@
 
   function edgeColor(level) {
     var kind = kindOf(level);
-    if (kind === "friend") return "#3dde9a";
-    if (kind === "like") return "#9b7bff";
-    return "#ff8d42";
+    if (kind === "friend") return "#48b58a";
+    if (kind === "like") return "#a79be0";
+    return "#e99764";
   }
 
   function structural(parts) {
@@ -479,6 +593,7 @@
         var strong = Math.abs(rel.level) >= 3;
         if (!strong && !showWeak.checked) return;
         var touches = selectedId && (from.id === selectedId || to.id === selectedId);
+        if (selectedOnly.checked && selectedId && !touches) return;
         var solid = structural(rel.parts);
         if (!strong && !touches && !solid) return;
         var color = edgeColor(rel.level);
@@ -503,6 +618,10 @@
 
   function paint() {
     var card = document.getElementById("card");
+    selectedOnly.disabled = !selectedId;
+    var active = card.contains(document.activeElement) ? document.activeElement : null;
+    var activeAttr = active && ["data-tab", "data-catalog-tab", "data-expand-panel"].find(function (attr) { return active.hasAttribute(attr); });
+    var activeValue = activeAttr && active.getAttribute(activeAttr);
     card.replaceChildren();
     if (view.type === "trait") paintTrait(card, traitById[view.id]);
     else if (view.type === "event") paintEvent(card, eventById[view.id]);
@@ -511,6 +630,10 @@
     else if (view.type === "catalog") paintCatalog(card);
     else paintEmpty(card);
     setPanel(view.type !== "empty");
+    if (active) {
+      var replacement = activeAttr ? card.querySelector("[" + activeAttr + "=\"" + activeValue + "\"]") : card.querySelector("button");
+      if (replacement) replacement.focus();
+    }
   }
 
   function restView() {
@@ -520,6 +643,7 @@
   }
 
   function showCatalog() {
+    if (!document.getElementById("card").contains(document.activeElement)) panelOpener = document.activeElement;
     selectedId = null;
     detailFrom = "catalog";
     view = { type: "catalog" };
@@ -551,9 +675,17 @@
   function paintPerson(card, person) {
     var top = document.createElement("div");
     top.className = "panel-top";
-    top.appendChild(document.createTextNode("ПРОФИЛЬ УЧАСТНИКА"));
+    top.appendChild(document.createTextNode("Участник"));
     var actions = document.createElement("div");
     actions.className = "panel-actions";
+    var expand = document.createElement("button");
+    expand.type = "button";
+    expand.className = "icon-btn expand-panel";
+    expand.setAttribute("data-expand-panel", "1");
+    expand.setAttribute("aria-expanded", document.body.classList.contains("panel-expanded") ? "true" : "false");
+    expand.setAttribute("aria-label", "Развернуть или свернуть карточку");
+    expand.textContent = "↕";
+    actions.appendChild(expand);
     actions.appendChild(catalogButton());
     actions.appendChild(closeButton());
     top.appendChild(actions);
@@ -641,8 +773,8 @@
 
     var tabs = document.createElement("div");
     tabs.className = "tabs";
-    tabs.appendChild(tabButton("Как видит", "out"));
-    tabs.appendChild(tabButton("Кто как видит", "in"));
+    tabs.appendChild(tabButton("Его отношение", "out"));
+    tabs.appendChild(tabButton("Отношение к нему", "in"));
     card.appendChild(tabs);
     var list = document.createElement("div");
     list.className = "rel-list";
@@ -655,6 +787,7 @@
     button.type = "button";
     button.textContent = text;
     button.setAttribute("data-tab", id);
+    button.setAttribute("aria-pressed", relationTab === id ? "true" : "false");
     if (relationTab === id) button.className = "on";
     return button;
   }
@@ -704,7 +837,13 @@
   function paintTrait(card, trait) {
     card.appendChild(panelHeader("ОСОБЕННОСТЬ"));
     card.appendChild(backButton());
-    addHeading(card, trait.label);
+    var title = document.createElement("div");
+    title.className = "trait-heading";
+    title.appendChild(TraitIcons.create(trait.id));
+    var heading = document.createElement("h2");
+    heading.textContent = trait.label;
+    title.appendChild(heading);
+    card.appendChild(title);
     addText(card, trait.text);
     addHeading(card, "Как влияет");
     var rules = data.traitRules.filter(function (rule) {
@@ -782,7 +921,7 @@
   function panelHeader(label) {
     var top = document.createElement("div");
     top.className = "panel-top";
-    top.appendChild(document.createTextNode(label));
+    top.appendChild(document.createTextNode(label.charAt(0) + label.slice(1).toLocaleLowerCase("ru")));
     var actions = document.createElement("div");
     actions.className = "panel-actions";
     actions.appendChild(closeButton());
@@ -813,7 +952,7 @@
   function paintCatalog(card) {
     var top = document.createElement("div");
     top.className = "panel-top";
-    top.appendChild(document.createTextNode("КАТАЛОГ"));
+    top.appendChild(document.createTextNode("Каталог"));
     if (narrow.matches) {
       var actions = document.createElement("div");
       actions.className = "panel-actions";
@@ -821,6 +960,7 @@
       top.appendChild(actions);
     }
     card.appendChild(top);
+    addHeading(card, "Особенности и события");
     var tabs = document.createElement("div");
     tabs.className = "tabs";
     tabs.appendChild(catalogTabButton("Особенности", "traits"));
@@ -828,7 +968,7 @@
     card.appendChild(tabs);
     var list = document.createElement("div");
     list.className = "rel-list";
-    var source = catalogTab === "events" ? data.events : data.traits;
+    var source = catalogTab === "events" ? (data.events || []) : data.traits;
     source.slice().sort(function (a, b) { return a.label.localeCompare(b.label, "ru"); }).forEach(function (item) {
       list.appendChild(catalogRow(item));
     });
@@ -840,6 +980,7 @@
     button.type = "button";
     button.textContent = text;
     button.setAttribute("data-catalog-tab", id);
+    button.setAttribute("aria-pressed", catalogTab === id ? "true" : "false");
     if (catalogTab === id) button.className = "on";
     return button;
   }
@@ -849,6 +990,10 @@
     button.type = "button";
     button.className = "rel catalog-row";
     button.setAttribute(catalogTab === "events" ? "data-event" : "data-trait", item.id);
+    if (catalogTab === "traits") {
+      button.classList.add("has-trait-icon");
+      button.appendChild(TraitIcons.create(item.id));
+    }
     var name = document.createElement("b");
     name.textContent = item.label;
     var count = document.createElement("span");
@@ -938,6 +1083,11 @@
   }
 
   function onCardClick(event) {
+    if (event.target.closest("[data-expand-panel]")) {
+      var expanded = document.body.classList.toggle("panel-expanded");
+      event.target.closest("button").setAttribute("aria-expanded", expanded ? "true" : "false");
+      return;
+    }
     if (event.target.closest("[data-dismiss]")) {
       setPanel(false);
       return;
@@ -948,6 +1098,7 @@
       paintSelection();
       paintEdges();
       paint();
+      restorePanelFocus();
       return;
     }
     if (event.target.closest("[data-catalog]")) {
@@ -1012,7 +1163,10 @@
     button.type = "button";
     button.className = "chip";
     Object.keys(attrs).forEach(function (key) { button.setAttribute(key, attrs[key]); });
-    button.textContent = text;
+    if (attrs["data-trait"]) button.appendChild(TraitIcons.create(attrs["data-trait"]));
+    var label = document.createElement("span");
+    label.textContent = text;
+    button.appendChild(label);
     return button;
   }
 
