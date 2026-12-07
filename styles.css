@@ -722,3 +722,27 @@ body.page-zoomed .map-highlight { top: 12px; }
 .pills { display:none; z-index:5; top:64px; left:12px; flex-direction:column; align-items:stretch; gap:8px; width:min(280px,calc(100% - 24px)); padding:10px; background:#1b2631fa; border:1px solid var(--border); border-radius:8px; }
 body.filters-open .pills { display:flex; }
 .pills .pill { display:flex; align-items:center; width:100%; min-height:40px; height:auto; text-align:left; }
+
+
+.event-timeline { margin: 32px 0; }
+.event-timeline h2 { font-size: 26px; }
+.timeline-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+.timeline-shortcuts a { padding: 7px 12px; border: 1px solid #536571; border-radius: 20px; text-decoration: none; }
+.timeline-list { margin-left: 9px; border-left: 1px solid #536571; }
+.timeline-entry { position: relative; margin: 0 0 20px 20px; padding: 0 0 20px; border-bottom: 1px solid var(--border); scroll-margin-top: 20px; }
+.timeline-entry::before { content: ""; position: absolute; top: 8px; left: -25px; width: 9px; height: 9px; border-radius: 50%; background: #8ebeb6; }
+.timeline-entry h3 { margin: 6px 0 14px; font-size: 21px; line-height: 1.2; }
+.timeline-entry p { margin: 12px 0; }
+.timeline-entry .timeline-date { margin: 0; color: #b7c9c8; font-size: 12px; font-weight: 700; }
+.timeline-people { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; list-style: none; }
+.timeline-people li { display: flex; align-items: center; gap: 8px; max-width: 100%; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.timeline-people strong { color: var(--text); font-size: 13px; }
+.timeline-people img, .timeline-initials { width: 38px; height: 38px; flex: none; border-radius: 50%; object-fit: cover; }
+.timeline-initials { display: grid; place-items: center; background: #514359; color: #fff; font-weight: 700; }
+.timeline-featured { border: 1px solid #526b70; border-radius: 12px; background: #253942; overflow: hidden; padding: 0; }
+.timeline-featured::before { display: none; }
+.timeline-featured .timeline-entry-content { padding: 20px; }
+.timeline-featured h3 { font-size: 26px; }
+.timeline-media { margin: 0; }
+.timeline-media img { display: block; width: 100%; max-height: 340px; object-fit: cover; }
+.timeline-media figcaption { padding: 8px 20px 0; color: var(--muted); font-size: 11px; }
