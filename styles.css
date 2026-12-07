@@ -50,14 +50,12 @@ body {
 }
 
 .logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background:
-    radial-gradient(circle at 30% 35%, #7dffe2 0 3px, transparent 4px),
-    radial-gradient(circle at 70% 65%, #8d7bff 0 3px, transparent 4px),
-    linear-gradient(#173049, #173049);
-  border: 1px solid #2f8f86;
+  display: block;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .count {
@@ -484,7 +482,6 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .top { min-height: 80px; gap: 20px; padding: 12px 24px; }
 .brand { font-size: 23px; letter-spacing: -.7px; }
-.logo { background: radial-gradient(circle at 30% 35%, var(--friend) 0 4px, transparent 5px), radial-gradient(circle at 70% 65%, var(--like) 0 4px, transparent 5px); border: 1px solid var(--border); border-radius: 50%; }
 .count { background: transparent; padding: 0; color: var(--muted); }
 .people-search { position: relative; margin-left: auto; width: min(360px, 42vw); }
 .people-search input { width: 100%; height: 44px; padding: 0 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
@@ -546,7 +543,7 @@ main { grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 430px); }
 @media (max-width: 800px) {
   .top { min-height: 70px; padding: 10px 12px; gap: 8px; flex-wrap: nowrap; }
   .brand { font-size: 19px; gap: 7px; }
-  .logo { width: 22px; height: 22px; }
+  .logo { width: 32px; height: 32px; }
   .count { display: none; }
   .people-search { flex: 1; width: auto; margin-left: 10px; min-width: 0; }
   .people-search input { padding: 0 10px; font-size: 14px; }
