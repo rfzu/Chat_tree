@@ -1944,6 +1944,8 @@
   "events": [
     {
       "id": "bar-fight",
+      "image": "images/events/bar-fight.png",
+      "imageAlt": "Эльвира и Anna Saturn в напряжённой сцене ссоры в баре",
       "label": "Женская драка в баре",
       "text": "Эльвира и Anna Saturn подрались в баре. Оценивают друг друга на −1."
     },
