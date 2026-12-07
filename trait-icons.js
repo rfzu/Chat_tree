@@ -20,6 +20,7 @@
   var badgeHeart = '<path d="M17 22s-5-3-5-6a2.5 2.5 0 0 1 5-1 2.5 2.5 0 0 1 5 1c0 3-5 6-5 6Z" fill="var(--icon-bg)"/>';
   var slash = '<path d="m3 3 18 18"/>';
   var icons = {
+    "misha-tulpa": ["violet", '<path d="M9 22v-5c-5-2-6-10-1-13 6-4 13 1 11 7l3 4h-4v7 M9 9c-3-4-7 1 0 5 7-4 3-9 0-5Z"/>'],
     girl: ["rose", '<circle cx="12" cy="8" r="5"/><path d="M12 13v9 M8 18h8"/>'],
     man: ["blue", '<circle cx="9" cy="15" r="6"/><path d="m13 11 8-8 M15 3h6v6"/>'],
     fem: ["rose", '<circle cx="12" cy="8" r="5"/><path d="M12 13v9 M8 18h8 M10 6v3h4V6 M12 6V4"/>'],
