@@ -338,6 +338,37 @@
     refit();
   });
 
+  var eventCatalogMetricsById = {};
+  function eventCatalogMetrics(eventId) {
+    var maxImpact = 0;
+    var affected = {};
+    people.forEach(function (from) {
+      if (hasEvent(from, eventId)) affected[from.id] = true;
+      people.forEach(function (to) {
+        var parts = contributions(from.id, to.id, { type: "event", id: eventId });
+        if (!parts.length) return;
+        affected[from.id] = true;
+        affected[to.id] = true;
+        parts.forEach(function (part) {
+          maxImpact = Math.max(maxImpact, Math.abs(part.score));
+        });
+        var sum = parts.reduce(function (total, part) { return total + part.score; }, 0);
+        if (sum) maxImpact = Math.max(maxImpact, Math.abs(clamp(sum)));
+      });
+    });
+    return { maxImpact: maxImpact, people: Object.keys(affected).length };
+  }
+  function compareCatalogEvents(a, b) {
+    var left = eventCatalogMetricsById[a.id];
+    var right = eventCatalogMetricsById[b.id];
+    if (right.maxImpact !== left.maxImpact) return right.maxImpact - left.maxImpact;
+    if (right.people !== left.people) return right.people - left.people;
+    return a.label.localeCompare(b.label, "ru");
+  }
+  (data.events || []).forEach(function (event) {
+    eventCatalogMetricsById[event.id] = eventCatalogMetrics(event.id);
+  });
+
   if (narrow.matches) showAllLinks();
   if (!narrow.matches) view = { type: "catalog" };
   paintEdges();
@@ -1180,7 +1211,9 @@
     var list = document.createElement("div");
     list.className = "rel-list";
     var source = catalogTab === "events" ? (data.events || []) : data.traits;
-    source.slice().sort(function (a, b) { return a.label.localeCompare(b.label, "ru"); }).forEach(function (item) {
+    source.slice().sort(catalogTab === "events" ? compareCatalogEvents : function (a, b) {
+      return a.label.localeCompare(b.label, "ru");
+    }).forEach(function (item) {
       list.appendChild(catalogRow(item));
     });
     card.appendChild(list);
