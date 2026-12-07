@@ -290,32 +290,14 @@
     } catch (error) {}
     saved = {};
     arrange();
-    document.getElementById("layout-mode").value = "default";
-    edgeFilter = "all";
-    showWeak.checked = false;
-    popularOnly.checked = false;
-    selectedOnly.checked = false;
-    document.querySelectorAll(".pill[data-filter]").forEach(function (item) {
-      var on = item.getAttribute("data-filter") === "all";
-      item.classList.toggle("on", on);
-      item.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    setFiltersOpen(false);
-    setLayoutOpen(false);
-    lastHighlightKey = "";
-    restView();
-    network.unselectAll();
-    applyLayout();
+    var mode = document.getElementById("layout-mode").value;
+    network.setMetrics(function (id) { return metricWeight(byId[id]); });
+    network.layout(mode, selectedId);
     paintSelection();
-    paintEdges();
-    paint();
     refit();
-    restorePanelFocus();
   }
 
   document.getElementById("graph-reset").addEventListener("click", resetGraphToInitial);
-  document.getElementById("graph-reset-pill").addEventListener("click", resetGraphToInitial);
-  document.getElementById("graph-reset-menu").addEventListener("click", resetGraphToInitial);
 
   function syncPageZoom() {
     var scale = window.visualViewport ? window.visualViewport.scale : 1;

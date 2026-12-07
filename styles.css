@@ -717,8 +717,6 @@ body.page-zoomed .map-highlight { top: 12px; }
 .map-tools { display:flex; gap:8px; position:absolute; z-index:4; top:12px; left:12px; }
 .map-filters, .layout-toggle { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; }
 .graph-reset { display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 12px; font-size:13px; }
-.graph-controls .graph-reset-menu { display:block; width:100%; margin-top:10px; text-align:center; }
-.pills .graph-reset-pill { cursor:pointer; background:#263744; border:1px solid #536571; }
 .layout-toggle[aria-expanded="true"] { border-color:#b7a4e5; color:#d5c9f0; }
 .pills { display:none; z-index:5; top:64px; left:12px; flex-direction:column; align-items:stretch; gap:8px; width:min(280px,calc(100% - 24px)); padding:10px; background:#1b2631fa; border:1px solid var(--border); border-radius:8px; }
 body.filters-open .pills { display:flex; }
