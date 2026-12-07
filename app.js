@@ -1133,6 +1133,20 @@
       button.classList.add("has-trait-icon");
       button.appendChild(TraitIcons.create(item.id));
     }
+    if (catalogTab === "events" && item.image) {
+      button.classList.add("catalog-row--event");
+      var thumbWrap = document.createElement("span");
+      thumbWrap.className = "catalog-event-thumb-wrap";
+      thumbWrap.setAttribute("aria-hidden", "true");
+      var thumb = document.createElement("img");
+      thumb.className = "catalog-event-thumb";
+      thumb.src = item.image;
+      thumb.alt = "";
+      thumb.loading = "lazy";
+      thumb.decoding = "async";
+      thumbWrap.appendChild(thumb);
+      button.appendChild(thumbWrap);
+    }
     var name = document.createElement("b");
     name.textContent = item.label;
     var count = document.createElement("span");
