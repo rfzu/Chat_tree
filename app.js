@@ -148,13 +148,7 @@
   document.addEventListener("click", function (event) {
     if (!event.target.closest(".people-search")) closeSearch();
   });
-  document.getElementById("zoom-in").addEventListener("click", function () { zoomMap(1.25); });
-  document.getElementById("zoom-out").addEventListener("click", function () { zoomMap(0.8); });
-  document.getElementById("fit-all").addEventListener("click", function () { network.fit({ all: true }); });
   selectedOnly.addEventListener("change", paintEdges);
-  function zoomMap(factor) {
-    network.moveTo({ scale: Math.max(0.1, Math.min(3, network.getScale() * factor)), animation: reduceMotion.matches ? false : { duration: 180 } });
-  }
   document.addEventListener("keydown", function (event) {
     if (imageViewer.open) return;
     if (event.key !== "Escape") return;
