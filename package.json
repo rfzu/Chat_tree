@@ -1,0 +1,22 @@
+{
+  "name": "govtree",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild graph-view.js --bundle --minify --outfile=graph-view.bundle.js",
+    "start": "python -m http.server 8765 --bind 127.0.0.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rfzu/Chat_tree.git"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cytoscape": "^3.35.0",
+    "cytoscape-fcose": "^2.2.0",
+    "esbuild": "^0.28.2",
+    "graphology": "^0.26.0",
+    "graphology-communities-louvain": "^2.0.2"
+  },
+  "private": true
+}
