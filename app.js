@@ -156,6 +156,7 @@
   });
   selectedOnly.addEventListener("change", paintEdges);
   document.addEventListener("keydown", function (event) {
+    if (document.body.classList.contains("planner-active")) return;
     if (imageViewer.open) return;
     if (event.key !== "Escape") return;
     if (!results.hidden) { closeSearch(); search.focus(); return; }
@@ -429,6 +430,31 @@
   });
   applyLayout();
   window.PartyPlanner.mount({ root: document.getElementById("planner-screen"), data: data, relation: relation });
+  var screenNav = document.querySelector(".screen-nav");
+  function switchScreen(name) {
+    var planning = name === "planner";
+    closeSearch();
+    document.getElementById("map-screen").hidden = planning;
+    document.getElementById("planner-screen").hidden = !planning;
+    document.body.classList.toggle("planner-active", planning);
+    screenNav.querySelectorAll("[data-screen]").forEach(function (button) {
+      var selected = button.dataset.screen === name;
+      button.setAttribute("aria-selected", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    if (!planning) requestAnimationFrame(refit);
+  }
+  screenNav.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-screen]");
+    if (button) switchScreen(button.dataset.screen);
+  });
+  screenNav.addEventListener("keydown", function (event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    var button = screenNav.querySelector('[aria-selected="false"]');
+    switchScreen(button.dataset.screen);
+    button.focus();
+  });
   loadPhotos();
   document.getElementById("load-state").hidden = true;
   document.querySelectorAll(".pill[data-filter]").forEach(function (item) { item.setAttribute("aria-pressed", item.classList.contains("on") ? "true" : "false"); });

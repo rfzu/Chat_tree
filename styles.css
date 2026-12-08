@@ -752,3 +752,7 @@ body.filters-open .pills { display:flex; }
 .proximity-regions path.is-selected { fill-opacity:.075; stroke-opacity:.8; }
 
 .planner-screen { min-width:0; min-height:0; }
+.screen-nav { display:flex; align-items:center; gap:4px; }
+.screen-nav button { padding:10px 12px; min-height:44px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font:inherit; font-size:14px; cursor:pointer; }
+.screen-nav button[aria-selected="true"] { color:var(--text); border-color:var(--friend); }
+body.planner-active .people-search, body.planner-active .count, body.planner-active #panel-toggle { display:none; }
