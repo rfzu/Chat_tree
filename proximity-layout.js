@@ -1,14 +1,12 @@
 import cytoscape from "cytoscape";
 import fcose from "cytoscape-fcose";
-import { UndirectedGraph } from "graphology";
-import louvain from "graphology-communities-louvain";
+import { clusterProximityPeople } from "./proximity-clustering.mjs";
 
 cytoscape.use(fcose);
 
-export function arrangeProximity(people, relation, diameter) {
+export function arrangeProximity(people, relation, diameter, method = "relations") {
   if (!people.length) return { positions: {}, clusters: [] };
-  const ties = new UndirectedGraph();
-  people.forEach(person => ties.addNode(person.id));
+  const { edges, groups } = clusterProximityPeople(people, relation, method);
   const elements = people.map((person, index) => {
     const angle = index / people.length * Math.PI * 2;
     return {
@@ -16,22 +14,9 @@ export function arrangeProximity(people, relation, diameter) {
       position: { x: Math.cos(angle) * 600, y: Math.sin(angle) * 600 }
     };
   });
-  people.forEach((from, index) => people.slice(index + 1).forEach(to => {
-    const weight = Math.min(relation(from.id, to.id).level, relation(to.id, from.id).level);
-    if (weight > 0) {
-      ties.addEdge(from.id, to.id, { weight });
-      elements.push({
-        data: { id: "tie-" + from.id + "-" + to.id, source: from.id, target: to.id, weight }
-      });
-    }
+  edges.forEach(edge => elements.push({
+    data: { id: "tie-" + edge.source + "-" + edge.target, source: edge.source, target: edge.target, weight: edge.weight }
   }));
-  const membership = louvain(ties, { getEdgeWeight: "weight", randomWalk: false });
-  const groups = new Map();
-  people.forEach(person => {
-    const key = ties.degree(person.id) ? membership[person.id] : "isolated";
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(person);
-  });
   // The simulation uses every mutual positive tie, independent of display filters.
   const simulation = cytoscape({
     headless: true,
@@ -40,12 +25,11 @@ export function arrangeProximity(people, relation, diameter) {
     style: [{ selector: "node", style: { width: "data(diameter)", height: "data(diameter)" } }]
   });
   try {
-    const clusters = [...groups.values()].sort((a, b) => b.length - a.length).map((members, index) => {
-      const ids = members.map(person => person.id);
+    const clusters = groups.map((ids, index) => {
       const memberIds = new Set(ids);
       const nodes = simulation.nodes().filter(node => memberIds.has(node.id()));
       const component = nodes.union(nodes.edgesWith(nodes));
-      if (members.length > 1) component.layout({
+      if (ids.length > 1) component.layout({
         name: "fcose", quality: "default", randomize: true, animate: false, fit: false,
         nodeRepulsion: 12000,
         idealEdgeLength: edge => 65 + 180 / edge.data("weight"),

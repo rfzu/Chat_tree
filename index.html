@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Słowiańy</title>
   <link rel="icon" type="image/png" href="images/slowiany-logo.png">
-  <link rel="stylesheet" href="styles.css?v=planner-tolerance-restored">
+  <link rel="stylesheet" href="styles.css?v=20261209-clustering">
 </head>
 <body>
   <header class="top">
@@ -69,6 +69,10 @@
           <option value="proximity" selected>Близость</option>
           <option value="communities">Сообщества</option>
         </select></label>
+        <label id="clustering-method-label">Делить на кластеры <select id="clustering-method">
+          <option value="relations" selected>По связям</option>
+          <option value="triangles">По треугольникам</option>
+        </select></label>
       </div>
       <div id="graph-tooltip" role="status" hidden></div>
       <div id="graph" aria-label="Граф участников"></div>
@@ -106,8 +110,8 @@
     </div>
   </dialog>
   <script src="trait-icons.js"></script>
-  <script src="graph-view.bundle.js?v=20261208-fit-width"></script>
+  <script src="graph-view.bundle.js?v=20261209-clustering"></script>
   <script src="planner.bundle.js?v=planner-tolerance-restored"></script>
-  <script src="app.js?v=planner-17"></script>
+  <script src="app.js?v=20261209-clustering"></script>
 </body>
 </html>
