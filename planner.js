@@ -1,2 +1,40 @@
-// Separate entry point; mounted once from app.js when data is ready.
-window.PartyPlanner = {};
+import { createPlannerState, normalizePlannerState, recommendGuests } from './planner-model.mjs';
+import { buildPlannerReport } from './planner-report.mjs';
+import { createPlannerView } from './planner-view.js';
+
+const instances = new WeakMap();
+
+function mount({ root, data, relation }) {
+  if (instances.has(root)) return instances.get(root);
+  let state = createPlannerState();
+  let destroyed = false;
+  let snapshot;
+  let report;
+  const view = createPlannerView(root, { data, onAction });
+  function update(patch = {}) {
+    if (destroyed) return;
+    state = normalizePlannerState({ ...state, ...patch }, data.people);
+    snapshot = recommendGuests({ people: data.people, relation, state });
+    report = buildPlannerReport({ state, snapshot, people: data.people });
+    view.render({ state, snapshot, report });
+    return snapshot;
+  }
+  function onAction(action) {
+    if (action.type === 'set-type') update({ type: action.value });
+    if (action.type === 'set-tolerance') update({ tolerance: Number(action.value) });
+    if (action.type === 'toggle-must') update({ mustIds: state.mustIds.includes(action.id)
+      ? state.mustIds.filter(id => id !== action.id) : [...state.mustIds, action.id] });
+    if (action.type === 'remove-must') update({ mustIds: state.mustIds.filter(id => id !== action.id) });
+    if (action.type === 'inspect') update({ inspectedId: action.id });
+  }
+  const instance = { update, destroy() {
+    destroyed = true;
+    view.destroy();
+    instances.delete(root);
+  } };
+  instances.set(root, instance);
+  update();
+  return instance;
+}
+
+window.PartyPlanner = { mount };
