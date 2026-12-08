@@ -85,6 +85,8 @@
   var lastHighlightKey = "";
   var selectionGraphCache = {};
   var catalogTab = "events";
+  var catalogCollapsed = false;
+  var catalogScrollTop = 0;
   var detailFrom = "person";
   var edgeFilter = "all";
   var relationTab = "out";
@@ -214,10 +216,35 @@
   });
   var panelToggle = document.getElementById("panel-toggle");
   var panelScrim = document.getElementById("panel-scrim");
+  var catalogRestore = document.getElementById("catalog-restore");
   var mobileSheetOpen = true;
 
+  function syncCatalogPanel() {
+    var collapsed = catalogCollapsed && view.type === "catalog";
+    var changed = document.body.classList.contains("catalog-collapsed") !== collapsed;
+    document.body.classList.toggle("catalog-collapsed", collapsed);
+    document.getElementById("card").hidden = collapsed;
+    catalogRestore.hidden = !collapsed;
+    if (changed) requestAnimationFrame(refit);
+  }
+
+  function setCatalogCollapsed(collapsed) {
+    var card = document.getElementById("card");
+    if (collapsed) catalogScrollTop = card.scrollTop;
+    catalogCollapsed = collapsed;
+    syncCatalogPanel();
+    syncMobileSheet();
+    if (collapsed) catalogRestore.focus();
+    else {
+      var button = document.querySelector("[data-collapse-catalog]");
+      if (button) button.focus({ preventScroll: true });
+      requestAnimationFrame(function () { card.scrollTop = catalogScrollTop; });
+    }
+  }
+  catalogRestore.addEventListener("click", function () { setCatalogCollapsed(false); });
+
   function syncMobileSheet() {
-    var show = narrow.matches && mobileSheetOpen && view.type !== "empty";
+    var show = narrow.matches && mobileSheetOpen && view.type !== "empty" && !(catalogCollapsed && view.type === "catalog");
     document.body.classList.toggle("panel-open", show);
     if (!show) document.body.classList.remove("panel-expanded");
     panelToggle.setAttribute("aria-expanded", show ? "true" : "false");
@@ -253,7 +280,6 @@
   narrow.addEventListener("change", function () {
     if (!narrow.matches) setFiltersOpen(false);
     if (narrow.matches) showAllLinks();
-    if (narrow.matches && view.type === "catalog") view = { type: "empty" };
     if (!narrow.matches && view.type === "empty") view = { type: "catalog" };
     setPanel(view.type !== "empty");
     if (document.getElementById("layout-mode").value === "default") {
@@ -777,6 +803,7 @@
     else if (view.type === "person") paintPerson(card, byId[view.id]);
     else if (view.type === "catalog") paintCatalog(card);
     else paintEmpty(card);
+    syncCatalogPanel();
     mobileSheetOpen = true;
     syncMobileSheet();
     syncGroupHighlight();
@@ -833,6 +860,7 @@
 
   function showCatalog() {
     if (!document.getElementById("card").contains(document.activeElement)) panelOpener = document.activeElement;
+    catalogCollapsed = false;
     selectedId = null;
     detailFrom = "catalog";
     view = { type: "catalog" };
@@ -1169,12 +1197,19 @@
     var top = document.createElement("div");
     top.className = "panel-top";
     top.appendChild(document.createTextNode("Каталог"));
-    if (narrow.matches) {
-      var actions = document.createElement("div");
-      actions.className = "panel-actions";
-      actions.appendChild(closeButton());
-      top.appendChild(actions);
-    }
+    var actions = document.createElement("div");
+    actions.className = "panel-actions";
+    var collapse = document.createElement("button");
+    collapse.type = "button";
+    collapse.className = "icon-btn catalog-collapse";
+    collapse.setAttribute("data-collapse-catalog", "1");
+    collapse.setAttribute("aria-label", "Свернуть каталог");
+    collapse.setAttribute("aria-controls", "card");
+    collapse.setAttribute("aria-expanded", "true");
+    collapse.innerHTML = '<span>Свернуть</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    actions.appendChild(collapse);
+    if (narrow.matches) actions.appendChild(closeButton());
+    top.appendChild(actions);
     card.appendChild(top);
     addHeading(card, "Особенности и события");
     var tabs = document.createElement("div");
@@ -1315,6 +1350,10 @@
   }
 
   function onCardClick(event) {
+    if (event.target.closest("[data-collapse-catalog]")) {
+      setCatalogCollapsed(true);
+      return;
+    }
     var imageButton = event.target.closest("[data-open-image]");
     if (imageButton) {
       openEventImage(eventById[imageButton.getAttribute("data-open-image")], imageButton);

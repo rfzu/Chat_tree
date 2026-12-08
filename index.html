@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Słowiańy</title>
   <link rel="icon" type="image/png" href="images/slowiany-logo.png">
-  <link rel="stylesheet" href="styles.css?v=20261208-clip-clusters">
+  <link rel="stylesheet" href="styles.css?v=20261208-catalog-rail-2">
 </head>
 <body>
   <header class="top">
@@ -71,6 +71,11 @@
       <div class="load-state" id="load-state" role="status">Загружаем карту сообщества…</div>
     </section>
     <aside id="card" aria-live="polite"></aside>
+    <button type="button" class="catalog-rail" id="catalog-restore" aria-label="Развернуть каталог" aria-controls="card" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="catalog-rail-title">Каталог</span>
+      <span class="catalog-rail-hint">Особенности и события</span>
+    </button>
   </main>
   <dialog class="image-viewer" id="image-viewer" aria-labelledby="image-viewer-title">
     <header class="image-viewer-header">
@@ -83,6 +88,6 @@
   </dialog>
   <script src="trait-icons.js"></script>
   <script src="graph-view.bundle.js?v=20261208-proximity-contours"></script>
-  <script src="app.js?v=20261208-no-selection-badge"></script>
+  <script src="app.js?v=20261208-catalog-rail-2"></script>
 </body>
 </html>
