@@ -428,6 +428,7 @@
     layoutToggle.focus();
   });
   applyLayout();
+  window.PartyPlanner.mount({ root: document.getElementById("planner-screen"), data: data, relation: relation });
   loadPhotos();
   document.getElementById("load-state").hidden = true;
   document.querySelectorAll(".pill[data-filter]").forEach(function (item) { item.setAttribute("aria-pressed", item.classList.contains("on") ? "true" : "false"); });
