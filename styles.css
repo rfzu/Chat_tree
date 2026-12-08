@@ -807,3 +807,11 @@ body.planner-active .people-search, body.planner-active .count, body.planner-act
 .planner-report-block--caution h3, .planner-report-block--warning h3 { color:#e3bd7e; }
 .planner-report-block--unknown h3, .planner-report-block--separate h3 { color:var(--muted); }
 .planner-copy-fallback { width:100%; min-height:200px; padding:12px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px; }
+@media (max-width: 800px) {
+  .top { flex-wrap: wrap; }
+  .screen-nav { order: 5; flex: 1 0 100%; }
+  .planner-screen { display: flex; flex-direction: column; overflow: auto; }
+  .planner-controls { order: 1; flex: none; overflow: visible; border-left: 0; border-bottom: 1px solid var(--border); padding: 16px; }
+  .planner-main { order: 2; flex: none; overflow: visible; padding: 16px; }
+  .planner-scene { height: min(62vh, 480px); width: 100%; }
+}
