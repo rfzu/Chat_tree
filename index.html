@@ -22,7 +22,7 @@
     <button type="button" class="ghost" id="panel-toggle" aria-expanded="false" aria-controls="card">Карточка</button>
   </header>
   <button type="button" class="panel-scrim" id="panel-scrim" hidden aria-label="Закрыть карточку"></button>
-  <main>
+  <main id="map-screen">
     <section class="map">
       <div class="map-tools">
         <button type="button" class="ghost map-filters" id="map-filters" aria-expanded="false" aria-controls="pills" aria-label="Фильтры">
@@ -77,6 +77,21 @@
       <span class="catalog-rail-hint">Особенности и события</span>
     </button>
   </main>
+  <section id="planner-screen" class="planner-screen" aria-label="Планировщик тусовок" hidden>
+    <div class="planner-main">
+      <h1>Собираем тусу</h1>
+      <div class="planner-scene" data-planner-scene></div>
+      <div data-planner-separate></div>
+      <section class="planner-report" data-planner-report aria-label="Описание тусы"></section>
+    </div>
+    <aside class="planner-controls" aria-label="Настройки тусы">
+      <h2>Настройки тусы</h2>
+      <div data-planner-type></div>
+      <div data-planner-tolerance></div>
+      <div data-planner-must></div>
+      <section data-planner-detail></section>
+    </aside>
+  </section>
   <dialog class="image-viewer" id="image-viewer" aria-labelledby="image-viewer-title">
     <header class="image-viewer-header">
       <h2 id="image-viewer-title"></h2>
