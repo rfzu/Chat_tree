@@ -38,7 +38,7 @@ function assertSafeLayout(snapshot, mustIds) {
 
 test('64 people with twelve anchors fit even when every candidate occupies one ring', () => {
   const mustIds = densePeople.slice(0, 12).map(p => p.id);
-  for (const [score, bucket] of [[2, 'definite'], [0, 'possible'], [-1, 'separate'], [-4, 'separate']]) {
+  for (const [score, bucket] of [[2, 'definite'], [0, 'possible'], [-1, 'caution'], [-4, 'separate']]) {
     const state = { ...createPlannerState(), mustIds, tolerance: 2 };
     const snapshot = recommendGuests({ people: densePeople, state,
       relation: () => ({ parts: [{ kind: 'trait', score, reason: 'fixture' }] }) });
@@ -66,14 +66,14 @@ test('dense asymmetric unknown and conflicting company recomputes without losing
   assertSafeLayout(strict, mustIds);
   const relaxedState = { ...state, tolerance: 5 };
   const relaxed = recommendGuests({ people: densePeople, relation, state: relaxedState });
-  assert.deepEqual(relaxed.groups, strict.groups);
-  assert.ok(relaxed.groups.separate.includes('13'));
-  assert.equal(relaxed.mustWarnings[0].exceedsTolerance, true);
+  assert.equal(relaxed.groups.separate.length, 0);
+  assert.ok(relaxed.groups.caution.includes('13'));
+  assert.equal(relaxed.mustWarnings[0].exceedsTolerance, false);
   assert.equal(strict.mustWarnings[0].exceedsTolerance, true);
   assert.deepEqual(state.mustIds, mustIds);
   assertSafeLayout(relaxed, mustIds);
   const report = buildPlannerReport({ state: relaxedState, snapshot: relaxed, people: densePeople });
-  assert.ok(report.blocks.find(b => b.kind === 'separate').text.includes(densePeople[12].name));
+  assert.ok(report.blocks.find(b => b.kind === 'caution').text.includes(densePeople[12].name));
   assert.ok(!report.blocks.some(b => b.kind === 'possible' || b.kind === 'tolerance'));
 });
 
@@ -284,7 +284,7 @@ test('planner offers exactly the three agreed types', () => {
   ]);
 });
 
-test('initial state has a hike, fixed zero tolerance and no confirmed guests', () => {
+test('initial state has a hike, zero default tolerance and no confirmed guests', () => {
   assert.deepEqual(createPlannerState(), {
     type: 'hike', tolerance: 0, mustIds: [], inspectedId: null
   });
@@ -306,8 +306,11 @@ test('normalization retains each valid type and replaces invalid input with defa
   }
 });
 
-test('tolerance is always zero including legacy or invalid settings', () => {
-  for (const input of [0, 2, 5, -2, 8, 2.4, undefined, null, '3', NaN, Infinity]) {
+test('tolerance normalizes the slider range and defaults to zero', () => {
+  for (const [input, expected] of [[0, 0], [2, 2], [5, 5], [-2, 0], [8, 5], [2.4, 2], [2.6, 3]]) {
+    assert.equal(normalizePlannerState({ tolerance: input }, people).tolerance, expected);
+  }
+  for (const input of [undefined, null, '3', NaN, Infinity]) {
     assert.equal(normalizePlannerState({ tolerance: input }, people).tolerance, 0);
   }
 });
@@ -321,7 +324,7 @@ test('confirmed IDs are unique, known strings and preserve selection order', () 
   });
   const normalized = normalizePlannerState(state, people);
   assert.deepEqual(normalized, {
-    type: 'concert', tolerance: 0, mustIds: ['2', '1', '3'], inspectedId: '1'
+    type: 'concert', tolerance: 3, mustIds: ['2', '1', '3'], inspectedId: '1'
   });
   assert.deepEqual(state.mustIds, ['2', 'missing', '1', '2', 3, null, '3']);
   normalized.mustIds.push('another');

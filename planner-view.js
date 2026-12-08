@@ -63,6 +63,20 @@ export function createPlannerView(root, { data, onAction }) {
     return button;
   });
   root.querySelector('[data-planner-type]').append(typeField);
+  const toleranceField = plannerElement('fieldset', 'planner-field');
+  toleranceField.append(plannerElement('legend', '', 'Терпимость к негативу'));
+  const toleranceOutput = plannerElement('output', 'planner-tolerance-caption');
+  toleranceOutput.id = 'planner-tolerance-caption';
+  const range = plannerElement('input', 'planner-range');
+  range.type = 'range'; range.min = '0'; range.max = '5'; range.step = '1';
+  range.id = 'planner-tolerance';
+  range.setAttribute('aria-label', 'Терпимость к негативу');
+  range.setAttribute('aria-describedby', toleranceOutput.id);
+  const endpoints = plannerElement('div', 'planner-range-labels');
+  endpoints.append(plannerElement('span', '', 'Без негатива'), plannerElement('span', '', 'Любой движ'));
+  toleranceField.append(toleranceOutput, range, endpoints);
+  root.querySelector('[data-planner-tolerance]').append(toleranceField);
+  range.addEventListener('input', () => onAction({ type: 'set-tolerance', value: range.value }), { signal: controller.signal });
   const mustField = plannerElement('fieldset', 'planner-field');
   mustField.append(plannerElement('legend', '', 'Точно идут'));
   const search = plannerElement('input', 'planner-search');
@@ -126,6 +140,9 @@ export function createPlannerView(root, { data, onAction }) {
       empty.hidden = snapshot.ready;
       root.dataset.plannerReady = String(snapshot.ready);
       typeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.plannerTypeValue === state.type)));
+      range.value = String(state.tolerance);
+      toleranceOutput.textContent = state.tolerance ? `Допускаем до −${state.tolerance}` : 'Без негатива';
+      range.setAttribute('aria-valuetext', toleranceOutput.textContent);
       renderSearch(state);
       selected.replaceChildren();
       state.mustIds.forEach(id => {
@@ -183,6 +200,7 @@ export function createPlannerView(root, { data, onAction }) {
       controller.abort();
       empty.remove();
       typeField.remove();
+      toleranceField.remove();
       mustField.remove();
       detail.replaceChildren();
       separate.replaceChildren();
