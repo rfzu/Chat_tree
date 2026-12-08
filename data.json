@@ -3545,6 +3545,20 @@
       "to": "2",
       "score": 1,
       "reason": "любит соседей"
+    },
+    {
+      "from": "2",
+      "to": "18",
+      "score": -1,
+      "reason": "Трезвый Кинопоказ",
+      "event": "sober-movie-night"
+    },
+    {
+      "from": "2",
+      "to": "29",
+      "score": -1,
+      "reason": "Трезвый Кинопоказ",
+      "event": "sober-movie-night"
     }
   ],
   "bondPerks": [
