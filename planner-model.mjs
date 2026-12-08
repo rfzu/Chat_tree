@@ -1,0 +1,34 @@
+// Pure planner state. No DOM, storage or changes to the ordinary map.
+export const PLANNER_TYPES = Object.freeze([
+  Object.freeze({ id: 'concert', label: 'Концерт' }),
+  Object.freeze({ id: 'houseparty', label: 'Вписка' }),
+  Object.freeze({ id: 'hike', label: 'Поход' })
+]);
+
+export function createPlannerState() {
+  return {
+    type: 'hike',
+    tolerance: 2,
+    mustIds: [],
+    inspectedId: null
+  };
+}
+
+export function normalizePlannerState(state, people) {
+  const defaults = createPlannerState();
+  const source = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
+  const knownIds = new Set(people.map(person => person.id));
+  const selectedIds = Array.isArray(source.mustIds) ? source.mustIds : [];
+  const validIds = selectedIds.filter(id => typeof id === 'string' && knownIds.has(id));
+  const tolerance = typeof source.tolerance === 'number' && Number.isFinite(source.tolerance)
+    ? Math.max(0, Math.min(5, Math.round(source.tolerance)))
+    : defaults.tolerance;
+
+  return {
+    type: PLANNER_TYPES.some(type => type.id === source.type) ? source.type : defaults.type,
+    tolerance,
+    mustIds: [...new Set(validIds)],
+    inspectedId: typeof source.inspectedId === 'string' && knownIds.has(source.inspectedId)
+      ? source.inspectedId : null
+  };
+}
