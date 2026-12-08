@@ -9,7 +9,7 @@ export function plannerElement(tag, className = '', text = '') {
 }
 
 export function plannerPortrait(person) {
-  const fallback = () => plannerElement('span', 'planner-initials', person.name.split(/\s+/).slice(0, 2).map(word => word[0]).join(''));
+  const fallback = () => plannerElement('span', 'planner-initials', person.name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join(''));
   if (!person.photo) return fallback();
   const img = plannerElement('img', 'planner-portrait');
   img.src = person.photo; img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy';
