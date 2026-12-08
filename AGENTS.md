@@ -1,0 +1,25 @@
+# Работа с проектом
+
+- Статический сайт без серверной БД. Основные данные — `data.json`.
+- Начинай с точечного поиска; не читай весь JSON, bundle, планы и архивы без необходимости.
+- Для данных используй `python scripts/data_tool.py --help`: `person ID`, `event ID`,
+  `trait ID`, `add-trait PERSON TRAIT`, `add-event PERSON EVENT`,
+  `add-pair FROM TO SCORE REASON [--event ID | --trait ID]`, `validate`.
+- `person` показывает запись и явные связи, а не рассчитанный граф.
+- Правки через CLI проверяют данные перед записью; повторное добавление ничего не меняет.
+- Люди ссылаются на перки и события по строковым ID. Оценки `pairs` направленные;
+  `bonds` симметричные. Несколько разных причин для одной пары допустимы.
+- Формула отношений: `contributions`, `applyRules`, `relation`, `clamp` в `app.js`.
+  Итог считается в браузере и ограничивается диапазоном −5…+5. Детали — `GRAPH.md`.
+- Интерфейс — `app.js`, `index.html`, `styles.css`; граф — `graph-view.js`,
+  `euler-layout.js`, `proximity-layout.js`; иконки — `trait-icons.js`.
+- После изменения модулей графа выполняй `npm run build`; bundle вручную не редактируй.
+- Фото — `photos/`, иллюстрации — `images/events/`; пути хранятся в JSON.
+- Материалы событий — `materials/events/<id>/`: хронология, источники, медиа.
+- После изменения данных событий, их участников или материалов выполни
+  `python scripts/build_event_pages.py`: `events/<id>/index.html` генерируются.
+- После правок данных запускай `python scripts/data_tool.py validate`.
+  После правок CLI — `python -m unittest discover -s scripts -p "test_*.py"`.
+- UI проверяй по затронутому сценарию; локальный сервер: `npm start`.
+- `.evil_ex-sync/` — отдельная копия проекта; не включай в обычный поиск и правки.
+- Сохраняй посторонние изменения. В ответе кратко сообщай результат и проверки.

@@ -714,4 +714,10 @@ body.filters-open .pills { display:flex; }
 .euler-circle { position:absolute; border:2px solid; border-radius:50%; }
 .euler-label { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; background:#15212bec; border-radius:6px; padding:5px 12px; font-size:25px; font-weight:700; }
 
+.proximity-overlay { position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:none; z-index:2; }
+.proximity-overlay[hidden] { display:none; }
+.proximity-regions { position:absolute; width:1px; height:1px; overflow:visible; }
+.proximity-regions path { fill-opacity:.045; stroke-opacity:.42; stroke-width:1.2; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.proximity-regions path.is-selected { fill-opacity:.075; stroke-opacity:.8; }
+
 .panel-top .map-highlight { margin:0; max-width:calc(100% - 52px); align-self:center; }
