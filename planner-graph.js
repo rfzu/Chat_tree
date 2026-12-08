@@ -13,6 +13,13 @@ export function createPlannerGraph({ container, data, onInspect }) {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', 'Круги рекомендаций для тусы');
   container.append(canvas);
+  const ns = 'http://www.w3.org/2000/svg';
+  const overlay = document.createElementNS(ns, 'svg');
+  overlay.classList.add('planner-orbits');
+  overlay.setAttribute('aria-hidden', 'true');
+  const world = document.createElementNS(ns, 'g');
+  overlay.append(world);
+  container.prepend(overlay);
   const cy = cytoscape({ container: canvas, elements: [], layout: { name: 'preset' }, minZoom: 0.08, maxZoom: 3,
     autoungrabify: true,
     style: [{ selector: 'node', style: {
@@ -24,6 +31,33 @@ export function createPlannerGraph({ container, data, onInspect }) {
     }}] });
   let lastLayout = null;
   let layoutKey = '';
+  function syncRings() {
+    const pan = cy.pan();
+    world.setAttribute('transform', `translate(${pan.x},${pan.y}) scale(${cy.zoom()})`);
+    world.querySelectorAll('text').forEach(text => {
+      text.style.fontSize = 14 / cy.zoom() + 'px';
+      text.style.strokeWidth = 4 / cy.zoom() + 'px';
+    });
+  }
+  cy.on('pan zoom resize', syncRings);
+  function drawRings(rings) {
+    world.replaceChildren();
+    [...rings].reverse().forEach(ring => {
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('r', ring.radius);
+      circle.setAttribute('fill', PLANNER_COLORS[ring.bucket]);
+      circle.setAttribute('stroke', PLANNER_COLORS[ring.bucket]);
+      world.append(circle);
+    });
+    rings.forEach(ring => {
+      const text = document.createElementNS(ns, 'text');
+      text.textContent = ring.label;
+      text.setAttribute('x', '0'); text.setAttribute('y', -ring.radius + 32);
+      text.setAttribute('fill', PLANNER_COLORS[ring.bucket]);
+      world.append(text);
+    });
+    syncRings();
+  }
   function resize() {
     if (!container.clientWidth || !container.clientHeight || !lastLayout) return;
     cy.resize();
@@ -35,7 +69,10 @@ export function createPlannerGraph({ container, data, onInspect }) {
   return {
     update(layout, snapshot) {
       canvas.hidden = !snapshot.ready;
+      overlay.hidden = !snapshot.ready;
+      overlay.style.display = snapshot.ready ? '' : 'none';
       lastLayout = layout;
+      drawRings(layout.rings);
       const ids = new Set(layout.nodes.map(n => n.id));
       cy.batch(() => {
         cy.nodes().filter(n => !ids.has(n.id())).remove();
@@ -52,6 +89,6 @@ export function createPlannerGraph({ container, data, onInspect }) {
       if (key !== layoutKey) { layoutKey = key; resize(); }
     },
     resize,
-    destroy() { cy.destroy(); canvas.remove(); }
+    destroy() { cy.destroy(); canvas.remove(); overlay.remove(); }
   };
 }
