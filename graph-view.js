@@ -1,5 +1,6 @@
 import cytoscape from "cytoscape";
 import { circles, memberships, arrangeEuler } from "./euler-layout.js";
+import { arrangeProximity } from "./proximity-layout.js";
 
 const communityColors = circles.map(circle => circle.color).concat("#8f9aa6");
 
@@ -49,7 +50,8 @@ function create(container, people, nodeOptions, relationFn) {
         "text-background-opacity": 0.95, "text-background-padding": 3,
         "text-rotation": "autorotate", "arrow-scale": 0.7
       }}
-      ,{ selector: "edge.euler-edge", style: { "opacity": 0.08, "label": "" }}
+      ,{ selector: "edge.euler-edge", style: { "opacity": 0.08, "label": "" }},
+      { selector: "edge.proximity-edge", style: { "opacity": 0.15, "label": "" }}
     ]
   });
   const overlay = document.createElement("div");
@@ -166,6 +168,7 @@ function create(container, people, nodeOptions, relationFn) {
       if (mode === "ego" && selected) centerOnNode(selected);
       return;
     }
+    if (mode === "proximity" && container.clientWidth > 600) { cy.fit(visible, 45); return; }
     if (mode === "ego") {
       cy.fit(visible, 60);
       if (selected) centerOnNode(selected);
@@ -184,6 +187,8 @@ function create(container, people, nodeOptions, relationFn) {
     cy.autoungrabify(mode === "communities");
     cy.nodes().toggleClass("euler-person", mode === "communities");
     cy.edges().toggleClass("euler-edge", mode === "communities");
+    cy.edges().toggleClass("proximity-edge", mode === "proximity");
+    cy.edges().removeStyle("opacity");
     if (mode === "communities") {
       cy.batch(() => people.forEach(person => cy.getElementById(person.id).position(eulerPositions[person.id])));
       fitEuler();
@@ -193,6 +198,12 @@ function create(container, people, nodeOptions, relationFn) {
     const visible = cy.elements(":visible");
     if (mode === "default") {
       people.forEach(person => cy.getElementById(person.id).position({ x: person.x, y: person.y }));
+      fitView();
+      return;
+    }
+    if (mode === "proximity") {
+      const positions = arrangeProximity(people, relationFn, id => cy.getElementById(id).data("diameter"));
+      cy.batch(() => people.forEach(person => cy.getElementById(person.id).position(positions[person.id])));
       fitView();
       return;
     }
@@ -222,7 +233,8 @@ function create(container, people, nodeOptions, relationFn) {
         weight: item.weight || 1, explanation: item.title
       }})));
       cy.edges().toggleClass("euler-edge", mode === "communities");
-      if (mode === "communities" && selected) cy.getElementById(selected).connectedEdges().style("opacity", 0.7);
+      cy.edges().toggleClass("proximity-edge", mode === "proximity");
+      if ((mode === "communities" || mode === "proximity") && selected) cy.getElementById(selected).connectedEdges().style("opacity", 0.7);
       cy.nodes(":childless").removeStyle("display");
       updateEgo();
     }
@@ -237,7 +249,7 @@ function create(container, people, nodeOptions, relationFn) {
     redraw() { cy.resize(); },
     getScale() { return cy.zoom(); },
     moveTo(options) { cy.zoom({ level: options.scale, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }); },
-    selectNodes(ids) { selected = ids[0]; cy.elements().unselect(); cy.getElementById(selected).select(); if (mode === "ego") layout(mode, selected); if (mode === "communities") { cy.edges().removeStyle("opacity"); cy.getElementById(selected).connectedEdges().style("opacity", 0.7); } },
+    selectNodes(ids) { selected = ids[0]; cy.elements().unselect(); cy.getElementById(selected).select(); if (mode === "ego") layout(mode, selected); if (mode === "communities" || mode === "proximity") { cy.edges().removeStyle("opacity"); cy.getElementById(selected).connectedEdges().style("opacity", 0.7); } },
     unselectAll() { selected = null; cy.elements().unselect(); cy.nodes().removeStyle("display"); cy.edges().removeStyle("opacity"); },
     focus(id, options) { if (mode !== "ego") cy.zoom(options.scale); centerOnNode(id); },
     layout,
