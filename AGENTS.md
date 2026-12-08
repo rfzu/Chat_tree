@@ -22,6 +22,8 @@
   `planner-report.mjs`, `planner-view.js`, `planner-graph.js`, `planner-portrait.mjs`;
   проверка: `node --test scripts/test_planner.mjs`, затем `npm run build`.
 - Фото — `photos/`, иллюстрации — `images/events/`; пути хранятся в JSON.
+- Галерея события — `event-gallery.js`; массив `images: [{src, alt}]` в событии,
+  `image` остаётся обложкой. После изменения галереи пересобери страницы событий.
 - Материалы событий — `materials/events/<id>/`: хронология, источники, медиа.
 - После изменения данных событий, их участников или материалов выполни
   `python scripts/build_event_pages.py`: `events/<id>/index.html` генерируются.

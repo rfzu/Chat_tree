@@ -143,6 +143,12 @@ def build(data):
         if event.get("image"):
             alt = escape(event.get("imageAlt") or event["label"])
             illustration = f'<img class="event-cover" src="../../{image}" alt="{alt}">'
+        gallery = len(event.get("images", [])) > 1
+        if gallery:
+            items = [{"src": "../../" + quote(item["src"]), "alt": item.get("alt", event["label"])} for item in event["images"]]
+            encoded = escape(json.dumps(items, ensure_ascii=False), quote=True)
+            illustration = (f'<figure data-event-gallery data-label="{title}" data-images="{encoded}">'
+                            f'<img class="event-cover" src="{items[0]["src"]}" alt="{escape(items[0]["alt"])}"></figure>')
         names = [escape(p["name"]) for p in data["people"] if event_id in p.get("events", [])]
         participants = ""
         if names:
@@ -162,9 +168,9 @@ def build(data):
   <meta property="og:description" content="{preview}">
   <meta property="og:image" content="{PUBLIC_BASE}{image}">
   <meta property="og:url" content="{PUBLIC_BASE}events/{event_id}/">
-  <link rel="stylesheet" href="../../styles.css{('?v=20261208-technotatu-story' if story else '')}">
+  <link rel="stylesheet" href="../../styles.css{('?v=20261209-event-gallery' if gallery else '?v=20261208-technotatu-story' if story else '')}">
   <script src="../share.js" defer></script>
-</head>
+{('  <script src="../../event-gallery.js?v=20261209-gallery" defer></script>' + chr(10)) if gallery else ''}</head>
 <body>
   <article class="event-page">
     <a href="../../">Карта Słowiańy</a>

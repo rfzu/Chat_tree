@@ -10,6 +10,19 @@ import build_event_pages as pages
 
 
 class EventPageTests(unittest.TestCase):
+    def test_movie_gallery_keeps_old_cover_and_both_images_exist(self):
+        data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
+        event = next(e for e in data["events"] if e["id"] == "sober-movie-night")
+        self.assertEqual(event["image"], "images/events/sober-movie-night.png")
+        self.assertEqual(event["images"][0]["src"], event["image"])
+        self.assertEqual(len({image["src"] for image in event["images"]}), 2)
+        for image in event["images"]:
+            self.assertTrue((pages.ROOT / image["src"]).is_file())
+        html = (pages.ROOT / "events/sober-movie-night/index.html").read_text(encoding="utf-8")
+        self.assertIn('data-event-gallery', html)
+        self.assertIn('event-gallery.js', html)
+        self.assertIn('images/events/sober-movie-night-afterparty.png', html)
+
     def test_poll_uses_original_results_and_escapes_question(self):
         html = pages.render_poll_result({"poll": "Вернуть <участника>?", "votes": {"Да": 24, "Нет": 13}, "total": 37})
         self.assertIn("Вернуть &lt;участника&gt;?", html)
