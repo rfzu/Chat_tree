@@ -30,6 +30,7 @@ function mount({ root, data, relation }) {
     if (action.type === 'toggle-must') update({ mustIds: state.mustIds.includes(action.id)
       ? state.mustIds.filter(id => id !== action.id) : [...state.mustIds, action.id] });
     if (action.type === 'remove-must') update({ mustIds: state.mustIds.filter(id => id !== action.id) });
+    if (action.type === 'add-must' && !state.mustIds.includes(action.id)) update({ mustIds: [...state.mustIds, action.id] });
     if (action.type === 'inspect') update({ inspectedId: action.id });
   }
   const instance = { update, destroy() {

@@ -782,3 +782,8 @@ body.planner-active .people-search, body.planner-active .count, body.planner-act
 .planner-selected-chip > span { min-width:0; overflow-wrap:anywhere; }
 .planner-selected-chip .planner-portrait, .planner-selected-chip .planner-initials { width:24px; height:24px; }
 .planner-selected-chip button { flex:none; width:30px; height:30px; padding:0; border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:20px; }
+.planner-detail-head { display:flex; align-items:center; gap:12px; margin-top:20px; }
+.planner-detail-head h3 { margin:0; font-size:18px; overflow-wrap:anywhere; }
+.planner-reasons { font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+.planner-reasons summary { cursor:pointer; color:var(--muted); }
+.planner-action { min-height:40px; padding:8px 12px; border:1px solid #6f8795; border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:13px; cursor:pointer; }

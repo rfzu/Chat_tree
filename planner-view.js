@@ -1,4 +1,5 @@
-import { PLANNER_TYPES } from './planner-model.mjs';
+import { PLANNER_TYPES, PLANNER_GROUPS } from './planner-model.mjs';
+import { describeCandidate } from './planner-report.mjs';
 
 export function plannerElement(tag, className = '', text = '') {
   const element = document.createElement(tag);
@@ -23,6 +24,7 @@ export function createPlannerView(root, { data, onAction }) {
   empty.textContent = 'Выберите хотя бы одного человека в «Точно идут».';
   scene.append(empty);
   const controller = new AbortController();
+  const detail = root.querySelector('[data-planner-detail]');
   const typeField = plannerElement('fieldset', 'planner-field');
   typeField.append(plannerElement('legend', '', 'Тип тусы'));
   const typeButtons = PLANNER_TYPES.map(type => {
@@ -87,6 +89,8 @@ export function createPlannerView(root, { data, onAction }) {
     if (event.target.matches('[data-planner-person]')) onAction({ type: 'toggle-must', id: event.target.dataset.plannerPerson });
   }, { signal: controller.signal });
   root.addEventListener('click', event => {
+    const add = event.target.closest('[data-planner-add]');
+    if (add) onAction({ type: 'add-must', id: add.dataset.plannerAdd });
     const remove = event.target.closest('[data-planner-remove]');
     if (remove) {
       onAction({ type: 'remove-must', id: remove.dataset.plannerRemove });
@@ -117,6 +121,22 @@ export function createPlannerView(root, { data, onAction }) {
         chip.append(plannerPortrait(person), plannerElement('span', '', person.name), remove);
         selected.append(chip);
       });
+      detail.replaceChildren();
+      const person = data.people.find(p => p.id === state.inspectedId);
+      if (person) {
+        const head = plannerElement('div', 'planner-detail-head');
+        head.append(plannerPortrait(person), plannerElement('h3', '', person.name));
+        detail.append(head);
+        const candidate = snapshot.candidates.find(c => c.id === person.id);
+        detail.append(plannerElement('p', 'planner-helper', candidate ? PLANNER_GROUPS[candidate.bucket] : 'Уже в «Точно идут»'));
+        if (candidate) {
+          const reasons = plannerElement('details', 'planner-reasons');
+          reasons.append(plannerElement('summary', '', 'Почему здесь?'), plannerElement('p', '', describeCandidate(candidate, data.people)));
+          const add = plannerElement('button', 'planner-action', 'Добавить в «Точно идут»');
+          add.type = 'button'; add.dataset.plannerAdd = person.id;
+          detail.append(reasons, add);
+        }
+      } else detail.append(plannerElement('p', 'planner-helper', 'Нажмите на человека в круге, чтобы увидеть рекомендации.'));
     },
     destroy() {
       controller.abort();
@@ -124,6 +144,7 @@ export function createPlannerView(root, { data, onAction }) {
       typeField.remove();
       toleranceField.remove();
       mustField.remove();
+      detail.replaceChildren();
       delete root.dataset.plannerReady;
     }
   };

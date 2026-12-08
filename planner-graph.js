@@ -28,7 +28,8 @@ export function createPlannerGraph({ container, data, onInspect }) {
       label: 'data(label)', color: '#edf2f5', 'font-size': 20, 'font-family': 'Golos Text, sans-serif',
       'text-wrap': 'wrap', 'text-max-width': 118, 'text-valign': 'bottom', 'text-margin-y': 8,
       'text-background-color': '#111820', 'text-background-opacity': 0.9, 'text-background-padding': 3
-    }}] });
+    }}, { selector: 'node.planner-inspected', style: { 'border-color': '#ffffff', 'border-width': 6 } }] });
+  cy.on('tap', 'node', event => onInspect(event.target.id()));
   let lastLayout = null;
   let layoutKey = '';
   function syncRings() {
@@ -67,7 +68,7 @@ export function createPlannerGraph({ container, data, onInspect }) {
     cy.pan({ x: cy.width() / 2 - (b.x1 + b.w / 2) * zoom, y: cy.height() / 2 - (b.y1 + b.h / 2) * zoom });
   }
   return {
-    update(layout, snapshot) {
+    update(layout, snapshot, state) {
       canvas.hidden = !snapshot.ready;
       overlay.hidden = !snapshot.ready;
       overlay.style.display = snapshot.ready ? '' : 'none';
@@ -86,6 +87,8 @@ export function createPlannerGraph({ container, data, onInspect }) {
         });
       });
       const key = JSON.stringify(layout.nodes);
+      cy.nodes().removeClass('planner-inspected');
+      if (state.inspectedId) cy.getElementById(state.inspectedId).addClass('planner-inspected');
       if (key !== layoutKey) { layoutKey = key; resize(); }
     },
     resize,
