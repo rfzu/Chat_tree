@@ -88,3 +88,25 @@ export function classifyCandidate(assessment, mustCount, tolerance, affinity) {
       (assessment.meanKnown >= 2 || affinity >= 1)) return 'definite';
   return 'possible';
 }
+
+export const PLANNER_GROUPS = Object.freeze({
+  definite: 'Точно звать', possible: 'Можно звать', caution: 'С оговорками', separate: 'Лучше отдельно'
+});
+
+export function recommendGuests({ people, relation, state }) {
+  const normalized = normalizePlannerState(state, people);
+  const groups = Object.fromEntries(Object.keys(PLANNER_GROUPS).map(key => [key, []]));
+  const snapshot = { ready: normalized.mustIds.length > 0, candidates: [], groups, mustWarnings: [], mustUnknownPairs: [] };
+  if (!snapshot.ready) return snapshot;
+  const compareKnown = (a, b) => a === b ? 0 : a === null ? 1 : b === null ? -1 : b - a;
+  snapshot.candidates = people.filter(person => !normalized.mustIds.includes(person.id)).map(person => {
+    const assessment = assessCandidateRelations(relation, person.id, normalized.mustIds);
+    const affinity = getTypeAffinity(person, normalized.type);
+    return { id: person.id, ...assessment, affinity: affinity.score,
+      bucket: classifyCandidate(assessment, normalized.mustIds.length, normalized.tolerance, affinity.score),
+      reasons: { ...assessment.reasons, affinity } };
+  }).sort((a, b) => b.affinity - a.affinity || compareKnown(a.worstKnown, b.worstKnown) ||
+    compareKnown(a.meanKnown, b.meanKnown) || a.id.localeCompare(b.id, 'en', { numeric: true }));
+  snapshot.candidates.forEach(candidate => groups[candidate.bucket].push(candidate.id));
+  return snapshot;
+}

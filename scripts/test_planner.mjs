@@ -6,6 +6,7 @@ import { getPlanningPair } from '../planner-model.mjs';
 import { assessCandidateRelations } from '../planner-model.mjs';
 import { getTypeAffinity } from '../planner-model.mjs';
 import { classifyCandidate } from '../planner-model.mjs';
+import { recommendGuests } from '../planner-model.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -15,6 +16,21 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('one snapshot partitions candidates once and does not infer a company from an empty core', () => {
+  const relation = relationFixture({ '2>1': [{ kind: 'pair', score: -3 }] });
+  const state = { ...createPlannerState(), mustIds: ['1'] };
+  const snapshot = recommendGuests({ people, relation, state });
+  assert.equal(snapshot.ready, true);
+  assert.deepEqual(snapshot.groups.separate, ['2']);
+  assert.deepEqual(snapshot.groups.possible, ['3']);
+  assert.deepEqual(Object.values(snapshot.groups).flat().sort(), ['2', '3']);
+  assert.equal(snapshot.candidates.some(p => p.id === '1'), false);
+  assert.deepEqual(recommendGuests({ people, relation, state }), snapshot);
+  const empty = recommendGuests({ people, relation: () => { throw Error('unnecessary call'); }, state: createPlannerState() });
+  assert.equal(empty.ready, false);
+  assert.equal(empty.candidates.length, 0);
 });
 
 test('categories respect inclusive weighted tolerance and incomplete evidence', () => {
