@@ -2,7 +2,7 @@
   "name": "govtree",
   "version": "1.0.0",
   "scripts": {
-    "build": "esbuild graph-view.js --bundle --minify --outfile=graph-view.bundle.js",
+    "build": "esbuild graph-view.js planner.js --bundle --minify --outdir=. --out-extension:.js=.bundle.js",
     "start": "python -m http.server 8765 --bind 127.0.0.1"
   },
   "repository": {
