@@ -25,6 +25,11 @@ export function describeCandidate(candidate, people) {
     return tension ? 'есть напряжение ' + tension : 'есть напряжение в отношениях; причина в базе не указана';
   }
   const pieces = [];
+  if (candidate.triplets?.length) {
+    const [, a, b] = candidate.triplets[0].ids;
+    pieces.push('триплет с участниками «' + names.get(a) + '» и «' + names.get(b) + '»: у всех взаимные положительные связи' +
+      (candidate.triplets.length > 1 ? '; есть и другие триплеты с выбранными участниками' : ''));
+  }
   const positive = directions.filter(d => d.level > 0);
   const personal = unique(positive.filter(d => d.parts.some(p => p.score > 0 && ['pair', 'bond'].includes(p.kind))).map(other));
   if (personal.length) pieces.push('хорошие личные связи: ' + personal.slice(0, 2).map(id => names.get(id)).filter(Boolean).join(', ') + (personal.length > 2 ? ' и другие участники' : ''));

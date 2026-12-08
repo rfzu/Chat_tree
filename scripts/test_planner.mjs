@@ -87,6 +87,56 @@ const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
 });
 
+test('triplets require six positive directions, use weighted strength and prefer a cohesive candidate', () => {
+  const roster = ['a', 'b', 'c', 'd'].map(id => ({ id, name: 'Участник ' + id }));
+  const records = {};
+  const connect = (a, b, score) => {
+    records[a + '>' + b] = records[b + '>' + a] = [{ kind: 'pair', score, reason: 'друзья' }];
+  };
+  connect('a', 'b', 2);
+  connect('c', 'a', 1); connect('c', 'b', 1);
+  connect('d', 'a', 2); connect('d', 'b', 2);
+  const state = { ...createPlannerState(), mustIds: ['a', 'b'] };
+  const snapshot = recommendGuests({ people: roster, relation: relationFixture(records), state });
+  const strong = snapshot.candidates.find(c => c.id === 'd');
+  const weak = snapshot.candidates.find(c => c.id === 'c');
+  assert.deepEqual(strong.triplets, [{ ids: ['d', 'a', 'b'], strength: 3 }]);
+  assert.equal(weak.tripletStrength, 1.5);
+  assert.equal(snapshot.candidates[0].id, 'd');
+  const text = describeCandidate(strong, roster);
+  assert.match(text, /триплет с участниками «Участник a» и «Участник b»/);
+  assert.doesNotMatch(text, /[0-9×=→]/);
+  delete records['a>b'];
+  const open = recommendGuests({ people: roster, relation: relationFixture(records), state });
+  assert.ok(open.candidates.every(c => c.triplets.length === 0));
+  const single = recommendGuests({ people: roster, relation: relationFixture(records), state: { ...state, mustIds: ['a'] } });
+  assert.ok(single.candidates.every(c => c.triplets.length === 0));
+});
+
+test('triplets do not override type affinity, intolerance or unknown directions', () => {
+  const roster = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id, name: id, traits: id === 'e' ? ['hiker'] : [] }));
+  const records = {};
+  for (const a of ['a', 'b', 'c', 'd', 'e']) for (const b of ['a', 'b', 'c', 'd', 'e']) {
+    if (a !== b) records[a + '>' + b] = [{ kind: 'trait', score: 2, reason: 'общие интересы' }];
+  }
+  records['d>c'] = [{ kind: 'pair', score: -1, reason: 'ссора' }];
+  delete records['a>e'];
+  const state = { ...createPlannerState(), mustIds: ['a', 'b', 'c'] };
+  const snapshot = recommendGuests({ people: roster, relation: relationFixture(records), state });
+  const conflicted = snapshot.candidates.find(c => c.id === 'd');
+  assert.ok(conflicted.triplets.length > 0);
+  assert.equal(conflicted.bucket, 'separate');
+  const hiker = snapshot.candidates.find(c => c.id === 'e');
+  assert.ok(hiker.triplets.every(t => !t.ids.includes('a')));
+  assert.equal(hiker.bucket, 'possible');
+  assert.equal(snapshot.candidates[0].id, 'e');
+  const relaxed = recommendGuests({ people: roster, relation: relationFixture(records), state: { ...state, tolerance: 2 } });
+  assert.equal(relaxed.candidates.find(c => c.id === 'd').bucket, 'caution');
+  const conflictText = describeCandidate(conflicted, roster);
+  assert.match(conflictText, /ссора/);
+  assert.doesNotMatch(conflictText, /триплет/);
+});
+
 test('rings preserve categories and accommodate a crowded category without mutating input', () => {
   const snapshot = { ready: true, groups: { definite: Array.from({ length: 60 }, (_, i) => String(i + 10)), possible: ['3'], caution: ['4'], separate: ['5'] } };
   const original = JSON.stringify(snapshot);

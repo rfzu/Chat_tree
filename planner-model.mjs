@@ -90,20 +90,39 @@ export const PLANNER_GROUPS = Object.freeze({
   definite: 'Точно звать', possible: 'Можно звать', caution: 'С оговорками', separate: 'Лучше отдельно'
 });
 
+export function findCandidateTriplets(candidateId, assessment, confirmedPairs) {
+  const positive = new Map(assessment.reasons.directions.filter(direction => direction.level > 0)
+    .map(direction => [direction.fromId + '>' + direction.toId, direction.level]));
+  const connected = id => positive.has(candidateId + '>' + id) && positive.has(id + '>' + candidateId);
+  return confirmedPairs.filter(([a, b]) => connected(a) && connected(b))
+    .map(([a, b, strength]) => ({ ids: [candidateId, a, b], strength: Math.min(strength,
+      positive.get(candidateId + '>' + a), positive.get(a + '>' + candidateId),
+      positive.get(candidateId + '>' + b), positive.get(b + '>' + candidateId)) }));
+}
+
 export function recommendGuests({ people, relation, state }) {
   const normalized = normalizePlannerState(state, people);
   const groups = Object.fromEntries(Object.keys(PLANNER_GROUPS).map(key => [key, []]));
   const snapshot = { ready: normalized.mustIds.length > 0, candidates: [], groups, mustWarnings: [], mustUnknownPairs: [] };
   if (!snapshot.ready) return snapshot;
   Object.assign(snapshot, assessConfirmedCompany(relation, normalized.mustIds, normalized.tolerance));
+  const confirmedPairs = [];
+  normalized.mustIds.forEach((a, index) => normalized.mustIds.slice(index + 1).forEach(b => {
+    const pair = getPlanningPair(relation, a, b);
+    if (pair.complete && pair.outgoing.level > 0 && pair.incoming.level > 0)
+      confirmedPairs.push([a, b, Math.min(pair.outgoing.level, pair.incoming.level)]);
+  }));
   const compareKnown = (a, b) => a === b ? 0 : a === null ? 1 : b === null ? -1 : b - a;
   snapshot.candidates = people.filter(person => !normalized.mustIds.includes(person.id)).map(person => {
     const assessment = assessCandidateRelations(relation, person.id, normalized.mustIds);
     const affinity = getTypeAffinity(person, normalized.type);
+    const triplets = findCandidateTriplets(person.id, assessment, confirmedPairs);
     return { id: person.id, ...assessment, affinity: affinity.score,
+      triplets,
+      tripletStrength: triplets.reduce((sum, triplet) => sum + triplet.strength, 0),
       bucket: classifyCandidate(assessment, normalized.mustIds.length, normalized.tolerance, affinity.score),
       reasons: { ...assessment.reasons, affinity } };
-  }).sort((a, b) => b.affinity - a.affinity || compareKnown(a.worstKnown, b.worstKnown) ||
+  }).sort((a, b) => b.affinity - a.affinity || b.triplets.length - a.triplets.length || b.tripletStrength - a.tripletStrength || compareKnown(a.worstKnown, b.worstKnown) ||
     compareKnown(a.meanKnown, b.meanKnown) || a.id.localeCompare(b.id, 'en', { numeric: true }));
   snapshot.candidates.forEach(candidate => groups[candidate.bucket].push(candidate.id));
   return snapshot;
