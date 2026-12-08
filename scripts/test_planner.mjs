@@ -11,6 +11,70 @@ import { assessConfirmedCompany } from '../planner-model.mjs';
 import { buildPlannerReport } from '../planner-report.mjs';
 import { layoutPlannerCore } from '../planner-layout.mjs';
 import { layoutPlanner } from '../planner-layout.mjs';
+import { plannerInitials, plannerFallbackPhoto } from '../planner-portrait.mjs';
+
+test('fallback portraits retain emoji code points and escape SVG text', () => {
+  assert.equal(plannerInitials('  🌲 Лесной путешественник  '), '🌲Л');
+  assert.equal(plannerInitials(''), '');
+  const svg = decodeURIComponent(plannerFallbackPhoto('🌲 <имя').split(',').slice(1).join(','));
+  assert.ok(svg.includes('🌲&lt;'));
+  assert.ok(!svg.includes('<имя'));
+});
+
+const densePeople = Array.from({ length: 64 }, (_, i) => ({ id: String(i + 1),
+  name: i % 2 ? '🌲 Участник с очень длинным именем ' + i : 'Участник ' + i,
+  traits: [], events: [] }));
+
+function assertSafeLayout(snapshot, mustIds) {
+  const layout = layoutPlanner(snapshot, mustIds);
+  const expected = [...mustIds, ...snapshot.groups.definite, ...snapshot.groups.possible, ...snapshot.groups.caution];
+  assert.deepEqual(new Set(layout.nodes.map(n => n.id)), new Set(expected));
+  assert.equal(layout.nodes.length, expected.length);
+  layout.nodes.forEach((a, i) => {
+    assert.ok(Number.isFinite(a.x) && Number.isFinite(a.y));
+    layout.nodes.slice(i + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 127.9));
+  });
+}
+
+test('64 people with twelve anchors fit even when every candidate occupies one ring', () => {
+  const mustIds = densePeople.slice(0, 12).map(p => p.id);
+  for (const [score, bucket] of [[2, 'definite'], [0, 'possible'], [-1, 'caution'], [-4, 'separate']]) {
+    const state = { ...createPlannerState(), mustIds, tolerance: 2 };
+    const snapshot = recommendGuests({ people: densePeople, state,
+      relation: () => ({ parts: [{ kind: 'trait', score, reason: 'fixture' }] }) });
+    assert.equal(snapshot.candidates.length, 52);
+    assert.equal(snapshot.groups[bucket].length, 52);
+    assertSafeLayout(snapshot, mustIds);
+    const report = buildPlannerReport({ state, snapshot, people: densePeople });
+    densePeople.forEach(p => assert.ok(report.plainText.includes(p.name)));
+  }
+});
+
+test('dense asymmetric unknown and conflicting company recomputes without losing anchors', () => {
+  const mustIds = densePeople.slice(0, 12).map(p => p.id);
+  const relation = (a, b) => ({ parts: a === '1' && b === '2'
+    ? [{ kind: 'pair', score: -3, reason: 'Конфликт выбранных' }]
+    : a === '13' && b === '1' ? [{ kind: 'pair', score: -2, reason: 'Риск кандидата' }]
+    : Number(a) % 2 ? [] : [{ kind: 'trait', score: 1, reason: 'Интерес' }] });
+  const state = { ...createPlannerState(), mustIds, tolerance: 0 };
+  const strict = recommendGuests({ people: densePeople, relation, state });
+  assert.ok(strict.groups.separate.includes('13'));
+  assert.equal(strict.mustWarnings.length, 1);
+  assert.equal(strict.mustWarnings[0].exceedsTolerance, true);
+  assert.ok(strict.mustUnknownPairs.length > 0);
+  assertSafeLayout(strict, mustIds);
+  const relaxedState = { ...state, tolerance: 5 };
+  const relaxed = recommendGuests({ people: densePeople, relation, state: relaxedState });
+  assert.equal(relaxed.groups.separate.length, 0);
+  assert.ok(relaxed.groups.caution.includes('13'));
+  assert.equal(relaxed.mustWarnings[0].exceedsTolerance, false);
+  assert.equal(strict.mustWarnings[0].exceedsTolerance, true);
+  assert.deepEqual(state.mustIds, mustIds);
+  assertSafeLayout(relaxed, mustIds);
+  const report = buildPlannerReport({ state: relaxedState, snapshot: relaxed, people: densePeople });
+  assert.ok(report.blocks.find(b => b.kind === 'caution').text.includes(densePeople[12].name));
+  assert.ok(!report.blocks.find(b => b.kind === 'separate').text.includes(densePeople[12].name));
+});
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
