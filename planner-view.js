@@ -31,6 +31,27 @@ export function createPlannerView(root, { data, onAction }) {
   reportHeading.append(plannerElement('h2', '', 'Описание тусы'));
   const reportBody = plannerElement('div', 'planner-report-body');
   reportSlot.append(reportHeading, reportBody);
+  let latestReport = '';
+  const copy = plannerElement('button', 'planner-action', 'Скопировать текст'); copy.type = 'button';
+  const copyStatus = plannerElement('p', 'planner-helper'); copyStatus.setAttribute('role', 'status');
+  const fallback = plannerElement('textarea', 'planner-copy-fallback');
+  fallback.readOnly = true; fallback.hidden = true;
+  fallback.setAttribute('aria-label', 'Текст для ручного копирования');
+  reportHeading.append(copy);
+  reportSlot.append(copyStatus, fallback);
+  copy.addEventListener('click', async () => {
+    const text = latestReport;
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      copyStatus.textContent = 'Текст скопирован';
+    } catch {
+      fallback.value = text;
+      fallback.hidden = false;
+      fallback.focus(); fallback.select();
+      copyStatus.textContent = 'Выделите и скопируйте текст из поля ниже.';
+    }
+  }, { signal: controller.signal });
   const typeField = plannerElement('fieldset', 'planner-field');
   typeField.append(plannerElement('legend', '', 'Тип тусы'));
   const typeButtons = PLANNER_TYPES.map(type => {
@@ -111,6 +132,10 @@ export function createPlannerView(root, { data, onAction }) {
   }, { signal: controller.signal });
   return {
     render({ state, snapshot, report }) {
+      latestReport = report.plainText;
+      copy.disabled = !snapshot.ready;
+      copyStatus.textContent = '';
+      fallback.hidden = true;
       currentState = state;
       empty.hidden = snapshot.ready;
       root.dataset.plannerReady = String(snapshot.ready);

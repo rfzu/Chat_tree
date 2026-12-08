@@ -800,3 +800,4 @@ body.planner-active .people-search, body.planner-active .count, body.planner-act
 .planner-report-block--possible h3 { color:#b7a4e5; }
 .planner-report-block--caution h3, .planner-report-block--warning h3 { color:#e3bd7e; }
 .planner-report-block--unknown h3, .planner-report-block--separate h3 { color:var(--muted); }
+.planner-copy-fallback { width:100%; min-height:200px; padding:12px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px; }
