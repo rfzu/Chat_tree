@@ -26,6 +26,11 @@ export function createPlannerView(root, { data, onAction }) {
   const controller = new AbortController();
   const detail = root.querySelector('[data-planner-detail]');
   const separate = root.querySelector('[data-planner-separate]');
+  const reportSlot = root.querySelector('[data-planner-report]');
+  const reportHeading = plannerElement('div', 'planner-report-heading');
+  reportHeading.append(plannerElement('h2', '', 'Описание тусы'));
+  const reportBody = plannerElement('div', 'planner-report-body');
+  reportSlot.append(reportHeading, reportBody);
   const typeField = plannerElement('fieldset', 'planner-field');
   typeField.append(plannerElement('legend', '', 'Тип тусы'));
   const typeButtons = PLANNER_TYPES.map(type => {
@@ -105,7 +110,7 @@ export function createPlannerView(root, { data, onAction }) {
     if (button) onAction({ type: 'set-type', value: button.dataset.plannerTypeValue });
   }, { signal: controller.signal });
   return {
-    render({ state, snapshot }) {
+    render({ state, snapshot, report }) {
       currentState = state;
       empty.hidden = snapshot.ready;
       root.dataset.plannerReady = String(snapshot.ready);
@@ -156,6 +161,15 @@ export function createPlannerView(root, { data, onAction }) {
           detail.append(reasons, add);
         }
       } else detail.append(plannerElement('p', 'planner-helper', 'Нажмите на человека в круге, чтобы увидеть рекомендации.'));
+      reportSlot.hidden = !snapshot.ready;
+      reportBody.replaceChildren();
+      reportBody.append(plannerElement('h3', 'planner-report-title', report.title));
+      report.blocks.forEach(block => {
+        const section = plannerElement('section', `planner-report-block planner-report-block--${block.kind}`);
+        if (block.title) section.append(plannerElement('h3', '', block.title));
+        section.append(plannerElement('p', '', block.text));
+        reportBody.append(section);
+      });
     },
     destroy() {
       controller.abort();
@@ -165,6 +179,7 @@ export function createPlannerView(root, { data, onAction }) {
       mustField.remove();
       detail.replaceChildren();
       separate.replaceChildren();
+      reportSlot.replaceChildren();
       delete root.dataset.plannerReady;
     }
   };

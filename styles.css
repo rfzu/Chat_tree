@@ -790,3 +790,13 @@ body.planner-active .people-search, body.planner-active .count, body.planner-act
 .planner-separate-list { display:flex; flex-wrap:wrap; gap:8px; max-height:180px; overflow:auto; }
 .planner-separate-person { display:flex; align-items:center; gap:8px; max-width:100%; min-height:44px; padding:5px 8px; color:var(--muted); background:var(--panel); border:1px solid var(--border); border-radius:8px; cursor:pointer; font:inherit; font-size:12px; }
 .planner-separate-person span { overflow-wrap:anywhere; }
+.planner-report { margin-top:28px; padding-top:24px; border-top:1px solid var(--border); }
+.planner-report-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.planner-report h2 { font-size:24px; margin:0 0 20px; }
+.planner-report-title { font-size:20px; }
+.planner-report-block h3 { font-size:14px; margin:20px 0 6px; }
+.planner-report-block p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.75; margin:0; }
+.planner-report-block--definite h3, .planner-report-block--must h3 { color:#70d4be; }
+.planner-report-block--possible h3 { color:#b7a4e5; }
+.planner-report-block--caution h3, .planner-report-block--warning h3 { color:#e3bd7e; }
+.planner-report-block--unknown h3, .planner-report-block--separate h3 { color:var(--muted); }
