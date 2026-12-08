@@ -7,6 +7,7 @@ import { assessCandidateRelations } from '../planner-model.mjs';
 import { getTypeAffinity } from '../planner-model.mjs';
 import { classifyCandidate } from '../planner-model.mjs';
 import { recommendGuests } from '../planner-model.mjs';
+import { assessConfirmedCompany } from '../planner-model.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -16,6 +17,18 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('confirmed guests remain chosen and warnings survive a relaxed tolerance', () => {
+  const relation = relationFixture({ '1>2': [{ kind: 'pair', score: -1 }], '2>1': [{ kind: 'trait', score: 1 }] });
+  const relaxed = assessConfirmedCompany(relation, ['1', '2'], 5);
+  assert.equal(relaxed.mustWarnings.length, 1);
+  assert.equal(relaxed.mustWarnings[0].exceedsTolerance, false);
+  assert.equal(assessConfirmedCompany(relation, ['1', '2'], 0).mustWarnings[0].exceedsTolerance, true);
+  const snapshot = recommendGuests({ people, relation, state: { ...createPlannerState(), mustIds: ['1', '2'] } });
+  assert.deepEqual(snapshot.candidates.map(p => p.id), ['3']);
+  assert.equal(snapshot.mustWarnings.length, 1);
+  assert.equal(assessConfirmedCompany(relation, ['1', '2', '3'], 2).mustUnknownPairs.length, 2);
 });
 
 test('one snapshot partitions candidates once and does not infer a company from an empty core', () => {

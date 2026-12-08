@@ -98,6 +98,7 @@ export function recommendGuests({ people, relation, state }) {
   const groups = Object.fromEntries(Object.keys(PLANNER_GROUPS).map(key => [key, []]));
   const snapshot = { ready: normalized.mustIds.length > 0, candidates: [], groups, mustWarnings: [], mustUnknownPairs: [] };
   if (!snapshot.ready) return snapshot;
+  Object.assign(snapshot, assessConfirmedCompany(relation, normalized.mustIds, normalized.tolerance));
   const compareKnown = (a, b) => a === b ? 0 : a === null ? 1 : b === null ? -1 : b - a;
   snapshot.candidates = people.filter(person => !normalized.mustIds.includes(person.id)).map(person => {
     const assessment = assessCandidateRelations(relation, person.id, normalized.mustIds);
@@ -109,4 +110,19 @@ export function recommendGuests({ people, relation, state }) {
     compareKnown(a.meanKnown, b.meanKnown) || a.id.localeCompare(b.id, 'en', { numeric: true }));
   snapshot.candidates.forEach(candidate => groups[candidate.bucket].push(candidate.id));
   return snapshot;
+}
+
+export function assessConfirmedCompany(relation, mustIds, tolerance) {
+  const mustWarnings = [];
+  const mustUnknownPairs = [];
+  mustIds.forEach((a, index) => mustIds.slice(index + 1).forEach(b => {
+    const pair = getPlanningPair(relation, a, b);
+    const directions = [pair.outgoing, pair.incoming];
+    const negative = directions.filter(d => d.known && d.level < 0);
+    if (negative.length) mustWarnings.push({ a, b, directions: negative,
+      exceedsTolerance: negative.some(d => d.level < -tolerance) });
+    if (pair.hasUnknown) mustUnknownPairs.push({ a, b,
+      directions: directions.filter(d => !d.known) });
+  }));
+  return { mustWarnings, mustUnknownPairs };
 }
