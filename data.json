@@ -1072,7 +1072,8 @@
         "slav-expelled",
         "goth",
         "snitch",
-        "perfumer"
+        "perfumer",
+        "shiz"
       ],
       "events": [
         "karaoke",
@@ -1116,7 +1117,8 @@
         "slav-core"
       ],
       "events": [
-        "shallow-grave"
+        "shallow-grave",
+        "skazka"
       ],
       "photo": "photos/60.png"
     },
@@ -1133,7 +1135,10 @@
         "misha-tulpa",
         "slav-core"
       ],
-      "photo": "photos/62.png"
+      "photo": "photos/62.png",
+      "events": [
+        "skazka"
+      ]
     },
     {
       "id": "61",
