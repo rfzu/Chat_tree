@@ -9,6 +9,7 @@ import { classifyCandidate } from '../planner-model.mjs';
 import { recommendGuests } from '../planner-model.mjs';
 import { assessConfirmedCompany } from '../planner-model.mjs';
 import { buildPlannerReport } from '../planner-report.mjs';
+import { layoutPlannerCore } from '../planner-layout.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -18,6 +19,19 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('confirmed core handles zero, one, three and twelve guests without overlap', () => {
+  for (const count of [0, 1, 3, 12]) {
+    const ids = Array.from({ length: count }, (_, i) => String(i));
+    const layout = layoutPlannerCore(ids);
+    assert.equal(layout.nodes.length, count);
+    assert.deepEqual(layoutPlannerCore(ids), layout);
+    layout.nodes.forEach((a, i) => {
+      assert.ok(Number.isFinite(a.x) && Number.isFinite(a.y));
+      layout.nodes.slice(i + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 127.9));
+    });
+  }
 });
 
 test('report comes from the same snapshot and explains weighted negatives and missing evidence', () => {
