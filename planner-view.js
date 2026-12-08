@@ -101,8 +101,7 @@ export function createPlannerView(root, { data, onAction }) {
     renderedQuery = query;
     const matches = data.people.filter(person => [person.name, ...(person.aliases || [])].join(' ').toLocaleLowerCase('ru').includes(query));
     results.replaceChildren();
-    const shown = query ? matches : matches.slice(0, 6);
-    for (const person of shown) {
+    for (const person of matches) {
       const row = plannerElement('label', 'planner-person-row');
       const checkbox = plannerElement('input'); checkbox.type = 'checkbox';
       checkbox.dataset.plannerPerson = person.id;
@@ -110,7 +109,7 @@ export function createPlannerView(root, { data, onAction }) {
       row.append(checkbox, plannerPortrait(person), plannerElement('span', '', person.name));
       results.append(row);
     }
-    if (!shown.length) results.append(plannerElement('p', 'planner-helper', 'Никого не нашли. Попробуйте имя или псевдоним.'));
+    if (!matches.length) results.append(plannerElement('p', 'planner-helper', 'Никого не нашли. Попробуйте имя или псевдоним.'));
   }
   search.addEventListener('input', () => renderSearch(currentState), { signal: controller.signal });
   root.addEventListener('change', event => {
