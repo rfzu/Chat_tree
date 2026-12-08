@@ -789,7 +789,8 @@ body.planner-active .people-search, body.planner-active .count, body.planner-act
 .planner-detail-head { display:flex; align-items:center; gap:12px; margin-top:20px; }
 .planner-detail-head h3 { margin:0; font-size:18px; overflow-wrap:anywhere; }
 .planner-reasons { font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
-.planner-reasons summary { cursor:pointer; color:var(--muted); }
+.planner-reasons h4 { margin:16px 0 6px; font-size:13px; color:var(--muted); }
+.planner-reasons p { margin:0 0 16px; }
 .planner-action { min-height:40px; padding:8px 12px; border:1px solid #6f8795; border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:13px; cursor:pointer; }
 .planner-separate-list { display:flex; flex-wrap:wrap; gap:8px; max-height:180px; overflow:auto; }
 .planner-separate-person { display:flex; align-items:center; gap:8px; max-width:100%; min-height:44px; padding:5px 8px; color:var(--muted); background:var(--panel); border:1px solid var(--border); border-radius:8px; cursor:pointer; font:inherit; font-size:12px; }

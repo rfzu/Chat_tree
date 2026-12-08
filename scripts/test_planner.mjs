@@ -134,10 +134,30 @@ test('candidate summary combines real personal connections and interests without
   const snapshot = recommendGuests({ people, relation, state });
   const description = describeCandidate(snapshot.candidates.find(c => c.id === '2'), people);
   assert.match(description, /личные связи: Первый/);
+  assert.match(description, /сближает: друзья/);
   assert.match(description, /скалолазы/);
   assert.equal(description.split('скалолазы').length, 2);
   assert.doesNotMatch(description, /[0-9×=→]/);
   assert.ok(description.length < 180);
+});
+
+test('tension explains negative causes and their direction without numerical scores', () => {
+  const relation = relationFixture({
+    '2>1': [{ kind: 'pair', score: -2, reason: 'расстались плохо −2' }, { kind: 'trait', score: 1, reason: 'скалолазы' }],
+    '1>2': [{ kind: 'event', score: -1, reason: 'ссора на вечеринке' }]
+  });
+  const state = { ...createPlannerState(), mustIds: ['1'] };
+  const snapshot = recommendGuests({ people, relation, state });
+  const description = describeCandidate(snapshot.candidates.find(c => c.id === '2'), people);
+  assert.match(description, /со стороны «Второй» к «Первый»: расстались плохо/);
+  assert.match(description, /со стороны «Первый» к «Второй»: ссора на вечеринке/);
+  assert.doesNotMatch(description, /скалолазы|[0-9×=→−]/);
+  const confirmedState = { ...state, mustIds: ['1', '2'] };
+  const confirmed = recommendGuests({ people, relation, state: confirmedState });
+  const report = buildPlannerReport({ state: confirmedState, snapshot: confirmed, people });
+  assert.match(report.blocks.find(b => b.kind === 'warning').text, /ссора на вечеринке/);
+  const unknown = recommendGuests({ people, state, relation: relationFixture({ '2>1': [{ kind: 'pair', score: -1 }] }) });
+  assert.match(describeCandidate(unknown.candidates.find(c => c.id === '2'), people), /причина в базе не указана/);
 });
 
 test('confirmed guests remain chosen and warnings survive a relaxed tolerance', () => {

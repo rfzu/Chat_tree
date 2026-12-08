@@ -162,8 +162,8 @@ export function createPlannerView(root, { data, onAction }) {
         const candidate = snapshot.candidates.find(c => c.id === person.id);
         detail.append(plannerElement('p', 'planner-helper', candidate ? PLANNER_GROUPS[candidate.bucket] : 'Уже в «Точно идут»'));
         if (candidate) {
-          const reasons = plannerElement('details', 'planner-reasons');
-          reasons.append(plannerElement('summary', '', 'Почему здесь?'), plannerElement('p', '', describeCandidate(candidate, data.people)));
+          const reasons = plannerElement('section', 'planner-reasons');
+          reasons.append(plannerElement('h4', '', 'Почему здесь?'), plannerElement('p', '', describeCandidate(candidate, data.people)));
           const add = plannerElement('button', 'planner-action', 'Добавить в «Точно идут»');
           add.type = 'button'; add.dataset.plannerAdd = person.id;
           detail.append(reasons, add);
