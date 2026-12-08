@@ -1,5 +1,5 @@
 {
-  "actual_count": 61,
+  "actual_count": 64,
   "people": [
     {
       "id": "1",
@@ -17,7 +17,8 @@
         "dacha",
         "sd",
         "kozlobar",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -45,7 +46,8 @@
         "gym",
         "astronomer",
         "driver",
-        "goth"
+        "goth",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -63,7 +65,8 @@
         "alt",
         "raver",
         "driver",
-        "girl"
+        "girl",
+        "slav-core"
       ],
       "photo": "photos/3.png",
       "events": [
@@ -93,7 +96,8 @@
         "sber",
         "philosopher",
         "kozlobar",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl",
@@ -125,7 +129,8 @@
         "alcoholic",
         "man",
         "kozlobar",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl",
@@ -145,7 +150,8 @@
       "traits": [
         "man",
         "cook",
-        "raver"
+        "raver",
+        "slav-core"
       ],
       "events": [
         "skazka"
@@ -163,7 +169,8 @@
         "rot-founder",
         "likes-lovelace",
         "twins",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -192,7 +199,8 @@
         "airfryer",
         "unemployed",
         "cook",
-        "sd"
+        "sd",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl",
@@ -209,7 +217,8 @@
       "name": "Евгений",
       "traits": [
         "metal",
-        "man"
+        "man",
+        "slav-core"
       ]
     },
     {
@@ -227,7 +236,8 @@
         "anarchist",
         "metal",
         "sd",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl",
@@ -247,7 +257,8 @@
         "man",
         "driver",
         "bdsm",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ]
     },
     {
@@ -264,7 +275,9 @@
         "twins",
         "sd",
         "bdsm",
-        "grim-party"
+        "grim-party",
+        "metal",
+        "slav-core"
       ],
       "events": [
         "technotatu",
@@ -287,7 +300,8 @@
         "psychologist",
         "astrologer",
         "airfryer",
-        "photographer"
+        "photographer",
+        "slav-core"
       ],
       "photo": "photos/13.png"
     },
@@ -297,7 +311,8 @@
       "name": "𝔓𝔞𝔳𝔢𝔩",
       "traits": [
         "boxer",
-        "man"
+        "man",
+        "slav-core"
       ]
     },
     {
@@ -311,7 +326,8 @@
         "aspid-fan",
         "boxer",
         "fencer",
-        "anime"
+        "anime",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl",
@@ -330,7 +346,8 @@
         "sends-dickpics",
         "stalker",
         "scooter",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "ment-ny",
@@ -355,7 +372,8 @@
         "psychologist",
         "censorship",
         "sd",
-        "kozlobar"
+        "kozlobar",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -384,7 +402,8 @@
         "sber",
         "slav-founder",
         "kozlobar",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl",
@@ -408,7 +427,8 @@
         "driver",
         "astronomer",
         "anime",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "olegovich-bday",
@@ -432,7 +452,8 @@
         "raver",
         "sber",
         "humor",
-        "dacha"
+        "dacha",
+        "slav-core"
       ],
       "events": [
         "apartment-wreck"
@@ -451,7 +472,8 @@
         "snow",
         "unemployed",
         "driver",
-        "cabbage"
+        "cabbage",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -470,7 +492,8 @@
         "fisher",
         "metal",
         "stalker",
-        "alcoholic"
+        "alcoholic",
+        "slav-core"
       ],
       "events": [
         "olegovich-bday"
@@ -497,7 +520,8 @@
         "sber",
         "perfumer",
         "kozlobar",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "china-trip",
@@ -518,7 +542,8 @@
         "man",
         "raver",
         "criminal",
-        "alcoholic"
+        "alcoholic",
+        "slav-core"
       ],
       "events": [
         "skazka"
@@ -535,7 +560,8 @@
         "metal",
         "stalker",
         "scooter",
-        "driver"
+        "driver",
+        "slav-core"
       ],
       "events": [
         "olegovich-bday",
@@ -551,7 +577,8 @@
       "traits": [
         "girl",
         "goth",
-        "alcoholic"
+        "alcoholic",
+        "slav-core"
       ],
       "events": [
         "blind-okhota-ix"
@@ -575,7 +602,8 @@
         "dacha",
         "sd",
         "kozlobar",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -599,7 +627,8 @@
         "raver",
         "grim-party",
         "metal",
-        "alcoholic"
+        "alcoholic",
+        "slav-core"
       ],
       "events": [
         "ment-bday",
@@ -615,7 +644,8 @@
       "traits": [
         "man",
         "alcoholic",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ]
     },
     {
@@ -625,7 +655,8 @@
       "traits": [
         "man",
         "alcoholic",
-        "goth"
+        "goth",
+        "slav-core"
       ],
       "photo": "photos/31.jpg"
     },
@@ -640,7 +671,8 @@
         "italian",
         "belyashi",
         "perfumer",
-        "kozlobar"
+        "kozlobar",
+        "slav-core"
       ],
       "events": [
         "bar-fight",
@@ -656,7 +688,8 @@
       "name": "Вика Сказка",
       "traits": [
         "girl",
-        "humor"
+        "humor",
+        "slav-core"
       ],
       "events": [
         "shashlik",
@@ -678,7 +711,8 @@
         "kabinka",
         "alt-fan",
         "grim-founder",
-        "sd"
+        "sd",
+        "slav-core"
       ],
       "events": [
         "china-trip",
@@ -709,7 +743,8 @@
         "anarchist",
         "orthodox",
         "sd",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl",
@@ -732,7 +767,8 @@
         "man",
         "metal",
         "alcoholic",
-        "psychologist"
+        "psychologist",
+        "slav-core"
       ],
       "events": [
         "shallow-grave"
@@ -748,7 +784,8 @@
         "alcoholic",
         "snow",
         "sber",
-        "raver"
+        "raver",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -767,7 +804,8 @@
         "fem",
         "snitch",
         "bdsm",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -790,7 +828,8 @@
         "orthodox",
         "goth",
         "humor",
-        "sd"
+        "sd",
+        "slav-core"
       ],
       "photo": "photos/39.png",
       "events": [
@@ -804,7 +843,8 @@
       "traits": [
         "man",
         "stalker",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ]
     },
     {
@@ -813,7 +853,8 @@
       "name": "Dmitriy",
       "traits": [
         "man",
-        "metal"
+        "metal",
+        "slav-core"
       ],
       "events": []
     },
@@ -827,7 +868,8 @@
         "metal",
         "gym",
         "anime",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "ment-bday"
@@ -841,7 +883,8 @@
       "traits": [
         "girl",
         "alcoholic",
-        "goth"
+        "goth",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl"
@@ -853,7 +896,8 @@
       "number": 44,
       "name": "Leonid Teterin",
       "traits": [
-        "man"
+        "man",
+        "slav-core"
       ]
     },
     {
@@ -863,7 +907,8 @@
       "traits": [
         "girl",
         "emo",
-        "alt"
+        "alt",
+        "slav-core"
       ],
       "photo": "photos/45.png"
     },
@@ -881,7 +926,8 @@
         "astronomer",
         "perfumer",
         "sd",
-        "kozlobar"
+        "kozlobar",
+        "slav-core"
       ],
       "events": [
         "bar-fight",
@@ -897,7 +943,8 @@
         "girl",
         "alt",
         "raver",
-        "astrologer"
+        "astrologer",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -911,7 +958,8 @@
       "name": "Svartur Móður Jarðar",
       "traits": [
         "girl",
-        "philosopher"
+        "philosopher",
+        "slav-core"
       ]
     },
     {
@@ -919,7 +967,8 @@
       "number": 49,
       "name": "bessnoff",
       "traits": [
-        "man"
+        "man",
+        "slav-core"
       ]
     },
     {
@@ -930,7 +979,8 @@
         "gym",
         "man",
         "snow",
-        "sber"
+        "sber",
+        "slav-core"
       ],
       "photo": "photos/50.png"
     },
@@ -940,7 +990,8 @@
       "name": "Эмилия",
       "traits": [
         "girl",
-        "goth"
+        "goth",
+        "slav-core"
       ],
       "events": [
         "gothic-brawl"
@@ -951,7 +1002,8 @@
       "number": 52,
       "name": "Ксюша",
       "traits": [
-        "girl"
+        "girl",
+        "slav-core"
       ],
       "photo": "photos/52.png"
     },
@@ -963,7 +1015,8 @@
         "man",
         "raver",
         "mustache",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "photo": "photos/54.png",
       "events": [
@@ -984,7 +1037,8 @@
         "metal",
         "sd",
         "kozlobar",
-        "grim-party"
+        "grim-party",
+        "slav-core"
       ],
       "events": [
         "shallow-grave",
@@ -1004,7 +1058,8 @@
         "satanist",
         "unwashed",
         "grim-party",
-        "shiz"
+        "shiz",
+        "slav-core"
       ],
       "photo": "photos/57.png"
     },
@@ -1057,7 +1112,8 @@
         "girl",
         "patriarch",
         "orthodox",
-        "raver"
+        "raver",
+        "slav-core"
       ],
       "events": [
         "shallow-grave"
@@ -1074,7 +1130,8 @@
         "likes-dickpics",
         "humor",
         "bdsm",
-        "misha-tulpa"
+        "misha-tulpa",
+        "slav-core"
       ],
       "photo": "photos/62.png"
     },
@@ -1087,7 +1144,8 @@
         "metal",
         "alcoholic",
         "sber",
-        "raver"
+        "raver",
+        "slav-core"
       ],
       "events": [
         "skazka"
@@ -1130,6 +1188,54 @@
         "petersburg-goth-invasion"
       ],
       "photo": "photos/64.png"
+    },
+    {
+      "id": "65",
+      "number": 65,
+      "name": "Morrina Tenith",
+      "traits": [
+        "girl",
+        "goth"
+      ],
+      "events": [
+        "petersburg-goth-invasion"
+      ],
+      "photo": "photos/65.png"
+    },
+    {
+      "id": "66",
+      "number": 66,
+      "name": "Кай",
+      "aliases": [
+        "Kay",
+        "Кей"
+      ],
+      "traits": [
+        "man",
+        "goth",
+        "shiz"
+      ],
+      "events": [
+        "petersburg-goth-invasion"
+      ],
+      "photo": "photos/66.png"
+    },
+    {
+      "id": "67",
+      "number": 67,
+      "name": "Ярослав Колобков",
+      "aliases": [
+        "Yaroslav Kolobkov",
+        "Яр"
+      ],
+      "traits": [
+        "man",
+        "goth"
+      ],
+      "events": [
+        "petersburg-goth-invasion"
+      ],
+      "photo": "photos/67.png"
     }
   ],
   "traits": [
@@ -1434,9 +1540,14 @@
       "text": "Психолог. На репутацию этот перк сам не влияет."
     },
     {
+      "id": "slav-core",
+      "label": "основа",
+      "text": "Участники чата «Słowiańy». Уважают основателя Игоря на +1. Само по себе членство в основе не добавляет баллов друг к другу."
+    },
+    {
       "id": "slav-founder",
       "label": "основатель славян",
-      "text": "Создатель и бессменный владелец чата Славян, честь ему и хвала! Каждый оценивает его на +1. Обратно это само не идёт."
+      "text": "Создатель и бессменный владелец чата Славян, честь ему и хвала! Участники основы оценивают его на +1. Обратно это само не идёт."
     },
     {
       "id": "slav-expelled",
@@ -1878,9 +1989,9 @@
     },
     {
       "to": "slav-founder",
-      "fromAll": true,
       "score": 1,
-      "reason": "основатель славян"
+      "reason": "основатель славян",
+      "from": "slav-core"
     },
     {
       "from": "slav-expelled",
@@ -3366,6 +3477,27 @@
       "score": 1,
       "reason": "вытащил из люка",
       "event": "abandoned-fractures"
+    },
+    {
+      "from": "64",
+      "to": "65",
+      "score": 1,
+      "reason": "благодарен за поддержку и добавление в готочат",
+      "event": "petersburg-goth-invasion"
+    },
+    {
+      "from": "64",
+      "to": "66",
+      "score": 1,
+      "reason": "благодарен за поддержку и добавление в готочат",
+      "event": "petersburg-goth-invasion"
+    },
+    {
+      "from": "64",
+      "to": "67",
+      "score": 1,
+      "reason": "благодарен за поддержку и добавление в готочат",
+      "event": "petersburg-goth-invasion"
     }
   ],
   "bondPerks": [

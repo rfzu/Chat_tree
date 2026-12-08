@@ -81,6 +81,7 @@
     astrologer: ["violet", moon + '<path d="m17 2 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>'],
     astronomer: ["blue", '<path d="m4 8 13-5 3 7-13 5Z M2 10l3-1 2 5-3 1 M12 13v4 M12 17l-5 5 M12 17l5 5 M21 2h.1"/>'],
     psychologist: ["violet", '<path d="M9 22v-5c-5-2-6-11-1-14 8-4 13 3 11 8l3 4h-4v7 M9 8c-3-3-5 3 0 6 5-3 3-9 0-6Z"/>'],
+    "slav-core": ["gold", '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6 M12 15v6 M3 12h6 M15 12h6"/>'],
     "slav-founder": ["gold", '<path d="M12 22V7 M12 13C4 15 3 7 3 7s8-2 9 6 M12 18c8 2 9-6 9-6s-8-2-9 6 M8 3l4 2 4-2-1 5H9Z"/>'],
     "slav-expelled": ["gold", '<path d="M10 22V5 M10 12C3 13 2 6 2 6s7-2 8 6 M10 18c6 1 7-5 7-5 M16 3l6 6 M22 3l-6 6"/>'],
     "grim-founder": ["violet", '<path d="m4 7 4 2 4-6 4 6 4-2-1 5H5Z M6 12v3a6 6 0 0 0 12 0v-3 M9 15h.1 M15 15h.1 M10 20v2 M14 20v2"/>'],
