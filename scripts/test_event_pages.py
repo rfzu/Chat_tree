@@ -1,0 +1,68 @@
+"""Check event generation, story metadata, portraits and source references."""
+
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import build_event_pages as pages
+
+
+class EventPageTests(unittest.TestCase):
+    def test_existing_page_is_unchanged(self):
+        data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8-sig"))
+        chronology = pages.render_timeline("petersburg-goth-invasion", data)
+        existing = (pages.ROOT / "events/petersburg-goth-invasion/index.html").read_text(encoding="utf-8")
+        self.assertIn(chronology, existing)
+        self.assertIn('id="timeline-heading">Хронология</h2>', chronology)
+
+    def test_technotatu_references_and_portraits(self):
+        data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8-sig"))
+        timeline = pages.load_timeline("technotatu")
+        sources = json.loads((pages.ROOT / "materials/events/technotatu/sources.json").read_text(encoding="utf-8"))
+        people = {p["id"]: p for p in data["people"]}
+        self.assertEqual(len({s["id"] for s in timeline["steps"]}), len(timeline["steps"]))
+        for step in timeline["steps"]:
+            self.assertIsNone(step["occurred"])
+            for source in step["sources"]:
+                self.assertIn(source, sources)
+            for participant in step["participants"]:
+                person = people[participant["personId"]]
+                self.assertTrue((pages.ROOT / person["photo"]).is_file())
+        html = pages.render_timeline("technotatu", data, timeline)
+        self.assertEqual(html.count('<section class="timeline-entry'), len(timeline["steps"]))
+        self.assertIn('id="deposit"', html)
+        self.assertIn('src="../../photos/12.png"', html)
+        self.assertIn('src="../../photos/57.png"', html)
+        self.assertIn('src="../../photos/4.jpg"', html)
+        self.assertNotIn("datetime=", html)
+        self.assertNotIn("timeline-shortcuts", html)
+
+    def test_story_build_escapes_text_and_supports_missing_photo(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            materials = root / "materials/events/sample"
+            materials.mkdir(parents=True)
+            timeline = {
+                "presentation": "story", "subtitle": "<script>unsafe</script>",
+                "intro": "Dates unknown", "highlights": ["offer"],
+                "steps": [{"id": "offer", "title": "<offer>", "note": "A & B",
+                           "participants": [{"personId": "1", "name": "<Name>", "action": "<action>"}]}]
+            }
+            (materials / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+            data = {"people": [{"id": "1", "name": "<Name>"}],
+                    "events": [{"id": "sample", "label": "<Story>", "text": "A & B"}]}
+            with patch.object(pages, "ROOT", root):
+                pages.build(data)
+            html = (root / "events/sample/index.html").read_text(encoding="utf-8")
+            self.assertIn('class="event-page event-page--story"', html)
+            self.assertEqual(html.count('id="share-event"'), 1)
+            self.assertIn("&lt;script&gt;unsafe&lt;/script&gt;", html)
+            self.assertIn("&lt;action&gt;", html)
+            self.assertIn("timeline-initials", html)
+            self.assertNotIn("<script>unsafe</script>", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

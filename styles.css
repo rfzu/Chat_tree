@@ -681,6 +681,45 @@ body.filters-open .pills { display:flex; }
 .timeline-media img { display: block; width: 100%; max-height: 340px; object-fit: cover; }
 .timeline-media figcaption { padding: 8px 20px 0; color: var(--muted); font-size: 11px; }
 
+.story-top { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:20px max(24px, calc((100% - 760px) / 2)); border-bottom:1px solid var(--border); background:var(--panel); }
+.story-top a { color:var(--text); text-underline-offset:5px; }
+.story-top .story-brand { font-size:24px; font-weight:700; text-decoration:none; }
+.story-top a:last-child { color:#70d4be; }
+.event-page--story { width:min(100%, 856px); padding:32px 48px 56px; }
+.story-breadcrumb { color:var(--muted); font-size:13px; }
+.event-page--story h1 { margin:20px 0 8px; font-size:clamp(38px, 6vw, 56px); letter-spacing:-1.5px; }
+.story-subtitle { margin:0 0 12px; font-size:clamp(20px, 3vw, 26px); line-height:1.35; }
+.story-intro, .story-footer { color:var(--muted); font-size:14px; }
+.story-cast { margin:28px 0 24px; }
+.story-cast h2 { font-size:14px; font-weight:500; color:var(--muted); }
+.story-cast .timeline-people { gap:16px 28px; }
+.event-page--story #share-event { padding:10px 18px; border:1px solid #6f8795; border-radius:8px; cursor:pointer; }
+.event-page--story #share-status { margin-left:12px; font-size:12px; color:var(--muted); }
+.event-page--story .event-timeline { margin:40px 0 32px; }
+.event-page--story .event-timeline h2 { margin-bottom:28px; font-size:30px; }
+.event-page--story .timeline-list { border-left-color:#70d4be; }
+.event-page--story .timeline-entry { margin-left:24px; padding-bottom:28px; margin-bottom:12px; border-bottom:0; }
+.event-page--story .timeline-entry::before { left:-30px; width:11px; height:11px; border:2px solid #70d4be; background:var(--bg); }
+.event-page--story .timeline-entry h3 { font-size:clamp(21px, 3vw, 25px); margin:4px 0 14px; }
+.event-page--story .timeline-date { font-weight:400; color:var(--muted); }
+.event-page--story .timeline-people { margin:12px 0 16px; }
+.event-page--story .timeline-entry p:last-child { margin-bottom:0; }
+.event-page--story .timeline-featured { border:0; border-radius:0; background:transparent; overflow:visible; }
+.event-page--story .timeline-featured::before { display:block; }
+.event-page--story .timeline-featured .timeline-entry-content { padding:0 0 0 18px; border-left:3px solid #e0b87c; }
+.event-page--story .timeline-featured h3 { color:#e0b87c; }
+.story-footer { padding-top:24px; border-top:1px solid var(--border); }
+.story-illustration { margin-top:28px; color:var(--muted); font-size:14px; }
+.story-illustration summary { cursor:pointer; }
+@media(max-width:600px) {
+  .story-top { padding:16px 20px; }
+  .event-page--story { padding:24px 20px 40px; }
+  .event-page--story .timeline-people { gap:12px 18px; }
+  .event-page--story .timeline-entry { margin-left:20px; }
+  .event-page--story .timeline-entry::before { left:-26px; }
+  .event-page--story .timeline-featured .timeline-entry-content { padding-left:12px; }
+}
+
 
 .euler-overlay { position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:none; z-index:2; }
 .euler-overlay[hidden] { display:none; }

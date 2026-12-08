@@ -1,0 +1,9 @@
+{
+  "project:technotatu": {
+    "type": "project-description",
+    "file": "data.json",
+    "eventId": "technotatu",
+    "field": "events[].text",
+    "note": "Хронология составлена по существующему описанию события в проекте. Отдельных сообщений, дат и платёжных документов в материалах события нет."
+  }
+}

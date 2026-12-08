@@ -1,0 +1,95 @@
+{
+  "eventId": "technotatu",
+  "timeZone": "Europe/Moscow",
+  "presentation": "story",
+  "subtitle": "История одного портрета за 300 000 ₽",
+  "intro": "Последовательность по описанию события. Точные даты неизвестны.",
+  "heading": "Как всё было",
+  "highlights": ["deposit"],
+  "footer": "Для точных дат и подтверждений нужны материалы участников. Указанные два года — длительность из исходного описания, а не отсчёт от сегодняшней даты.",
+  "steps": [
+    {
+      "id": "offer",
+      "title": "Предложение Слеера",
+      "dateLabel": "Эпизод 1",
+      "occurred": null,
+      "precision": "unknown",
+      "note": "Слеер в шутку обещает 300 тысяч рублей тому, кто набьёт на груди портрет Теха.",
+      "sources": ["project:technotatu"],
+      "dateBasis": "unknown",
+      "participants": [
+        {"personId": "57", "name": "Слеер", "action": "Автор предложения"},
+        {"personId": "4", "name": "ТЕХ", "action": "Герой будущего портрета"}
+      ]
+    },
+    {
+      "id": "volunteers",
+      "title": "Пять желающих",
+      "dateLabel": "Эпизод 2",
+      "occurred": null,
+      "precision": "unknown",
+      "note": "К удивлению Слеера, сразу соглашаются пять человек. В описании по имени названа только Оля.",
+      "sources": ["project:technotatu"],
+      "dateBasis": "unknown",
+      "participants": [
+        {"personId": "57", "name": "Слеер", "action": "Получает неожиданный отклик"},
+        {"personId": "12", "name": "Оля", "action": "Одна из согласившихся"}
+      ]
+    },
+    {
+      "id": "deposit",
+      "title": "Задаток — 150 000 ₽",
+      "dateLabel": "Эпизод 3",
+      "occurred": null,
+      "precision": "unknown",
+      "note": "Первой становится Оля. Она получает задаток — половину обещанной суммы.",
+      "sources": ["project:technotatu"],
+      "dateBasis": "unknown",
+      "participants": [
+        {"personId": "12", "name": "Оля", "action": "Получает задаток"},
+        {"personId": "57", "name": "Слеер", "action": "Передаёт 150 тысяч рублей"}
+      ]
+    },
+    {
+      "id": "portrait",
+      "title": "Не сошлись на портрете",
+      "dateLabel": "Эпизод 4",
+      "occurred": null,
+      "precision": "unknown",
+      "note": "Оля и Слеер не договариваются, какое именно изображение Теха набивать.",
+      "sources": ["project:technotatu"],
+      "dateBasis": "unknown",
+      "participants": [
+        {"personId": "12", "name": "Оля", "action": "Обсуждает изображение"},
+        {"personId": "57", "name": "Слеер", "action": "Обсуждает изображение"}
+      ]
+    },
+    {
+      "id": "no-tattoo",
+      "title": "Татуировки не случилось",
+      "dateLabel": "Эпизод 5",
+      "occurred": null,
+      "precision": "unknown",
+      "note": "В итоге Оля ничего не набивает. Портрет остаётся идеей, а история продолжается уже вокруг возврата задатка.",
+      "sources": ["project:technotatu"],
+      "dateBasis": "unknown",
+      "participants": [
+        {"personId": "12", "name": "Оля", "action": "Остаётся без татуировки"}
+      ]
+    },
+    {
+      "id": "repayment",
+      "title": "Долгий возврат",
+      "dateLabel": "Эпизод 6",
+      "occurred": null,
+      "precision": "unknown",
+      "note": "По исходному описанию, Оля отдаёт задаток уже два года, а Слеер всё ещё надеется получить деньги обратно. Даты платежей, остаток суммы и завершение возврата не указаны.",
+      "sources": ["project:technotatu"],
+      "dateBasis": "unknown",
+      "participants": [
+        {"personId": "12", "name": "Оля", "action": "Возвращает задаток, по описанию"},
+        {"personId": "57", "name": "Слеер", "action": "Ждёт полного возврата"}
+      ]
+    }
+  ]
+}
