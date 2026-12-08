@@ -77,6 +77,9 @@
   var nodes = graph.nodes;
   var edges = graph.edges;
   var network = graph.network;
+  var graphElement = document.getElementById("graph");
+  var lastGraphWidth = graphElement.clientWidth;
+  var graphResizeFrame = null;
   network.fit({ animation: false });
 
   var EGO_DEFAULT_ID = "24";
@@ -225,7 +228,7 @@
     document.body.classList.toggle("catalog-collapsed", collapsed);
     document.getElementById("card").hidden = collapsed;
     catalogRestore.hidden = !collapsed;
-    if (changed) requestAnimationFrame(refit);
+    if (changed) scheduleGraphResize();
   }
 
   function setCatalogCollapsed(collapsed) {
@@ -293,9 +296,23 @@
     refit();
   });
   function refit() {
+    lastGraphWidth = graphElement.clientWidth;
     network.redraw();
     network.fit({ animation: false });
   }
+
+  function scheduleGraphResize() {
+    if (graphResizeFrame !== null) return;
+    graphResizeFrame = requestAnimationFrame(function () {
+      graphResizeFrame = null;
+      if (!graphElement.clientWidth || !graphElement.clientHeight) return;
+      // Height-only changes (mobile browser chrome / bottom sheet) keep the pan.
+      if (graphElement.clientWidth !== lastGraphWidth) refit();
+      else network.redraw();
+    });
+  }
+  var graphResizeObserver = new ResizeObserver(scheduleGraphResize);
+  graphResizeObserver.observe(graphElement);
 
   function resetGraphToInitial() {
     try {
@@ -323,12 +340,12 @@
 
   window.addEventListener("resize", function () {
     syncPageZoom();
-    refit();
+    scheduleGraphResize();
   });
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", function () {
       syncPageZoom();
-      refit();
+      scheduleGraphResize();
     });
   }
   window.addEventListener("load", function () {

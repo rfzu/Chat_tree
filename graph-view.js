@@ -155,8 +155,7 @@ function create(container, people, nodeOptions, relationFn) {
   cy.on("pan zoom resize", syncOverlay);
   function fitEuler() {
     cy.resize();
-    const lastY = Math.max(975, ...Object.values(eulerPositions).map(p => p.y + 70));
-    cy.zoom(Math.min((cy.width() - 40) / 1200, container.clientWidth <= 600 ? 1 : (cy.height() - 40) / lastY));
+    cy.zoom((cy.width() - 40) / 1200);
     cy.pan({ x: (cy.width() - 1200 * cy.zoom()) / 2, y: 20 });
     syncOverlay();
   }
@@ -218,13 +217,15 @@ function create(container, people, nodeOptions, relationFn) {
     }
     return egoPullRingInward(ring, maxMetric);
   }
-  function fitViewToWidth(visible, padX, padY) {
+  function fitViewToWidth(visible, padX, padY, worldPadding = 0) {
     if (!visible.length) return;
-    const bounds = visible.boundingBox();
+    const bounds = visible.nodes(":childless").boundingBox();
     if (!bounds.w) return;
-    const narrow = container.clientWidth <= 600;
+    bounds.x1 -= worldPadding;
+    bounds.y1 -= worldPadding;
+    bounds.w += worldPadding * 2;
     const targetZoom = (cy.width() - padX * 2) / bounds.w;
-    cy.zoom(narrow ? Math.min(1, targetZoom) : targetZoom);
+    cy.zoom(targetZoom);
     const zoom = cy.zoom();
     cy.pan({
       x: cy.width() / 2 - (bounds.x1 + bounds.w / 2) * zoom,
@@ -243,15 +244,14 @@ function create(container, people, nodeOptions, relationFn) {
     }
     if (mode === "proximity") {
       if (mobileQuery.matches) {
-        const zoom = Math.min(1, (cy.width() - 24) / mobileProximityWidth);
-        cy.zoom(zoom);
-        cy.pan({ x: (cy.width() - mobileProximityWidth * zoom) / 2, y: 52 });
+        cy.zoom((cy.width() - 24) / mobileProximityWidth);
+        cy.pan({ x: (cy.width() - mobileProximityWidth * cy.zoom()) / 2, y: 52 });
         if (selected) centerOnNode(selected);
-      } else cy.fit(visible, 90);
+      } else fitViewToWidth(visible, 24, 32, 52);
       return;
     }
     if (mode === "ego") {
-      cy.fit(visible, 60);
+      fitViewToWidth(visible, 32, 32);
       if (selected) centerOnNode(selected);
       return;
     }
