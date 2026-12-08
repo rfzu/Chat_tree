@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PLANNER_TYPES, createPlannerState, normalizePlannerState } from '../planner-model.mjs';
 import { getPlanningRelation } from '../planner-model.mjs';
 import { getPlanningPair } from '../planner-model.mjs';
+import { assessCandidateRelations } from '../planner-model.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -12,6 +13,22 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('whole-company assessment preserves one negative among positives and ignores unknown zeros', () => {
+  const relation = relationFixture({
+    '3>1': [{ kind: 'pair', score: 3 }], '1>3': [{ kind: 'pair', score: 3 }],
+    '3>2': [{ kind: 'pair', score: -3 }]
+  });
+  const result = assessCandidateRelations(relation, '3', ['1', '2', '1', '3']);
+  assert.equal(result.worstKnown, -4.5);
+  assert.equal(result.meanKnown, 1.5);
+  assert.equal(result.completePairs, 1);
+  assert.equal(result.hasUnknown, true);
+  assert.equal(result.reasons.unknownDirections.length, 1);
+  const unknown = assessCandidateRelations(relationFixture({}), '3', ['1']);
+  assert.equal(unknown.worstKnown, null);
+  assert.equal(unknown.meanKnown, null);
 });
 
 test('pairs retain different weighted directions and missing data', () => {

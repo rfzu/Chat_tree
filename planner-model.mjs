@@ -53,3 +53,17 @@ export function getPlanningPair(relation, a, b) {
     complete: outgoing.known && incoming.known,
     hasUnknown: !outgoing.known || !incoming.known };
 }
+
+export function assessCandidateRelations(relation, candidateId, mustIds) {
+  const pairs = [...new Set(mustIds)].filter(id => id !== candidateId)
+    .map(id => getPlanningPair(relation, candidateId, id));
+  const directions = pairs.flatMap(pair => [pair.outgoing, pair.incoming]);
+  const known = directions.filter(direction => direction.known);
+  return {
+    worstKnown: known.length ? Math.min(...known.map(d => d.level)) : null,
+    meanKnown: known.length ? known.reduce((sum, d) => sum + d.level, 0) / known.length : null,
+    completePairs: pairs.filter(pair => pair.complete).length,
+    hasUnknown: directions.some(direction => !direction.known),
+    reasons: { directions: known, unknownDirections: directions.filter(d => !d.known) }
+  };
+}
