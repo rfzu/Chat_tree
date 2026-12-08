@@ -8,6 +8,7 @@ import { getTypeAffinity } from '../planner-model.mjs';
 import { classifyCandidate } from '../planner-model.mjs';
 import { recommendGuests } from '../planner-model.mjs';
 import { assessConfirmedCompany } from '../planner-model.mjs';
+import { buildPlannerReport } from '../planner-report.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -17,6 +18,21 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('report comes from the same snapshot and explains weighted negatives and missing evidence', () => {
+  const state = { ...createPlannerState(), mustIds: ['1'], tolerance: 0 };
+  const snapshot = recommendGuests({ people, relation: relationFixture({ '2>1': [{ kind: 'pair', score: -1, reason: 'Ссора' }, { kind: 'trait', score: 1, reason: 'Интерес' }] }), state });
+  const report = buildPlannerReport({ state, snapshot, people });
+  assert.ok(report.plainText.includes('Второй'));
+  assert.ok(report.plainText.includes('Третий'));
+  assert.ok(report.plainText.includes('−0,5'));
+  assert.ok(report.plainText.includes('× 1,5'));
+  assert.ok(report.plainText.includes('Не хватает данных'));
+  assert.ok(report.blocks.find(b => b.kind === 'separate').text.includes('Второй'));
+  assert.ok(report.blocks.find(b => b.kind === 'possible').text.includes('Третий'));
+  assert.equal(report.blocks.find(b => b.kind === 'definite').text, 'Нет таких кандидатов.');
+  assert.ok(buildPlannerReport({ state: createPlannerState(), people, snapshot: { ready: false } }).plainText.includes('Выберите'));
 });
 
 test('confirmed guests remain chosen and warnings survive a relaxed tolerance', () => {
