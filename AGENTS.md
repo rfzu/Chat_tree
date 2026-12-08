@@ -14,6 +14,8 @@
 - Интерфейс — `app.js`, `index.html`, `styles.css`; граф — `graph-view.js`,
   `euler-layout.js`, `proximity-layout.js`; иконки — `trait-icons.js`.
 - После изменения модулей графа выполняй `npm run build`; bundle вручную не редактируй.
+- Мобильные сектора «Близости» — `mobile-proximity-layout.mjs`;
+  проверка: `node --test scripts/test_proximity_mobile.mjs`.
 - Фото — `photos/`, иллюстрации — `images/events/`; пути хранятся в JSON.
 - Материалы событий — `materials/events/<id>/`: хронология, источники, медиа.
 - После изменения данных событий, их участников или материалов выполни

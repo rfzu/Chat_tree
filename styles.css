@@ -745,6 +745,7 @@ body.filters-open .pills { display:flex; }
 
 .proximity-overlay { position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:none; z-index:2; }
 .proximity-overlay[hidden] { display:none; }
+.proximity-hint { position:absolute; z-index:3; top:4px; left:12px; right:12px; margin:0; padding:6px; color:var(--muted); background:#111820e6; text-align:center; font-size:11px; pointer-events:none; }
 .proximity-regions { position:absolute; width:1px; height:1px; overflow:visible; }
 .proximity-regions path { fill-opacity:.045; stroke-opacity:.42; stroke-width:1.2; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
 .proximity-regions path.is-selected { fill-opacity:.075; stroke-opacity:.8; }

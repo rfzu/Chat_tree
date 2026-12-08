@@ -1,6 +1,7 @@
 import cytoscape from "cytoscape";
 import { circles, memberships, arrangeEuler } from "./euler-layout.js";
 import { arrangeProximity } from "./proximity-layout.js";
+import { stackProximity, mobileProximityWidth } from "./mobile-proximity-layout.mjs";
 
 const communityColors = circles.map(circle => circle.color).concat("#8f9aa6");
 
@@ -20,6 +21,10 @@ function create(container, people, nodeOptions, relationFn) {
   let selected = null;
   let runningLayout = null;
   let proximityLayout = null;
+  let desktopProximityLayout = null;
+  let mobileProximityLayout = null;
+  let proximityMembership = null;
+  const mobileQuery = matchMedia("(max-width: 800px)");
   const eulerPositions = arrangeEuler(people);
   const cy = cytoscape({
     container,
@@ -42,6 +47,10 @@ function create(container, people, nodeOptions, relationFn) {
       { selector: "node.euler-person", style: {
         "width": 46, "height": 46, "font-size": 13, "text-max-width": 120
       }},
+      { selector: "node.mobile-proximity-person", style: {
+        "width": 64, "height": 64, "font-size": 20, "font-weight": 500,
+        "text-wrap": "wrap", "text-max-width": 156, "text-margin-y": 8
+      }},
       { selector: "edge", style: {
         "z-index": 1, "z-compound-depth": "bottom",
         "curve-style": "bezier", "width": "data(width)", "line-color": "data(color)",
@@ -52,7 +61,9 @@ function create(container, people, nodeOptions, relationFn) {
         "text-rotation": "autorotate", "arrow-scale": 0.7
       }}
       ,{ selector: "edge.euler-edge", style: { "opacity": 0.08, "label": "" }},
-      { selector: "edge.proximity-edge", style: { "opacity": 0.15, "label": "" }}
+      { selector: "edge.proximity-edge", style: { "opacity": 0.15, "label": "" }},
+      { selector: "edge.mobile-proximity-edge", style: { "opacity": 0.12, "label": "", "arrow-scale": 0.5 }},
+      { selector: "edge.mobile-proximity-edge.between-sectors", style: { "opacity": 0.025 }}
     ]
   });
   const overlay = document.createElement("div");
@@ -81,6 +92,11 @@ function create(container, people, nodeOptions, relationFn) {
   proximityOverlay.className = "proximity-overlay";
   proximityOverlay.hidden = true;
   container.append(proximityOverlay);
+  const proximityHint = document.createElement("p");
+  proximityHint.className = "proximity-hint";
+  proximityHint.textContent = "Двигайте карту вверх и вниз";
+  proximityHint.hidden = true;
+  container.append(proximityHint);
   function convexHull(points) {
     const sorted = points.sort((a, b) => a.x - b.x || a.y - b.y);
     const cross = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
@@ -107,10 +123,11 @@ function create(container, people, nodeOptions, relationFn) {
       if (!members.length) return;
       const points = members.flatMap(node => {
         const p = node.position();
-        const radius = node.data("diameter") / 2 + 52;
+        const mobile = mobileQuery.matches;
+        const radius = mobile ? 68 : node.data("diameter") / 2 + 52;
         return Array.from({ length: 16 }, (_, i) => ({
           x: p.x + Math.cos(i * Math.PI / 8) * radius,
-          y: p.y + Math.sin(i * Math.PI / 8) * radius
+          y: p.y + (mobile ? 14 : 0) + Math.sin(i * Math.PI / 8) * (mobile ? 80 : radius)
         }));
       });
       const hull = convexHull(points);
@@ -216,6 +233,7 @@ function create(container, people, nodeOptions, relationFn) {
   }
   function fitView(options = {}) {
     cy.resize();
+    if (mode === "proximity") syncProximityLayout();
     if (mode === "communities") { fitEuler(); return; }
     const visible = cy.elements(":visible");
     if (options.all) {
@@ -224,8 +242,12 @@ function create(container, people, nodeOptions, relationFn) {
       return;
     }
     if (mode === "proximity") {
-      if (container.clientWidth > 600) cy.fit(visible, 90);
-      else fitViewToWidth(visible, 45, 100);
+      if (mobileQuery.matches) {
+        const zoom = Math.min(1, (cy.width() - 24) / mobileProximityWidth);
+        cy.zoom(zoom);
+        cy.pan({ x: (cy.width() - mobileProximityWidth * zoom) / 2, y: 52 });
+        if (selected) centerOnNode(selected);
+      } else cy.fit(visible, 90);
       return;
     }
     if (mode === "ego") {
@@ -236,6 +258,29 @@ function create(container, people, nodeOptions, relationFn) {
     const padX = container.clientWidth <= 600 ? 20 : 32;
     fitViewToWidth(visible, padX, container.clientWidth <= 600 ? 30 : 48);
   }
+  function syncProximityLayout(force = false) {
+    desktopProximityLayout ??= arrangeProximity(people, relationFn, id => cy.getElementById(id).data("diameter"));
+    const mobile = mobileQuery.matches;
+    const next = mobile ? (mobileProximityLayout ??= stackProximity(desktopProximityLayout)) : desktopProximityLayout;
+    cy.nodes().toggleClass("mobile-proximity-person", mobile);
+    cy.edges().toggleClass("mobile-proximity-edge", mobile);
+    if (mobile) classifyProximityEdges();
+    cy.autoungrabify(mobile);
+    if (mobile) cy.nodes().panify();
+    else cy.nodes().unpanify();
+    proximityHint.hidden = !mobile;
+    if (force || next !== proximityLayout) {
+      proximityLayout = next;
+      cy.batch(() => people.forEach(person => cy.getElementById(person.id).position(next.positions[person.id])));
+      drawProximityRegions();
+    }
+  }
+  function classifyProximityEdges() {
+    if (!desktopProximityLayout) return;
+    proximityMembership ??= new Map(desktopProximityLayout.clusters.flatMap(cluster => cluster.ids.map(id => [id, cluster.id])));
+    cy.edges().forEach(edge => edge.toggleClass("between-sectors",
+      proximityMembership.get(edge.source().id()) !== proximityMembership.get(edge.target().id())));
+  }
   function layout(nextMode = mode, center = selected) {
     if (runningLayout) runningLayout.stop();
     mode = nextMode;
@@ -244,10 +289,14 @@ function create(container, people, nodeOptions, relationFn) {
     cy.nodes(":childless").removeStyle("display");
     overlay.hidden = mode !== "communities";
     proximityOverlay.hidden = mode !== "proximity";
+    proximityHint.hidden = mode !== "proximity" || !mobileQuery.matches;
     cy.autoungrabify(mode === "communities");
+    cy.nodes().unpanify();
     cy.nodes().toggleClass("euler-person", mode === "communities");
+    cy.nodes().toggleClass("mobile-proximity-person", mode === "proximity" && mobileQuery.matches);
     cy.edges().toggleClass("euler-edge", mode === "communities");
     cy.edges().toggleClass("proximity-edge", mode === "proximity");
+    cy.edges().toggleClass("mobile-proximity-edge", mode === "proximity" && mobileQuery.matches);
     cy.edges().removeStyle("opacity");
     if (mode === "communities") {
       cy.batch(() => people.forEach(person => cy.getElementById(person.id).position(eulerPositions[person.id])));
@@ -262,9 +311,7 @@ function create(container, people, nodeOptions, relationFn) {
       return;
     }
     if (mode === "proximity") {
-      proximityLayout ??= arrangeProximity(people, relationFn, id => cy.getElementById(id).data("diameter"));
-      const { positions } = proximityLayout;
-      cy.batch(() => people.forEach(person => cy.getElementById(person.id).position(positions[person.id])));
+      syncProximityLayout(true);
       fitView();
       drawProximityRegions();
       return;
@@ -296,6 +343,8 @@ function create(container, people, nodeOptions, relationFn) {
       }})));
       cy.edges().toggleClass("euler-edge", mode === "communities");
       cy.edges().toggleClass("proximity-edge", mode === "proximity");
+      cy.edges().toggleClass("mobile-proximity-edge", mode === "proximity" && mobileQuery.matches);
+      if (mode === "proximity" && mobileQuery.matches) classifyProximityEdges();
       if ((mode === "communities" || mode === "proximity") && selected) cy.getElementById(selected).connectedEdges().style("opacity", 0.7);
       cy.nodes(":childless").removeStyle("display");
       updateEgo();
