@@ -5,6 +5,7 @@ import { getPlanningRelation } from '../planner-model.mjs';
 import { getPlanningPair } from '../planner-model.mjs';
 import { assessCandidateRelations } from '../planner-model.mjs';
 import { getTypeAffinity } from '../planner-model.mjs';
+import { classifyCandidate } from '../planner-model.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -14,6 +15,18 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('categories respect inclusive weighted tolerance and incomplete evidence', () => {
+  const score = value => ({ worstKnown: value, meanKnown: value, completePairs: 1 });
+  assert.equal(classifyCandidate(score(-2), 1, 2, 1), 'caution');
+  for (const value of [-2.5, -3]) assert.equal(classifyCandidate(score(value), 1, 2, 1), 'separate');
+  assert.equal(classifyCandidate(score(-0.5), 1, 0, 1), 'separate');
+  assert.equal(classifyCandidate(score(-5), 1, 5, 1), 'caution');
+  assert.equal(classifyCandidate(score(1), 1, 2, 1), 'definite');
+  assert.equal(classifyCandidate(score(1), 1, 2, 0), 'possible');
+  assert.equal(classifyCandidate({ worstKnown: null, meanKnown: null, completePairs: 0 }, 1, 0, 1), 'possible');
+  assert.equal(classifyCandidate({ ...score(3), completePairs: 0 }, 1, 0, 1), 'possible');
 });
 
 test('type affinity uses music perks for concerts and only hiker for hikes', () => {

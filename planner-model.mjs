@@ -80,3 +80,11 @@ export function getTypeAffinity(person, type) {
   const events = signals.events.filter(id => (person.events || []).includes(id));
   return { score: traits.length || events.length ? 1 : 0, traits, events };
 }
+
+export function classifyCandidate(assessment, mustCount, tolerance, affinity) {
+  if (assessment.worstKnown !== null && assessment.worstKnown < -tolerance) return 'separate';
+  if (assessment.worstKnown !== null && assessment.worstKnown < 0) return 'caution';
+  if (mustCount > 0 && assessment.completePairs === mustCount && assessment.worstKnown >= 1 &&
+      (assessment.meanKnown >= 2 || affinity >= 1)) return 'definite';
+  return 'possible';
+}
