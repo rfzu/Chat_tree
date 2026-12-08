@@ -1,116 +1,24 @@
 import cytoscape from "cytoscape";
-import fcose from "cytoscape-fcose";
-import { UndirectedGraph } from "graphology";
-import louvain from "graphology-communities-louvain";
+import { circles, memberships, arrangeEuler } from "./euler-layout.js";
 
-cytoscape.use(fcose);
-const communityColors = ["#6eaaa4", "#b59bd3", "#d0ae71", "#859dc8", "#a3b87a", "#c58d9f"];
-
-function communityName(members) {
-  const share = trait => members.filter(person => person.traits.includes(trait)).length / members.length;
-  if (share("alcoholic") >= 0.8 && share("kozlobar") >= 0.4) return "Собутыльники ASPID";
-  if (share("raver") >= 0.5 && members.some(person => (person.events || []).includes("skazka"))) {
-    return "Рейверы и шизы";
-  }
-  if (share("metal") >= 0.5 && share("grim-party") >= 0.4) return "Олдовые металлисты";
-  return members.slice(0, 2).map(person => person.name).join(" и ");
-}
-
-function redistributeSmallCommunities(people, graph, membership, sizes) {
-  const mainKeys = [...sizes.keys()].filter(key => sizes.get(key) >= 5);
-  if (!mainKeys.length) return membership;
-
-  function edgeWeight(a, b) {
-    if (!graph.hasEdge(a, b)) return 0;
-    return graph.getUndirectedEdgeAttribute(a, b, "weight") || 0;
-  }
-
-  function affinityToMain(personId, mainKey) {
-    let sum = 0;
-    people.forEach(other => {
-      if (membership[other.id] !== mainKey || other.id === personId) return;
-      sum += edgeWeight(personId, other.id);
-    });
-    return sum;
-  }
-
-  function traitPick(personId) {
-    const person = people.find(p => p.id === personId);
-    const scores = mainKeys.map(mainKey => {
-      const members = people.filter(p => membership[p.id] === mainKey);
-      const share = trait => members.filter(p => p.traits.includes(trait)).length / members.length;
-      let score = 0;
-      const traits = person.traits || [];
-      if (share("alcoholic") >= 0.5 && traits.includes("alcoholic")) score += 2;
-      if (share("kozlobar") >= 0.35 && traits.includes("kozlobar")) score += 2;
-      if (share("raver") >= 0.35 && traits.includes("raver")) score += 2;
-      if (share("metal") >= 0.35 && traits.includes("metal")) score += 2;
-      if (share("grim-party") >= 0.35 && traits.includes("grim-party")) score += 2;
-      const events = person.events || [];
-      if (members.some(p => (p.events || []).includes("skazka")) && events.includes("skazka")) score += 2;
-      return { mainKey, score };
-    });
-    scores.sort((a, b) => b.score - a.score);
-    return scores[0].score > 0 ? scores[0].mainKey : mainKeys[0];
-  }
-
-  const assigned = { ...membership };
-  people.forEach(person => {
-    if (sizes.get(membership[person.id]) >= 5) return;
-    let bestKey = mainKeys[0];
-    let bestWeight = -1;
-    mainKeys.forEach(mainKey => {
-      const weight = affinityToMain(person.id, mainKey);
-      if (weight > bestWeight) {
-        bestWeight = weight;
-        bestKey = mainKey;
-      }
-    });
-    assigned[person.id] = bestWeight > 0 ? bestKey : traitPick(person.id);
-  });
-  return assigned;
-}
+const communityColors = circles.map(circle => circle.color).concat("#8f9aa6");
 
 function analyse(people, relation) {
-  const graph = new UndirectedGraph();
-  people.forEach(person => graph.addNode(person.id));
-  people.forEach((a, i) => people.slice(i + 1).forEach(b => {
-    const weight = Math.min(relation(a.id, b.id).level, relation(b.id, a.id).level);
-    if (weight > 0) graph.addEdge(a.id, b.id, { weight });
-  }));
-  // A fixed random source makes community membership repeatable across reloads.
-  let seed = 42;
-  const rng = () => {
-    seed = (1664525 * seed + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const louvainMembership = louvain(graph, { getEdgeWeight: "weight", rng });
-  const sizes = new Map();
   people.forEach(person => {
-    const key = louvainMembership[person.id];
-    sizes.set(key, (sizes.get(key) || 0) + 1);
+    person.communities = memberships(person);
+    person.community = person.communities[0] ?? 3;
+    person.communityLabel = person.communities.map(index => circles[index].label).join(", ") || "Вне кругов";
+    person.degree = people.filter(other => other.id !== person.id &&
+      Math.min(relation(person.id, other.id).level, relation(other.id, person.id).level) > 0).length;
   });
-  const membership = redistributeSmallCommunities(people, graph, louvainMembership, sizes);
-  const groups = new Map();
-  people.forEach(person => {
-    const key = membership[person.id];
-    if (!groups.has(key)) groups.set(key, groups.size);
-    person.community = groups.get(key);
-    person.degree = graph.degree(person.id);
-  });
-  groups.forEach((group, key) => {
-    const members = people.filter(person => person.community === group);
-    const label = communityName(members);
-    members.forEach(person => { person.communityLabel = label; });
-  });
-  return groups.size;
+  return circles.length;
 }
 
 function create(container, people, nodeOptions, relationFn) {
   let mode = "default";
   let selected = null;
   let runningLayout = null;
-  let stacked = false;
+  const eulerPositions = arrangeEuler(people);
   const cy = cytoscape({
     container,
     elements: [],
@@ -129,16 +37,8 @@ function create(container, people, nodeOptions, relationFn) {
         "text-background-padding": 2, "text-wrap": "ellipsis", "text-max-width": 125,
         "opacity": "data(opacity)", "display": "data(display)"
       }},
-      { selector: ":parent", style: {
-        "z-index": 10, "z-compound-depth": "top",
-        "background-opacity": 0,
-        "border-color": "data(color)", "border-width": 2, "border-opacity": 0.65,
-        "padding": 38, "label": "data(label)", "color": "data(color)",
-        "font-size": 28, "font-weight": 700, "text-valign": "top",
-        "text-halign": "center", "text-margin-y": -14,
-        "text-wrap": "wrap", "text-max-width": 390,
-        "text-background-color": "#1b2631", "text-background-opacity": 1,
-        "text-background-padding": 9, "text-background-shape": "roundrectangle"
+      { selector: "node.euler-person", style: {
+        "width": 46, "height": 46, "font-size": 13, "text-max-width": 120
       }},
       { selector: "edge", style: {
         "z-index": 1, "z-compound-depth": "bottom",
@@ -149,8 +49,43 @@ function create(container, people, nodeOptions, relationFn) {
         "text-background-opacity": 0.95, "text-background-padding": 3,
         "text-rotation": "autorotate", "arrow-scale": 0.7
       }}
+      ,{ selector: "edge.euler-edge", style: { "opacity": 0.08, "label": "" }}
     ]
   });
+  const overlay = document.createElement("div");
+  overlay.className = "euler-overlay";
+  overlay.hidden = true;
+  circles.forEach((circle, index) => {
+    const area = document.createElement("div");
+    area.className = "euler-circle";
+    Object.assign(area.style, {
+      left: (circle.x - circle.rx) + "px", top: (circle.y - circle.ry) + "px",
+      width: circle.rx * 2 + "px", height: circle.ry * 2 + "px", borderColor: circle.color
+    });
+    const label = document.createElement("div");
+    label.className = "euler-label";
+    label.textContent = circle.label + " · " + people.filter(p => p.communities.includes(index)).length;
+    Object.assign(label.style, { left: circle.titleX + "px", top: circle.titleY + "px", color: circle.color });
+    overlay.append(area, label);
+  });
+  const outsideLabel = document.createElement("div");
+  outsideLabel.className = "euler-label";
+  outsideLabel.textContent = "Вне кругов · " + people.filter(p => !p.communities.length).length;
+  Object.assign(outsideLabel.style, { left: "600px", top: "1030px", color: "#adbac6" });
+  overlay.append(outsideLabel);
+  container.append(overlay);
+  function syncOverlay() {
+    const pan = cy.pan();
+    overlay.style.transform = "translate(" + pan.x + "px," + pan.y + "px) scale(" + cy.zoom() + ")";
+  }
+  cy.on("pan zoom resize", syncOverlay);
+  function fitEuler() {
+    cy.resize();
+    const lastY = Math.max(975, ...Object.values(eulerPositions).map(p => p.y + 70));
+    cy.zoom(Math.min((cy.width() - 40) / 1200, container.clientWidth <= 600 ? 1 : (cy.height() - 40) / lastY));
+    cy.pan({ x: (cy.width() - 1200 * cy.zoom()) / 2, y: 20 });
+    syncOverlay();
+  }
   function updateNodes(items) {
     cy.batch(() => items.forEach(item => {
       const person = people.find(p => p.id === item.id);
@@ -209,24 +144,6 @@ function create(container, people, nodeOptions, relationFn) {
     }
     return egoPullRingInward(ring, maxMetric);
   }
-  function narrowCommunities() {
-    return mode === "communities" && container.clientWidth <= 600;
-  }
-  function stackCommunities() {
-    let top = 60;
-    cy.nodes(":parent").forEach(group => {
-      const members = group.children(":visible").sort((a, b) => b.data("metric") - a.data("metric"));
-      if (!members.length) return;
-      const columns = Math.min(3, members.length);
-      cy.batch(() => members.forEach((node, index) => {
-        node.position({
-          x: (index % columns - (columns - 1) / 2) * 145,
-          y: top + Math.floor(index / columns) * 155
-        });
-      }));
-      top = group.boundingBox().y2 + 240;
-    });
-  }
   function fitViewToWidth(visible, padX, padY) {
     if (!visible.length) return;
     const bounds = visible.boundingBox();
@@ -242,10 +159,7 @@ function create(container, people, nodeOptions, relationFn) {
   }
   function fitView(options = {}) {
     cy.resize();
-    if (mode === "communities" && stacked !== narrowCommunities()) {
-      layout();
-      return;
-    }
+    if (mode === "communities") { fitEuler(); return; }
     const visible = cy.elements(":visible");
     if (options.all) {
       cy.fit(visible, 60);
@@ -264,21 +178,17 @@ function create(container, people, nodeOptions, relationFn) {
     if (runningLayout) runningLayout.stop();
     mode = nextMode;
     selected = center;
-    stacked = narrowCommunities();
+
     cy.nodes(":childless").removeStyle("display");
-    cy.batch(() => {
-      const parents = cy.nodes(":parent");
-      cy.nodes(":childless").move({ parent: null });
-      parents.remove();
-      if (mode === "communities") {
-        const groups = new Set(people.map(p => p.community));
-        groups.forEach(group => cy.add({ data: {
-          id: "community-" + group, label: people.find(person => person.community === group).communityLabel,
-          color: communityColors[group % communityColors.length]
-        }, selectable: false, grabbable: false }));
-        people.forEach(p => cy.getElementById(p.id).move({ parent: "community-" + p.community }));
-      }
-    });
+    overlay.hidden = mode !== "communities";
+    cy.autoungrabify(mode === "communities");
+    cy.nodes().toggleClass("euler-person", mode === "communities");
+    cy.edges().toggleClass("euler-edge", mode === "communities");
+    if (mode === "communities") {
+      cy.batch(() => people.forEach(person => cy.getElementById(person.id).position(eulerPositions[person.id])));
+      fitEuler();
+      return;
+    }
     updateEgo();
     const visible = cy.elements(":visible");
     if (mode === "default") {
@@ -286,20 +196,13 @@ function create(container, people, nodeOptions, relationFn) {
       fitView();
       return;
     }
-    if (narrowCommunities()) {
-      stackCommunities();
-      fitView();
-      return;
-    }
     const maxMetric = Math.max(1, ...visible.nodes().map(node => node.data("metric") || 0));
-    const options = mode === "ego"
-      ? { name: "concentric",
-          concentric: node => egoConcentric(node.id(), maxMetric),
-          levelWidth: () => (maxMetric / 3) * egoTight,
-          minNodeSpacing: 70 * egoTight }
-      : { name: "fcose", quality: "default", randomize: true, animate: false,
-          nodeRepulsion: 5000, idealEdgeLength: edge => 110 / Math.sqrt(edge.data("weight") || 1),
-          nodeSeparation: 45, packComponents: true };
+    const options = {
+      name: "concentric",
+      concentric: node => egoConcentric(node.id(), maxMetric),
+      levelWidth: () => (maxMetric / 3) * egoTight,
+      minNodeSpacing: 70 * egoTight
+    };
     runningLayout = visible.layout({
       ...options,
       padding: mode === "ego" ? 60 * egoTight : 60,
@@ -318,6 +221,8 @@ function create(container, people, nodeOptions, relationFn) {
         label: item.label || "", arrow: item.arrows === false ? "none" : "triangle",
         weight: item.weight || 1, explanation: item.title
       }})));
+      cy.edges().toggleClass("euler-edge", mode === "communities");
+      if (mode === "communities" && selected) cy.getElementById(selected).connectedEdges().style("opacity", 0.7);
       cy.nodes(":childless").removeStyle("display");
       updateEgo();
     }
@@ -332,8 +237,8 @@ function create(container, people, nodeOptions, relationFn) {
     redraw() { cy.resize(); },
     getScale() { return cy.zoom(); },
     moveTo(options) { cy.zoom({ level: options.scale, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }); },
-    selectNodes(ids) { selected = ids[0]; cy.elements().unselect(); cy.getElementById(selected).select(); if (mode === "ego") layout(mode, selected); },
-    unselectAll() { selected = null; cy.elements().unselect(); cy.nodes().removeStyle("display"); },
+    selectNodes(ids) { selected = ids[0]; cy.elements().unselect(); cy.getElementById(selected).select(); if (mode === "ego") layout(mode, selected); if (mode === "communities") { cy.edges().removeStyle("opacity"); cy.getElementById(selected).connectedEdges().style("opacity", 0.7); } },
+    unselectAll() { selected = null; cy.elements().unselect(); cy.nodes().removeStyle("display"); cy.edges().removeStyle("opacity"); },
     focus(id, options) { if (mode !== "ego") cy.zoom(options.scale); centerOnNode(id); },
     layout,
     setMetrics(metric) { cy.nodes(":childless").forEach(n => n.data("metric", metric(n.id()))); }
