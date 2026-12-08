@@ -162,6 +162,7 @@ def build(data):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title} — Słowiańy</title>
+  <link rel="icon" type="image/png" href="../../images/slowiany-logo.png">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Słowiańy">
   <meta property="og:title" content="{title}">

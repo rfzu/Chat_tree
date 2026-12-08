@@ -10,6 +10,15 @@ import build_event_pages as pages
 
 
 class EventPageTests(unittest.TestCase):
+    def test_all_event_pages_have_the_site_favicon(self):
+        data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
+        for event in data["events"]:
+            with self.subTest(event=event["id"]):
+                folder = pages.ROOT / "events" / event["id"]
+                html = (folder / "index.html").read_text(encoding="utf-8")
+                self.assertIn('<link rel="icon" type="image/png" href="../../images/slowiany-logo.png">', html)
+                self.assertTrue((folder / "../../images/slowiany-logo.png").resolve().is_file())
+
     def test_movie_gallery_keeps_old_cover_and_both_images_exist(self):
         data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
         event = next(e for e in data["events"] if e["id"] == "sober-movie-night")
