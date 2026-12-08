@@ -4,9 +4,9 @@ import { clusterProximityPeople } from "./proximity-clustering.mjs";
 
 cytoscape.use(fcose);
 
-export function arrangeProximity(people, relation, diameter, method = "relations") {
+export function arrangeProximity(people, relation, diameter) {
   if (!people.length) return { positions: {}, clusters: [] };
-  const { edges, groups } = clusterProximityPeople(people, relation, method);
+  const { edges, groups } = clusterProximityPeople(people, relation);
   const elements = people.map((person, index) => {
     const angle = index / people.length * Math.PI * 2;
     return {

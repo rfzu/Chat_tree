@@ -1,7 +1,7 @@
 import { UndirectedGraph } from 'graphology';
 import louvain from 'graphology-communities-louvain';
 
-export function buildProximityTies(people, relation, method = 'relations') {
+export function buildProximityTies(people, relation, method = 'triangles') {
   const neighbours = new Map(people.map(person => [person.id, new Set()]));
   const edges = [];
   people.forEach((from, index) => people.slice(index + 1).forEach(to => {
@@ -22,12 +22,12 @@ export function buildProximityTies(people, relation, method = 'relations') {
   return edges;
 }
 
-export function clusterProximityPeople(people, relation, method = 'relations') {
+export function clusterProximityPeople(people, relation, method = 'triangles') {
   const edges = buildProximityTies(people, relation, method);
   const graph = new UndirectedGraph();
   people.forEach(person => graph.addNode(person.id));
   edges.forEach(edge => graph.addEdge(edge.source, edge.target, { weight: edge.clusterWeight }));
-  // A fresh fixed seed makes switching methods reproducible.
+  // A fresh fixed seed makes repeated calculations reproducible.
   let seed = 42;
   const rng = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

@@ -24,8 +24,6 @@ function create(container, people, nodeOptions, relationFn) {
   let desktopProximityLayout = null;
   let mobileProximityLayout = null;
   let proximityMembership = null;
-  let clusteringMethod = "relations";
-  const proximityLayouts = new Map();
   const mobileQuery = matchMedia("(max-width: 800px)");
   const eulerPositions = arrangeEuler(people);
   const cy = cytoscape({
@@ -261,11 +259,7 @@ function create(container, people, nodeOptions, relationFn) {
     fitViewToWidth(visible, padX, container.clientWidth <= 600 ? 30 : 48);
   }
   function syncProximityLayout(force = false) {
-    if (!desktopProximityLayout) {
-      desktopProximityLayout = proximityLayouts.get(clusteringMethod) ??
-        arrangeProximity(people, relationFn, id => cy.getElementById(id).data("diameter"), clusteringMethod);
-      proximityLayouts.set(clusteringMethod, desktopProximityLayout);
-    }
+    desktopProximityLayout ??= arrangeProximity(people, relationFn, id => cy.getElementById(id).data("diameter"));
     const mobile = mobileQuery.matches;
     const next = mobile ? (mobileProximityLayout ??= stackProximity(desktopProximityLayout)) : desktopProximityLayout;
     cy.nodes().toggleClass("mobile-proximity-person", mobile);
@@ -370,15 +364,6 @@ function create(container, people, nodeOptions, relationFn) {
     unselectAll() { selected = null; cy.elements().unselect(); cy.nodes().removeStyle("display"); cy.edges().removeStyle("opacity"); scheduleProximityRegions(); },
     focus(id, options) { if (mode !== "ego") cy.zoom(options.scale); centerOnNode(id); },
     layout,
-    setClusteringMethod(method) {
-      const next = method === "triangles" ? "triangles" : "relations";
-      if (next === clusteringMethod) return;
-      clusteringMethod = next;
-      desktopProximityLayout = null;
-      mobileProximityLayout = null;
-      proximityMembership = null;
-      proximityLayout = null;
-    },
     setMetrics(metric) { cy.nodes(":childless").forEach(n => n.data("metric", metric(n.id()))); }
   };
   cy.on("dragfree", "node:childless", () => {

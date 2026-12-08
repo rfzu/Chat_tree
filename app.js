@@ -437,8 +437,6 @@
   }
 
   function applyLayout() {
-    document.getElementById("clustering-method-label").hidden = document.getElementById("layout-mode").value !== "proximity";
-    network.setClusteringMethod(document.getElementById("clustering-method").value);
     if (document.getElementById("layout-mode").value === "default") { saved = readPositions(); arrange(); }
     paintEdges();
     network.setMetrics(function (id) { return metricWeight(byId[id]); });
@@ -457,7 +455,6 @@
     setLayoutOpen(false);
     layoutToggle.focus();
   });
-  document.getElementById("clustering-method").addEventListener("change", applyLayout);
   applyLayout();
   window.PartyPlanner.mount({ root: document.getElementById("planner-screen"), data: data, relation: relation });
   var screenNav = document.querySelector(".screen-nav");

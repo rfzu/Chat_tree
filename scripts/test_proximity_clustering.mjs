@@ -24,6 +24,13 @@ test('triangle weights match the preview formula and keep an unsupported bridge'
   assert.equal(bridge.clusterWeight, 1);
 });
 
+test('proximity uses triplets by default', () => {
+  const input = relation({ ab: 2, ac: 2, bc: 2, cd: 1 });
+  assert.deepEqual(buildProximityTies(people, input), buildProximityTies(people, input, 'triangles'));
+  assert.notDeepEqual(buildProximityTies(people, input), buildProximityTies(people, input, 'relations'));
+  assert.deepEqual(clusterProximityPeople(people, input), clusterProximityPeople(people, input, 'triangles'));
+});
+
 test('triangle-free graphs, empty graphs and isolated people stay finite and complete', () => {
   for (const input of [relation({}), relation({ ab: 1, bc: 2 })]) {
     assert.deepEqual(buildProximityTies(people, input, 'triangles'), buildProximityTies(people, input));
