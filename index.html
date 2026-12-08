@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Słowiańy</title>
   <link rel="icon" type="image/png" href="images/slowiany-logo.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261208-panel-header">
 </head>
 <body>
   <header class="top">
@@ -68,15 +68,9 @@
       </div>
       <div id="graph-tooltip" role="status" hidden></div>
       <div id="graph" aria-label="Граф участников"></div>
-      <p class="map-highlight" id="graph-highlight" role="status" hidden></p>
-      <p class="map-hint">Выберите человека, чтобы изучить его связи. В default позиции сохраняются после перетаскивания.</p>
       <div class="load-state" id="load-state" role="status">Загружаем карту сообщества…</div>
-      <div class="legend score-legend" aria-label="Шкала отношений от минус пяти до плюс пяти">
-        <span>−5</span><span class="score-ramp"></span><span>+5</span>
-        <span>Толще — сильнее · Без стрелки — одинаковые оценки · A → B / B → A</span>
-      </div>
     </section>
-    <aside id="card" aria-live="polite"></aside>
+    <aside id="card" aria-live="polite"><p class="map-highlight" id="graph-highlight" role="status" hidden></p></aside>
   </main>
   <dialog class="image-viewer" id="image-viewer" aria-labelledby="image-viewer-title">
     <header class="image-viewer-header">
@@ -89,6 +83,6 @@
   </dialog>
   <script src="trait-icons.js"></script>
   <script src="graph-view.bundle.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261208-panel-header"></script>
 </body>
 </html>
