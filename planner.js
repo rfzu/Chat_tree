@@ -1,6 +1,8 @@
 import { createPlannerState, normalizePlannerState, recommendGuests } from './planner-model.mjs';
 import { buildPlannerReport } from './planner-report.mjs';
 import { createPlannerView } from './planner-view.js';
+import { createPlannerGraph } from './planner-graph.js';
+import { layoutPlanner } from './planner-layout.mjs';
 
 const instances = new WeakMap();
 
@@ -11,12 +13,15 @@ function mount({ root, data, relation }) {
   let snapshot;
   let report;
   const view = createPlannerView(root, { data, onAction });
+  const scene = createPlannerGraph({ container: root.querySelector('[data-planner-scene]'), data,
+    onInspect: id => onAction({ type: 'inspect', id }) });
   function update(patch = {}) {
     if (destroyed) return;
     state = normalizePlannerState({ ...state, ...patch }, data.people);
     snapshot = recommendGuests({ people: data.people, relation, state });
     report = buildPlannerReport({ state, snapshot, people: data.people });
     view.render({ state, snapshot, report });
+    scene.update(layoutPlanner(snapshot, state.mustIds), snapshot, state);
     return snapshot;
   }
   function onAction(action) {
@@ -30,6 +35,7 @@ function mount({ root, data, relation }) {
   const instance = { update, destroy() {
     destroyed = true;
     view.destroy();
+    scene.destroy();
     instances.delete(root);
   } };
   instances.set(root, instance);
