@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLANNER_TYPES, createPlannerState, normalizePlannerState } from '../planner-model.mjs';
 import { getPlanningRelation } from '../planner-model.mjs';
+import { getPlanningPair } from '../planner-model.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -11,6 +12,23 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('pairs retain different weighted directions and missing data', () => {
+  const fixture = relationFixture({
+    '1>2': [{ kind: 'pair', score: 2 }], '2>1': [{ kind: 'pair', score: -2 }]
+  });
+  const pair = getPlanningPair(fixture, '1', '2');
+  assert.equal(pair.outgoing.level, 3);
+  assert.equal(pair.incoming.level, -3);
+  assert.equal(pair.complete, true);
+  assert.equal(pair.hasUnknown, false);
+  assert.equal(getPlanningPair(fixture, '1', '3').hasUnknown, true);
+  const partial = getPlanningPair(relationFixture({ '1>2': [{ kind: 'trait', score: 1 }] }), '1', '2');
+  assert.equal(partial.complete, false);
+  assert.equal(partial.outgoing.known, true);
+  assert.equal(partial.incoming.known, false);
+  assert.equal(getPlanningPair(() => { throw Error('self called'); }, '1', '1'), null);
 });
 
 test('planning weights apply to original contributions before clamping', () => {

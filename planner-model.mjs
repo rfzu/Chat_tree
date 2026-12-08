@@ -44,3 +44,12 @@ export function getPlanningRelation(relation, fromId, toId) {
   const raw = parts.reduce((sum, part) => sum + part.weightedScore, 0);
   return { fromId, toId, raw, level: Math.max(-5, Math.min(5, raw)), parts, known: parts.length > 0 };
 }
+
+export function getPlanningPair(relation, a, b) {
+  if (a === b) return null;
+  const outgoing = getPlanningRelation(relation, a, b);
+  const incoming = getPlanningRelation(relation, b, a);
+  return { a, b, outgoing, incoming,
+    complete: outgoing.known && incoming.known,
+    hasUnknown: !outgoing.known || !incoming.known };
+}
