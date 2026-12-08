@@ -20,8 +20,9 @@ export function createPlannerGraph({ container, data, onInspect }) {
   const world = document.createElementNS(ns, 'g');
   overlay.append(world);
   container.prepend(overlay);
+  canvas.style.touchAction = 'none';
   const cy = cytoscape({ container: canvas, elements: [], layout: { name: 'preset' }, minZoom: 0.08, maxZoom: 3,
-    autoungrabify: true,
+    userPanningEnabled: true, userZoomingEnabled: true, boxSelectionEnabled: false, autoungrabify: true,
     style: [{ selector: 'node', style: {
       width: 64, height: 64, 'background-color': '#3e5863', 'background-image': 'data(photo)',
       'background-fit': 'cover', 'border-color': 'data(color)', 'border-width': 'data(border)',
@@ -68,6 +69,14 @@ export function createPlannerGraph({ container, data, onInspect }) {
     const zoom = cy.zoom();
     cy.pan({ x: cy.width() / 2 - (b.x1 + b.w / 2) * zoom, y: cy.height() / 2 - (b.y1 + b.h / 2) * zoom });
   }
+  let observedWidth = container.clientWidth;
+  const observer = new ResizeObserver(() => {
+    const width = container.clientWidth;
+    if (!width || !container.clientHeight || !lastLayout) return;
+    if (width !== observedWidth) { observedWidth = width; resize(); }
+    else cy.resize();
+  });
+  observer.observe(container);
   return {
     update(layout, snapshot, state) {
       canvas.hidden = !snapshot.ready;
@@ -90,11 +99,11 @@ export function createPlannerGraph({ container, data, onInspect }) {
         });
       });
       const key = JSON.stringify(layout.nodes);
-      cy.nodes().removeClass('planner-inspected');
+      cy.nodes().panify().removeClass('planner-inspected');
       if (state.inspectedId) cy.getElementById(state.inspectedId).addClass('planner-inspected');
       if (key !== layoutKey) { layoutKey = key; resize(); }
     },
     resize,
-    destroy() { cy.destroy(); canvas.remove(); overlay.remove(); }
+    destroy() { observer.disconnect(); cy.destroy(); canvas.remove(); overlay.remove(); }
   };
 }
