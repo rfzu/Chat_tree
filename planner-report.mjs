@@ -23,13 +23,13 @@ export function describeCandidate(candidate, people) {
   let tripletText = '';
   if (candidate.triplets?.length) {
     const [, a, b] = candidate.triplets[0].ids;
-    tripletText = 'триплет с участниками «' + names.get(a) + '» и «' + names.get(b) + '»: у всех взаимные положительные связи' +
-      (candidate.triplets.length > 1 ? '; есть и другие триплеты с выбранными участниками' : '');
+    tripletText = 'хорошо вписывается в компанию «' + names.get(a) + '» и «' + names.get(b) + '»: все трое положительно относятся друг к другу' +
+      (candidate.triplets.length > 1 ? '; есть и другие дружеские связи внутри выбранной компании' : '');
   }
   if (candidate.bucket === 'separate' || candidate.bucket === 'caution') {
     const tension = describeTension(directions, people);
     const conflict = tension ? 'есть напряжение ' + tension : 'есть напряжение в отношениях; причина в базе не указана';
-    return candidate.bucket === 'caution' && tripletText ? conflict + '. При этом есть ' + tripletText : conflict;
+    return candidate.bucket === 'caution' && tripletText ? conflict + '. При этом ' + tripletText : conflict;
   }
   const pieces = [];
   if (tripletText) pieces.push(tripletText);

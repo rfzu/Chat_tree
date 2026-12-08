@@ -104,7 +104,8 @@ test('triplets require six positive directions, use weighted strength and prefer
   assert.equal(weak.tripletStrength, 1.5);
   assert.equal(snapshot.candidates[0].id, 'd');
   const text = describeCandidate(strong, roster);
-  assert.match(text, /триплет с участниками «Участник a» и «Участник b»/);
+  assert.match(text, /хорошо вписывается в компанию «Участник a» и «Участник b»/);
+  assert.doesNotMatch(text, /триплет/);
   assert.doesNotMatch(text, /[0-9×=→]/);
   delete records['a>b'];
   const open = recommendGuests({ people: roster, relation: relationFixture(records), state });
@@ -139,7 +140,8 @@ test('triplets can support incomplete outer ties but never override intolerance'
   assert.doesNotMatch(conflictText, /триплет/);
   const cautionText = describeCandidate(relaxed.candidates.find(c => c.id === 'd'), roster);
   assert.match(cautionText, /ссора/);
-  assert.match(cautionText, /триплет/);
+  assert.match(cautionText, /хорошо вписывается в компанию/);
+  assert.doesNotMatch(cautionText, /триплет/);
 });
 
 test('only a strong triplet plus type affinity promotes an otherwise possible guest', () => {
