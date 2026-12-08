@@ -25,6 +25,7 @@ export function createPlannerView(root, { data, onAction }) {
   scene.append(empty);
   const controller = new AbortController();
   const detail = root.querySelector('[data-planner-detail]');
+  const separate = root.querySelector('[data-planner-separate]');
   const typeField = plannerElement('fieldset', 'planner-field');
   typeField.append(plannerElement('legend', '', 'Тип тусы'));
   const typeButtons = PLANNER_TYPES.map(type => {
@@ -89,6 +90,8 @@ export function createPlannerView(root, { data, onAction }) {
     if (event.target.matches('[data-planner-person]')) onAction({ type: 'toggle-must', id: event.target.dataset.plannerPerson });
   }, { signal: controller.signal });
   root.addEventListener('click', event => {
+    const inspect = event.target.closest('[data-planner-inspect]');
+    if (inspect) onAction({ type: 'inspect', id: inspect.dataset.plannerInspect });
     const add = event.target.closest('[data-planner-add]');
     if (add) onAction({ type: 'add-must', id: add.dataset.plannerAdd });
     const remove = event.target.closest('[data-planner-remove]');
@@ -122,6 +125,22 @@ export function createPlannerView(root, { data, onAction }) {
         selected.append(chip);
       });
       detail.replaceChildren();
+      separate.hidden = !snapshot.ready;
+      separate.replaceChildren();
+      if (snapshot.ready) {
+        separate.append(plannerElement('h2', '', 'Лучше отдельно'));
+        const tray = plannerElement('div', 'planner-separate-list');
+        snapshot.groups.separate.forEach(id => {
+          const person = data.people.find(p => p.id === id);
+          const button = plannerElement('button', 'planner-separate-person'); button.type = 'button';
+          button.dataset.plannerInspect = id;
+          button.append(plannerPortrait(person), plannerElement('span', '', person.name));
+          tray.append(button);
+        });
+        separate.append(tray, plannerElement('p', 'planner-helper', snapshot.groups.separate.length
+          ? 'Нажмите на человека: покажем, какая связь выходит за выбранный порог.' : 'Нет таких кандидатов.'));
+        separate.append(plannerElement('p', 'planner-helper', '? и пунктирная рамка — не хватает данных об отношениях.'));
+      }
       const person = data.people.find(p => p.id === state.inspectedId);
       if (person) {
         const head = plannerElement('div', 'planner-detail-head');
@@ -145,6 +164,7 @@ export function createPlannerView(root, { data, onAction }) {
       toleranceField.remove();
       mustField.remove();
       detail.replaceChildren();
+      separate.replaceChildren();
       delete root.dataset.plannerReady;
     }
   };

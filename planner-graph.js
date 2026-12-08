@@ -25,6 +25,7 @@ export function createPlannerGraph({ container, data, onInspect }) {
     style: [{ selector: 'node', style: {
       width: 64, height: 64, 'background-color': '#3e5863', 'background-image': 'data(photo)',
       'background-fit': 'cover', 'border-color': 'data(color)', 'border-width': 'data(border)',
+      'border-style': 'data(lineStyle)',
       label: 'data(label)', color: '#edf2f5', 'font-size': 20, 'font-family': 'Golos Text, sans-serif',
       'text-wrap': 'wrap', 'text-max-width': 118, 'text-valign': 'bottom', 'text-margin-y': 8,
       'text-background-color': '#111820', 'text-background-opacity': 0.9, 'text-background-padding': 3
@@ -79,8 +80,10 @@ export function createPlannerGraph({ container, data, onInspect }) {
         cy.nodes().filter(n => !ids.has(n.id())).remove();
         layout.nodes.forEach(item => {
           const person = data.people.find(p => p.id === item.id);
-          const nodeData = { id: item.id, label: (item.bucket === 'must' ? '📌 ' : '') + person.name,
-            photo: portrait(person), color: PLANNER_COLORS[item.bucket], border: item.bucket === 'must' ? 4 : 2 };
+          const unknown = snapshot.candidates.find(c => c.id === item.id)?.hasUnknown;
+          const nodeData = { id: item.id, label: (item.bucket === 'must' ? '📌 ' : '') + person.name + (unknown ? ' ?' : ''),
+            photo: portrait(person), color: PLANNER_COLORS[item.bucket], border: item.bucket === 'must' ? 4 : 2,
+            lineStyle: unknown ? 'dashed' : 'solid' };
           const existing = cy.getElementById(item.id);
           if (existing.length) { existing.data(nodeData); existing.position(item); }
           else cy.add({ data: nodeData, position: { x: item.x, y: item.y } });
