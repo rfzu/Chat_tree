@@ -56,16 +56,25 @@ export function createPlannerView(root, { data, onAction }) {
   const results = plannerElement('div', 'planner-search-results');
   results.setAttribute('role', 'group'); results.setAttribute('aria-label', 'Результаты поиска');
   mustField.append(search, results);
+  const selected = plannerElement('div', 'planner-selected');
+  search.after(selected);
+  mustField.append(plannerElement('p', 'planner-helper', 'Можно выбрать нескольких. Рекомендации учитывают каждого.'));
   root.querySelector('[data-planner-must]').append(mustField);
   let currentState;
+  let renderedQuery = null;
   function renderSearch(state) {
     const query = search.value.trim().toLocaleLowerCase('ru');
+    if (renderedQuery === query) {
+      results.querySelectorAll('[data-planner-person]').forEach(input => { input.checked = state.mustIds.includes(input.dataset.plannerPerson); });
+      return;
+    }
+    renderedQuery = query;
     const matches = data.people.filter(person => [person.name, ...(person.aliases || [])].join(' ').toLocaleLowerCase('ru').includes(query));
     results.replaceChildren();
     const shown = query ? matches : matches.slice(0, 6);
     for (const person of shown) {
       const row = plannerElement('label', 'planner-person-row');
-      const checkbox = plannerElement('input'); checkbox.type = 'checkbox'; checkbox.disabled = true;
+      const checkbox = plannerElement('input'); checkbox.type = 'checkbox';
       checkbox.dataset.plannerPerson = person.id;
       checkbox.checked = state.mustIds.includes(person.id);
       row.append(checkbox, plannerPortrait(person), plannerElement('span', '', person.name));
@@ -74,6 +83,16 @@ export function createPlannerView(root, { data, onAction }) {
     if (!shown.length) results.append(plannerElement('p', 'planner-helper', 'Никого не нашли. Попробуйте имя или псевдоним.'));
   }
   search.addEventListener('input', () => renderSearch(currentState), { signal: controller.signal });
+  root.addEventListener('change', event => {
+    if (event.target.matches('[data-planner-person]')) onAction({ type: 'toggle-must', id: event.target.dataset.plannerPerson });
+  }, { signal: controller.signal });
+  root.addEventListener('click', event => {
+    const remove = event.target.closest('[data-planner-remove]');
+    if (remove) {
+      onAction({ type: 'remove-must', id: remove.dataset.plannerRemove });
+      search.focus({ preventScroll: true });
+    }
+  }, { signal: controller.signal });
   root.addEventListener('click', event => {
     const button = event.target.closest('[data-planner-type-value]');
     if (button) onAction({ type: 'set-type', value: button.dataset.plannerTypeValue });
@@ -88,6 +107,16 @@ export function createPlannerView(root, { data, onAction }) {
       toleranceOutput.textContent = state.tolerance ? `Допускаем до −${state.tolerance}` : 'Без негатива: от 0';
       range.setAttribute('aria-valuetext', toleranceOutput.textContent);
       renderSearch(state);
+      selected.replaceChildren();
+      state.mustIds.forEach(id => {
+        const person = data.people.find(person => person.id === id);
+        const chip = plannerElement('span', 'planner-selected-chip');
+        const remove = plannerElement('button', '', '×'); remove.type = 'button';
+        remove.dataset.plannerRemove = id;
+        remove.setAttribute('aria-label', `Убрать ${person.name} из «Точно идут»`);
+        chip.append(plannerPortrait(person), plannerElement('span', '', person.name), remove);
+        selected.append(chip);
+      });
     },
     destroy() {
       controller.abort();
