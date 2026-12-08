@@ -10,6 +10,7 @@ import { recommendGuests } from '../planner-model.mjs';
 import { assessConfirmedCompany } from '../planner-model.mjs';
 import { buildPlannerReport } from '../planner-report.mjs';
 import { layoutPlannerCore } from '../planner-layout.mjs';
+import { layoutPlanner } from '../planner-layout.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -19,6 +20,19 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('rings preserve categories and accommodate a crowded category without mutating input', () => {
+  const snapshot = { ready: true, groups: { definite: Array.from({ length: 60 }, (_, i) => String(i + 10)), possible: ['3'], caution: ['4'], separate: ['5'] } };
+  const original = JSON.stringify(snapshot);
+  const layout = layoutPlanner(snapshot, ['1', '2']);
+  assert.equal(layout.nodes.length, 64);
+  assert.equal(new Set(layout.nodes.map(n => n.id)).size, 64);
+  assert.equal(layout.nodes.some(n => n.id === '5'), false);
+  assert.equal(JSON.stringify(snapshot), original);
+  const definite = layout.nodes.filter(n => n.bucket === 'definite');
+  definite.forEach((a, i) => definite.slice(i + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 127.9)));
+  assert.deepEqual(layoutPlanner({ ready: false }, []).nodes, []);
 });
 
 test('confirmed core handles zero, one, three and twelve guests without overlap', () => {
