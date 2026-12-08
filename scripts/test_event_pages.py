@@ -10,6 +10,27 @@ import build_event_pages as pages
 
 
 class EventPageTests(unittest.TestCase):
+    def test_poll_uses_original_results_and_escapes_question(self):
+        html = pages.render_poll_result({"poll": "Вернуть <участника>?", "votes": {"Да": 24, "Нет": 13}, "total": 37})
+        self.assertIn("Вернуть &lt;участника&gt;?", html)
+        self.assertIn("24 за", html)
+        self.assertIn("13 против", html)
+        self.assertIn("Всего голосов: 37", html)
+        self.assertIn('width:64.8649%', html)
+        self.assertIn('width:35.1351%', html)
+        self.assertEqual(pages.render_poll_result({"poll": "?", "votes": {"Да": 0, "Нет": 0}}), "")
+        with self.assertRaises(ValueError):
+            pages.render_poll_result({"poll": "?", "votes": {"Да": 24, "Нет": 13}, "total": 40})
+
+    def test_cormentor_narrative_and_poll(self):
+        data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
+        html = pages.render_timeline("petersburg-goth-invasion", data)
+        self.assertIn('class="timeline-poll-bar"', html)
+        self.assertIn("24 за", html)
+        self.assertIn("13 против", html)
+        for wording in ["выгрузк", "по уточнению пользователя", "не установлены", "Часы самого визита", "незаконченный пункт"]:
+            self.assertNotIn(wording, html)
+
     def test_existing_page_is_unchanged(self):
         data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8-sig"))
         chronology = pages.render_timeline("petersburg-goth-invasion", data)

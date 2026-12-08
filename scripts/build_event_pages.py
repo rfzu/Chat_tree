@@ -31,6 +31,26 @@ def participant_markup(participant, people):
     return f'<li>{portrait}<span><strong>{name}</strong><br>{action}</span></li>'
 
 
+def render_poll_result(source):
+    votes = source.get("votes", {})
+    if not votes or any(type(count) is not int or count < 0 for count in votes.values()):
+        raise ValueError("Poll votes must be non-negative integers")
+    total = sum(votes.values())
+    if source.get("total", total) != total:
+        raise ValueError("Poll total does not match its results")
+    if not total:
+        return ""
+    labels = {"Да": "за", "Нет": "против"}
+    segments = "".join(
+        f'<span style="width:{count / total * 100:.4f}%">{count} {escape(labels.get(label, label))}</span>'
+        for label, count in votes.items() if count
+    )
+    description = ", ".join(f"{count} {labels.get(label, label)}" for label, count in votes.items())
+    return (f'<div class="timeline-poll"><p class="timeline-poll-question">{escape(source["poll"])}</p>'
+            f'<div class="timeline-poll-bar" role="img" aria-label="{escape(description, quote=True)}">{segments}</div>'
+            f'<p class="timeline-poll-total">Всего голосов: {total}</p></div>')
+
+
 def render_timeline(event_id, data, timeline=None):
     timeline = timeline if timeline is not None else load_timeline(event_id)
     if timeline is None:
@@ -40,6 +60,9 @@ def render_timeline(event_id, data, timeline=None):
     media = json.loads(media_path.read_text(encoding="utf-8-sig")) if media_path.exists() else {}
     people = {str(person["id"]): person for person in data["people"]}
     steps = timeline["steps"]
+    sources = {}
+    if any(step.get("pollSource") for step in steps):
+        sources = json.loads((materials / "sources.json").read_text(encoding="utf-8-sig"))
     highlights = set(timeline.get("highlights", ["return", "concert"]))
     shortcuts = "".join(
         f'<a href="#{escape(step["id"], quote=True)}">{escape(step["title"])}</a>'
@@ -61,13 +84,14 @@ def render_timeline(event_id, data, timeline=None):
         date_line = " · ".join(part for part in (date, kind) if part)
         title = escape(step["title"])
         note = escape(step.get("note", ""))
+        poll = render_poll_result(sources[step["pollSource"]]) if step.get("pollSource") else ""
         step_id = escape(step["id"], quote=True)
         featured = " timeline-featured" if step["id"] in highlights else ""
         entries.append(
             f'<section class="timeline-entry{featured}" id="{step_id}">'
             f'{image}<div class="timeline-entry-content"><p class="timeline-date">{date_line}</p>'
             f'<h3>{title}</h3><ul class="timeline-people">{"".join(participants)}</ul>'
-            f'<p>{note}</p></div></section>'
+            f'<p>{note}</p>{poll}</div></section>'
         )
     heading = escape(timeline.get("heading", "Хронология"))
     navigation = (f'<nav class="timeline-shortcuts" aria-label="Ключевые эпизоды">{shortcuts}</nav>'
