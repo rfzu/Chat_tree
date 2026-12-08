@@ -10,6 +10,25 @@ import build_event_pages as pages
 
 
 class EventPageTests(unittest.TestCase):
+    def test_movie_chronicle_references_both_chats_and_keeps_readable_text(self):
+        data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
+        timeline = pages.load_timeline("sober-movie-night")
+        folder = pages.ROOT / "materials/events/sober-movie-night"
+        sources = json.loads((folder / "sources.json").read_text(encoding="utf-8"))
+        self.assertEqual(len({step["id"] for step in timeline["steps"]}), len(timeline["steps"]))
+        self.assertEqual({ref.split('/')[0] for step in timeline["steps"] for ref in step["sources"]}, {"2639253722", "5487228091"})
+        for step in timeline["steps"]:
+            for ref in step["sources"] + step["dateSources"]:
+                self.assertIn(ref, sources)
+                self.assertTrue(sources[ref]["sentAt"].endswith('+03:00'))
+        html = pages.render_timeline("sober-movie-night", data, timeline)
+        self.assertIn('id="builders"', html)
+        self.assertIn('id="verdict"', html)
+        self.assertIn('src="../../photos/2.png"', html)
+        self.assertIn('src="../../photos/18.jpg"', html)
+        self.assertNotIn("выгрузк", html)
+        self.assertNotIn('class="timeline-poll-bar"', html)
+
     def test_all_event_pages_have_the_site_favicon(self):
         data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
         for event in data["events"]:
