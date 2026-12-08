@@ -1,0 +1,12 @@
+{
+  "dinosaur-photo": {
+    "file": "dinosaur.png",
+    "credit": "Чат «Яйцепоказ»",
+    "caption": "Ешкин надувной динозавр в импровизированном кинозале."
+  },
+  "projector-fall-photo": {
+    "file": "projector-fall.png",
+    "credit": "Чат «Яйцепоказ»",
+    "caption": "Проектор на полу — компания разбирает, что случилось."
+  }
+}
