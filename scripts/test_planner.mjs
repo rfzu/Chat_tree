@@ -243,3 +243,46 @@ test('invalid selection and unknown inspected people do not enter the state', ()
   }
   assert.deepEqual(normalizePlannerState({ mustIds: ['1'], inspectedId: '1' }, []), createPlannerState());
 });
+
+test('dense contradictory company stays finite, spaced and explicit when tolerance changes', () => {
+  const crowd = Array.from({ length: 64 }, (_, index) => ({
+    id: `p${index}`,
+    name: `Участник с очень длинным именем номер ${index} ${'ы'.repeat(24)}`,
+    photo: index % 5 === 0 ? undefined : ''
+  }));
+  const mustIds = crowd.slice(0, 12).map(person => person.id);
+  const records = {
+    'p0>p1': [{ kind: 'pair', score: -2, reason: 'Ссора в составе' }]
+  };
+  for (const person of crowd.slice(12)) records[`${person.id}>p0`] = [{ kind: 'pair', score: -1, reason: 'Напряжение' }];
+  const relation = relationFixture(records);
+  const state = { ...createPlannerState(), mustIds, tolerance: 2 };
+  const snapshot = recommendGuests({ people: crowd, relation, state });
+  assert.equal(snapshot.ready, true);
+  assert.deepEqual(snapshot.groups.caution, crowd.slice(12).map(person => person.id));
+  assert.deepEqual([...snapshot.groups.definite, ...snapshot.groups.possible, ...snapshot.groups.separate], []);
+  assert.equal(new Set(snapshot.candidates.map(candidate => candidate.id)).size, 52);
+  mustIds.forEach(id => assert.equal(snapshot.candidates.some(candidate => candidate.id === id), false));
+  assert.equal(snapshot.mustWarnings.length, 1);
+  assert.equal(snapshot.mustWarnings[0].exceedsTolerance, true);
+  assert.ok(snapshot.mustUnknownPairs.length > 0);
+  const layout = layoutPlanner(snapshot, mustIds);
+  assert.equal(layout.nodes.length, 64);
+  assert.equal(new Set(layout.nodes.map(node => node.id)).size, 64);
+  layout.nodes.forEach(node => assert.ok(Number.isFinite(node.x) && Number.isFinite(node.y)));
+  for (const bucket of ['must', 'caution']) {
+    const placed = layout.nodes.filter(node => node.bucket === bucket);
+    placed.forEach((a, index) => placed.slice(index + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 127.9)));
+  }
+  const open = buildPlannerReport({ state, snapshot, people: crowd });
+  const strictSnapshot = recommendGuests({ people: crowd, relation, state: { ...state, tolerance: 0 } });
+  const strict = buildPlannerReport({ state: { ...state, tolerance: 0 }, snapshot: strictSnapshot, people: crowd });
+  assert.equal(strictSnapshot.groups.separate.length, 52);
+  assert.ok(open.plainText.includes('Допускаем оценки до −2'));
+  assert.ok(open.plainText.includes(crowd[20].name));
+  assert.ok(strict.plainText.includes('Без негатива: оценки от 0.'));
+  assert.equal(strict.blocks.find(block => block.kind === 'caution').text, 'Нет таких кандидатов.');
+  assert.ok(strict.blocks.find(block => block.kind === 'separate').text.includes(crowd[20].name));
+  assert.ok(open.plainText.includes('Допускаем оценки до −2'));
+  assert.deepEqual(state.mustIds, mustIds);
+});
