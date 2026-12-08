@@ -16,6 +16,9 @@
 - После изменения модулей графа выполняй `npm run build`; bundle вручную не редактируй.
 - Мобильные сектора «Близости» — `mobile-proximity-layout.mjs`;
   проверка: `node --test scripts/test_proximity_mobile.mjs`.
+- Планировщик: `planner.js`, `planner-model.mjs`, `planner-layout.mjs`,
+  `planner-report.mjs`, `planner-view.js`, `planner-graph.js`, `planner-portrait.mjs`;
+  проверка: `node --test scripts/test_planner.mjs`, затем `npm run build`.
 - Фото — `photos/`, иллюстрации — `images/events/`; пути хранятся в JSON.
 - Материалы событий — `materials/events/<id>/`: хронология, источники, медиа.
 - После изменения данных событий, их участников или материалов выполни
