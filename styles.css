@@ -763,3 +763,11 @@ body.planner-active .people-search, body.planner-active .count, body.planner-act
 .planner-tolerance-caption { display:block; margin-bottom:12px; color:var(--muted); font-size:13px; }
 .planner-range { width:100%; min-height:32px; margin:0; accent-color:#70d4be; }
 .planner-range-labels { display:flex; justify-content:space-between; gap:12px; color:var(--muted); font-size:12px; }
+.planner-search { width:100%; min-width:0; height:42px; padding:0 12px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px; }
+.planner-search-results { max-height:240px; overflow:auto; margin-top:12px; }
+.planner-person-row { display:flex; align-items:center; gap:10px; min-height:44px; padding:5px 0; cursor:pointer; font-size:13px; }
+.planner-person-row input { accent-color:#70d4be; flex:none; }
+.planner-person-row > span:last-child { min-width:0; overflow-wrap:anywhere; }
+.planner-portrait, .planner-initials { width:32px; height:32px; border-radius:50%; flex:none; object-fit:cover; }
+.planner-initials { display:inline-grid; place-items:center; background:#3e5863; font-size:11px; }
+.planner-helper { color:var(--muted); font-size:12px; line-height:1.5; }
