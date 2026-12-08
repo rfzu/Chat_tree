@@ -214,7 +214,6 @@
   });
   var panelToggle = document.getElementById("panel-toggle");
   var panelScrim = document.getElementById("panel-scrim");
-  var graphHighlightEl = document.getElementById("graph-highlight");
   var mobileSheetOpen = true;
 
   function syncMobileSheet() {
@@ -230,17 +229,11 @@
     syncMobileSheet();
   }
 
-  function openMobileSheet() {
-    mobileSheetOpen = true;
-    syncMobileSheet();
-  }
-
   function collapseMobileSheetIfHighlight() {
     if (!narrow.matches || !groupHighlightActive()) return false;
     mobileSheetOpen = false;
     syncMobileSheet();
     restorePanelFocus();
-    refreshGraphHighlightLabel();
     return true;
   }
 
@@ -248,11 +241,6 @@
     if (!collapseMobileSheetIfHighlight()) setPanel(false);
   });
 
-  graphHighlightEl.addEventListener("click", function () {
-    if (!narrow.matches || graphHighlightEl.hidden || !groupHighlightActive()) return;
-    openMobileSheet();
-    refreshGraphHighlightLabel();
-  });
   function showAllLinks() {
     edgeFilter = "all";
     showWeak.checked = true;
@@ -789,11 +777,6 @@
     else if (view.type === "person") paintPerson(card, byId[view.id]);
     else if (view.type === "catalog") paintCatalog(card);
     else paintEmpty(card);
-    var panelTop = card.querySelector(".panel-top");
-    if (panelTop) {
-      if ((view.type === "trait" || view.type === "event") && panelTop.firstChild.nodeType === 3) panelTop.firstChild.remove();
-      panelTop.prepend(graphHighlightEl);
-    } else card.prepend(graphHighlightEl);
     mobileSheetOpen = true;
     syncMobileSheet();
     syncGroupHighlight();
@@ -806,26 +789,9 @@
     }
   }
 
-  function refreshGraphHighlightLabel() {
-    if (view.type !== "trait" && view.type !== "event") return;
-    var item = view.type === "trait" ? traitById[view.id] : eventById[view.id];
-    var scopePeople = selectionGraph(view.type, view.id).people;
-    var count = people.filter(function (person) {
-      return (view.type === "trait" ? hasTrait(person, view.id) : hasEvent(person, view.id)) || scopePeople[person.id];
-    }).length;
-    var text = item.label + " · " + count + " из " + people.length;
-    graphHighlightEl.textContent = text;
-  }
-
   function syncGroupHighlight() {
     var active = groupHighlightActive();
     var key = active ? view.type + ":" + view.id : "";
-    var showBadge = view.type === "trait" || view.type === "event";
-    graphHighlightEl.hidden = !showBadge;
-    if (showBadge) {
-      graphHighlightEl.classList.toggle("is-event", view.type === "event");
-      refreshGraphHighlightLabel();
-    }
     if (key !== lastHighlightKey) {
       lastHighlightKey = key;
       paintSelection();

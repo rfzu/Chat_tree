@@ -106,7 +106,7 @@ main {
     var(--bg);
 }
 
-#graph { position: absolute; inset: 0; }
+#graph { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
 
 .map-tools, .map-filters, .catalog-open { display: none; }
 
@@ -598,28 +598,6 @@ main { grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 430px); }
 .trait-heading .trait-icon { width: 58px; height: 58px; border-radius: 18px; }
 .trait-heading .trait-icon svg { width: 34px; height: 34px; }
 .trait-heading h2 { margin: 0; font-size: 25px; line-height: 1.2; letter-spacing: -.5px; overflow-wrap: anywhere; }
-.map-highlight {
-  position: static;
-  z-index: 3;
-  top: 64px;
-  right: 12px;
-  max-width: calc(100% - 48px);
-  align-self: flex-start;
-  margin: 12px 24px 0;
-  padding: 10px 12px;
-  border: 1px solid #b7a4e555;
-  border-radius: 12px;
-  background: #37334ef2;
-  color: #d3c4f4;
-  font-size: 12px;
-  line-height: 1.4;
-  pointer-events: none;
-}
-.map-highlight:not([hidden]) {
-  pointer-events: auto;
-  cursor: pointer;
-}
-.map-highlight.is-event { background: #423b2df2; border-color: #e3bd7e55; color: #efd4a7; }
 .event-illustration { margin: 12px 24px 20px; }
 .event-illustration img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); }
 .event-image-open { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; background: transparent; cursor: zoom-in; }
@@ -649,10 +627,6 @@ main { grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 430px); }
 @media (max-width: 800px) {
   .event-illustration { margin-left: 18px; margin-right: 18px; }
 }
-@container map (max-width: 1120px) {
-  .map-highlight { top: 12px; }
-}
-body.page-zoomed .map-highlight { top: 12px; }
 @media (max-width: 800px) {
   .trait-heading { padding-left: 18px; padding-right: 18px; gap: 12px; }
   .trait-heading h2 { font-size: 23px; }
@@ -667,7 +641,6 @@ body.page-zoomed .map-highlight { top: 12px; }
 .graph-controls select:focus-visible { outline:2px solid #b7a4e5; }
 #graph { inset:64px 0 0; }
 #graph-tooltip { position:absolute; z-index:6; bottom:100px; left:20px; max-width:min(460px,85%); max-height:40%; overflow:auto; padding:14px; background:#1b2631f5; border:1px solid #657986; white-space:pre-line; font-size:12px; pointer-events:none; }
-@container map (max-width:1120px) { .map-highlight { top:64px; } }
 @media(max-width:800px) {
  .graph-controls { left:64px; }
  .graph-controls label { font-size:10px; gap:4px; }
@@ -719,5 +692,3 @@ body.filters-open .pills { display:flex; }
 .proximity-regions { position:absolute; width:1px; height:1px; overflow:visible; }
 .proximity-regions path { fill-opacity:.045; stroke-opacity:.42; stroke-width:1.2; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
 .proximity-regions path.is-selected { fill-opacity:.075; stroke-opacity:.8; }
-
-.panel-top .map-highlight { margin:0; max-width:calc(100% - 52px); align-self:center; }
