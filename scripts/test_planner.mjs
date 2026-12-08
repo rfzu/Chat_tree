@@ -4,6 +4,7 @@ import { PLANNER_TYPES, createPlannerState, normalizePlannerState } from '../pla
 import { getPlanningRelation } from '../planner-model.mjs';
 import { getPlanningPair } from '../planner-model.mjs';
 import { assessCandidateRelations } from '../planner-model.mjs';
+import { getTypeAffinity } from '../planner-model.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
@@ -13,6 +14,15 @@ const people = Object.freeze([
 
 const relationFixture = records => (from, to) => ({
   level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('type affinity uses music perks for concerts and only hiker for hikes', () => {
+  assert.equal(getTypeAffinity({ traits: ['goth', 'metal', 'raver'] }, 'concert').score, 1);
+  assert.equal(getTypeAffinity({ events: ['skazka'] }, 'concert').score, 0);
+  assert.equal(getTypeAffinity({ traits: ['climber', 'stalker', 'gym'], events: ['sleero-hike', 'shashlik'] }, 'hike').score, 0);
+  assert.deepEqual(getTypeAffinity({ traits: ['hiker'] }, 'hike'), { score: 1, traits: ['hiker'], events: [] });
+  assert.equal(getTypeAffinity({ events: ['ment-bday', 'ment-ny'] }, 'houseparty').score, 1);
+  assert.equal(getTypeAffinity({}, 'houseparty').score, 0);
 });
 
 test('whole-company assessment preserves one negative among positives and ignores unknown zeros', () => {

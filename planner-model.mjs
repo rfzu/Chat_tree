@@ -67,3 +67,16 @@ export function assessCandidateRelations(relation, candidateId, mustIds) {
     reasons: { directions: known, unknownDirections: directions.filter(d => !d.known) }
   };
 }
+
+const TYPE_SIGNALS = {
+  concert: { traits: ['metal', 'trve', 'aspid', 'aspid-fan', 'goth', 'goth-king', 'offline-goth', 'raver', 'emo'], events: [] },
+  houseparty: { traits: [], events: ['ment-bday', 'ment-ny', 'olegovich-bday', 'sober-movie-night'] },
+  hike: { traits: ['hiker'], events: [] }
+};
+
+export function getTypeAffinity(person, type) {
+  const signals = TYPE_SIGNALS[type] || { traits: [], events: [] };
+  const traits = signals.traits.filter(id => (person.traits || []).includes(id));
+  const events = signals.events.filter(id => (person.events || []).includes(id));
+  return { score: traits.length || events.length ? 1 : 0, traits, events };
+}
