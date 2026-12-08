@@ -78,9 +78,11 @@ export function getTypeAffinity(person, type) {
   return { score: traits.length || events.length ? 1 : 0, traits, events };
 }
 
-export function classifyCandidate(assessment, mustCount, tolerance, affinity) {
+export function classifyCandidate(assessment, mustCount, tolerance, affinity, triplets = []) {
   if (assessment.worstKnown !== null && assessment.worstKnown < -tolerance) return 'separate';
   if (assessment.worstKnown !== null && assessment.worstKnown < 0) return 'caution';
+  // A strong core can support a guest despite unknown ties to the rest.
+  if (affinity >= 1 && triplets.some(triplet => triplet.strength >= 2)) return 'definite';
   if (mustCount > 0 && assessment.completePairs === mustCount && assessment.worstKnown >= 1 &&
       (assessment.meanKnown >= 2 || affinity >= 1)) return 'definite';
   return 'possible';
@@ -97,7 +99,8 @@ export function findCandidateTriplets(candidateId, assessment, confirmedPairs) {
   return confirmedPairs.filter(([a, b]) => connected(a) && connected(b))
     .map(([a, b, strength]) => ({ ids: [candidateId, a, b], strength: Math.min(strength,
       positive.get(candidateId + '>' + a), positive.get(a + '>' + candidateId),
-      positive.get(candidateId + '>' + b), positive.get(b + '>' + candidateId)) }));
+      positive.get(candidateId + '>' + b), positive.get(b + '>' + candidateId)) }))
+    .sort((a, b) => b.strength - a.strength);
 }
 
 export function recommendGuests({ people, relation, state }) {
@@ -120,7 +123,7 @@ export function recommendGuests({ people, relation, state }) {
     return { id: person.id, ...assessment, affinity: affinity.score,
       triplets,
       tripletStrength: triplets.reduce((sum, triplet) => sum + triplet.strength, 0),
-      bucket: classifyCandidate(assessment, normalized.mustIds.length, normalized.tolerance, affinity.score),
+      bucket: classifyCandidate(assessment, normalized.mustIds.length, normalized.tolerance, affinity.score, triplets),
       reasons: { ...assessment.reasons, affinity } };
   }).sort((a, b) => b.affinity - a.affinity || b.triplets.length - a.triplets.length || b.tripletStrength - a.tripletStrength || compareKnown(a.worstKnown, b.worstKnown) ||
     compareKnown(a.meanKnown, b.meanKnown) || a.id.localeCompare(b.id, 'en', { numeric: true }));

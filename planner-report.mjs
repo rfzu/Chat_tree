@@ -20,16 +20,20 @@ export function describeCandidate(candidate, people) {
   const names = new Map(people.map(person => [person.id, person.name]));
   const other = direction => direction.fromId === candidate.id ? direction.toId : direction.fromId;
   const directions = candidate.reasons.directions;
-  if (candidate.bucket === 'separate' || candidate.bucket === 'caution') {
-    const tension = describeTension(directions, people);
-    return tension ? 'есть напряжение ' + tension : 'есть напряжение в отношениях; причина в базе не указана';
-  }
-  const pieces = [];
+  let tripletText = '';
   if (candidate.triplets?.length) {
     const [, a, b] = candidate.triplets[0].ids;
-    pieces.push('триплет с участниками «' + names.get(a) + '» и «' + names.get(b) + '»: у всех взаимные положительные связи' +
-      (candidate.triplets.length > 1 ? '; есть и другие триплеты с выбранными участниками' : ''));
+    tripletText = 'триплет с участниками «' + names.get(a) + '» и «' + names.get(b) + '»: у всех взаимные положительные связи' +
+      (candidate.triplets.length > 1 ? '; есть и другие триплеты с выбранными участниками' : '');
   }
+  if (candidate.bucket === 'separate' || candidate.bucket === 'caution') {
+    const tension = describeTension(directions, people);
+    const conflict = tension ? 'есть напряжение ' + tension : 'есть напряжение в отношениях; причина в базе не указана';
+    return candidate.bucket === 'caution' && tripletText ? conflict + '. При этом есть ' + tripletText : conflict;
+  }
+  const pieces = [];
+  if (tripletText) pieces.push(tripletText);
+  if (candidate.hasUnknown && tripletText) pieces.push('о части связей с остальными выбранными участниками пока мало данных');
   const positive = directions.filter(d => d.level > 0);
   const personal = unique(positive.filter(d => d.parts.some(p => p.score > 0 && ['pair', 'bond'].includes(p.kind))).map(other));
   if (personal.length) pieces.push('хорошие личные связи: ' + personal.slice(0, 2).map(id => names.get(id)).filter(Boolean).join(', ') + (personal.length > 2 ? ' и другие участники' : ''));

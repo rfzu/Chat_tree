@@ -113,7 +113,7 @@ test('triplets require six positive directions, use weighted strength and prefer
   assert.ok(single.candidates.every(c => c.triplets.length === 0));
 });
 
-test('triplets do not override type affinity, intolerance or unknown directions', () => {
+test('triplets can support incomplete outer ties but never override intolerance', () => {
   const roster = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id, name: id, traits: id === 'e' ? ['hiker'] : [] }));
   const records = {};
   for (const a of ['a', 'b', 'c', 'd', 'e']) for (const b of ['a', 'b', 'c', 'd', 'e']) {
@@ -128,13 +128,45 @@ test('triplets do not override type affinity, intolerance or unknown directions'
   assert.equal(conflicted.bucket, 'separate');
   const hiker = snapshot.candidates.find(c => c.id === 'e');
   assert.ok(hiker.triplets.every(t => !t.ids.includes('a')));
-  assert.equal(hiker.bucket, 'possible');
+  assert.equal(hiker.bucket, 'definite');
+  assert.equal(hiker.hasUnknown, true);
+  assert.match(describeCandidate(hiker, roster), /с остальными выбранными участниками пока мало данных/);
   assert.equal(snapshot.candidates[0].id, 'e');
   const relaxed = recommendGuests({ people: roster, relation: relationFixture(records), state: { ...state, tolerance: 2 } });
   assert.equal(relaxed.candidates.find(c => c.id === 'd').bucket, 'caution');
   const conflictText = describeCandidate(conflicted, roster);
   assert.match(conflictText, /ссора/);
   assert.doesNotMatch(conflictText, /триплет/);
+  const cautionText = describeCandidate(relaxed.candidates.find(c => c.id === 'd'), roster);
+  assert.match(cautionText, /ссора/);
+  assert.match(cautionText, /триплет/);
+});
+
+test('only a strong triplet plus type affinity promotes an otherwise possible guest', () => {
+  const roster = ['a', 'b', 'c', 'strong', 'weak', 'unmatched'].map(id => ({ id, name: id,
+    traits: ['strong', 'weak'].includes(id) ? ['hiker'] : [] }));
+  const records = {};
+  const connect = (a, b, score) => {
+    records[a + '>' + b] = records[b + '>' + a] = [{ kind: 'trait', score, reason: 'общие интересы' }];
+  };
+  connect('a', 'b', 2);
+  for (const id of ['strong', 'unmatched']) { connect(id, 'a', 2); connect(id, 'b', 2); }
+  connect('weak', 'a', 1.9); connect('weak', 'b', 2);
+  const state = { ...createPlannerState(), mustIds: ['a', 'b', 'c'] };
+  const snapshot = recommendGuests({ people: roster, relation: relationFixture(records), state });
+  const promoted = snapshot.candidates.find(c => c.id === 'strong');
+  assert.equal(classifyCandidate(promoted, 3, 0, promoted.affinity), 'possible');
+  assert.equal(promoted.bucket, 'definite');
+  assert.ok(snapshot.groups.definite.includes('strong'));
+  assert.equal(snapshot.candidates.find(c => c.id === 'weak').bucket, 'possible');
+  assert.equal(snapshot.candidates.find(c => c.id === 'unmatched').bucket, 'possible');
+  assert.match(buildPlannerReport({ state, snapshot, people: roster }).blocks.find(b => b.kind === 'definite').text, /strong/);
+  records['strong>c'] = [{ kind: 'pair', score: -1, reason: 'ссора' }];
+  const conflict = recommendGuests({ people: roster, relation: relationFixture(records), state });
+  assert.equal(conflict.candidates.find(c => c.id === 'strong').bucket, 'separate');
+  const relaxed = recommendGuests({ people: roster, relation: relationFixture(records), state: { ...state, tolerance: 2 } });
+  assert.equal(relaxed.candidates.find(c => c.id === 'strong').bucket, 'caution');
+  assert.deepEqual(state.mustIds, ['a', 'b', 'c']);
 });
 
 test('rings preserve categories and accommodate a crowded category without mutating input', () => {
