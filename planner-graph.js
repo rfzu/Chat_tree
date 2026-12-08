@@ -20,18 +20,6 @@ export function createPlannerGraph({ container, data, onInspect }) {
   const world = document.createElementNS(ns, 'g');
   overlay.append(world);
   container.prepend(overlay);
-  const controller = new AbortController();
-  const tools = document.createElement('div');
-  tools.className = 'planner-graph-tools';
-  tools.setAttribute('role', 'group');
-  tools.setAttribute('aria-label', 'Масштаб кругов');
-  function button(label, action) {
-    const el = document.createElement('button');
-    el.type = 'button'; el.textContent = label;
-    el.addEventListener('click', action, { signal: controller.signal });
-    tools.append(el);
-  }
-  container.append(tools);
   const cy = cytoscape({ container: canvas, elements: [], layout: { name: 'preset' }, minZoom: 0.08, maxZoom: 3,
     autoungrabify: true, userPanningEnabled: true, userZoomingEnabled: true,
     style: [{ selector: 'node', style: {
@@ -82,11 +70,6 @@ export function createPlannerGraph({ container, data, onInspect }) {
     const zoom = cy.zoom();
     cy.pan({ x: cy.width() / 2 - (b.x1 + b.w / 2) * zoom, y: cy.height() / 2 - (b.y1 + b.h / 2) * zoom });
   }
-  button('−', () => cy.zoom({ level: Math.max(cy.minZoom(), cy.zoom() / 1.4), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }));
-  tools.lastElementChild.setAttribute('aria-label', 'Уменьшить круги');
-  button('+', () => cy.zoom({ level: Math.min(cy.maxZoom(), cy.zoom() * 1.4), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }));
-  tools.lastElementChild.setAttribute('aria-label', 'Увеличить круги');
-  button('Весь состав', () => resize());
   const observer = new ResizeObserver(() => {
     const width = container.clientWidth;
     if (!width || !container.clientHeight) { observedWidth = 0; return; }
@@ -97,7 +80,6 @@ export function createPlannerGraph({ container, data, onInspect }) {
   return {
     update(layout, snapshot, state) {
       canvas.hidden = !snapshot.ready;
-      tools.hidden = !snapshot.ready;
       overlay.hidden = !snapshot.ready;
       overlay.style.display = snapshot.ready ? '' : 'none';
       lastLayout = layout;
@@ -123,6 +105,6 @@ export function createPlannerGraph({ container, data, onInspect }) {
       if (key !== layoutKey) { layoutKey = key; resize(); }
     },
     resize,
-    destroy() { observer.disconnect(); controller.abort(); cy.destroy(); tools.remove(); canvas.remove(); overlay.remove(); }
+    destroy() { observer.disconnect(); cy.destroy(); canvas.remove(); overlay.remove(); }
   };
 }

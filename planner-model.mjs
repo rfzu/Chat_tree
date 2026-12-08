@@ -8,7 +8,7 @@ export const PLANNER_TYPES = Object.freeze([
 export function createPlannerState() {
   return {
     type: 'hike',
-    tolerance: 2,
+    tolerance: 0,
     mustIds: [],
     inspectedId: null
   };
@@ -20,13 +20,9 @@ export function normalizePlannerState(state, people) {
   const knownIds = new Set(people.map(person => person.id));
   const selectedIds = Array.isArray(source.mustIds) ? source.mustIds : [];
   const validIds = selectedIds.filter(id => typeof id === 'string' && knownIds.has(id));
-  const tolerance = typeof source.tolerance === 'number' && Number.isFinite(source.tolerance)
-    ? Math.max(0, Math.min(5, Math.round(source.tolerance)))
-    : defaults.tolerance;
-
   return {
     type: PLANNER_TYPES.some(type => type.id === source.type) ? source.type : defaults.type,
-    tolerance,
+    tolerance: 0,
     mustIds: [...new Set(validIds)],
     inspectedId: typeof source.inspectedId === 'string' && knownIds.has(source.inspectedId)
       ? source.inspectedId : null

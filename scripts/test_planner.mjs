@@ -8,7 +8,7 @@ import { getTypeAffinity } from '../planner-model.mjs';
 import { classifyCandidate } from '../planner-model.mjs';
 import { recommendGuests } from '../planner-model.mjs';
 import { assessConfirmedCompany } from '../planner-model.mjs';
-import { buildPlannerReport } from '../planner-report.mjs';
+import { describeCandidate, buildPlannerReport } from '../planner-report.mjs';
 import { layoutPlannerCore } from '../planner-layout.mjs';
 import { layoutPlanner } from '../planner-layout.mjs';
 import { plannerInitials, plannerFallbackPhoto } from '../planner-portrait.mjs';
@@ -38,7 +38,7 @@ function assertSafeLayout(snapshot, mustIds) {
 
 test('64 people with twelve anchors fit even when every candidate occupies one ring', () => {
   const mustIds = densePeople.slice(0, 12).map(p => p.id);
-  for (const [score, bucket] of [[2, 'definite'], [0, 'possible'], [-1, 'caution'], [-4, 'separate']]) {
+  for (const [score, bucket] of [[2, 'definite'], [0, 'possible'], [-1, 'separate'], [-4, 'separate']]) {
     const state = { ...createPlannerState(), mustIds, tolerance: 2 };
     const snapshot = recommendGuests({ people: densePeople, state,
       relation: () => ({ parts: [{ kind: 'trait', score, reason: 'fixture' }] }) });
@@ -46,7 +46,8 @@ test('64 people with twelve anchors fit even when every candidate occupies one r
     assert.equal(snapshot.groups[bucket].length, 52);
     assertSafeLayout(snapshot, mustIds);
     const report = buildPlannerReport({ state, snapshot, people: densePeople });
-    densePeople.forEach(p => assert.ok(report.plainText.includes(p.name)));
+    if (bucket !== 'possible') densePeople.forEach(p => assert.ok(report.plainText.includes(p.name)));
+    assert.ok(!report.blocks.some(b => b.kind === 'possible'));
   }
 });
 
@@ -65,15 +66,15 @@ test('dense asymmetric unknown and conflicting company recomputes without losing
   assertSafeLayout(strict, mustIds);
   const relaxedState = { ...state, tolerance: 5 };
   const relaxed = recommendGuests({ people: densePeople, relation, state: relaxedState });
-  assert.equal(relaxed.groups.separate.length, 0);
-  assert.ok(relaxed.groups.caution.includes('13'));
-  assert.equal(relaxed.mustWarnings[0].exceedsTolerance, false);
+  assert.deepEqual(relaxed.groups, strict.groups);
+  assert.ok(relaxed.groups.separate.includes('13'));
+  assert.equal(relaxed.mustWarnings[0].exceedsTolerance, true);
   assert.equal(strict.mustWarnings[0].exceedsTolerance, true);
   assert.deepEqual(state.mustIds, mustIds);
   assertSafeLayout(relaxed, mustIds);
   const report = buildPlannerReport({ state: relaxedState, snapshot: relaxed, people: densePeople });
-  assert.ok(report.blocks.find(b => b.kind === 'caution').text.includes(densePeople[12].name));
-  assert.ok(!report.blocks.find(b => b.kind === 'separate').text.includes(densePeople[12].name));
+  assert.ok(report.blocks.find(b => b.kind === 'separate').text.includes(densePeople[12].name));
+  assert.ok(!report.blocks.some(b => b.kind === 'possible' || b.kind === 'tolerance'));
 });
 
 const people = Object.freeze([
@@ -112,19 +113,31 @@ test('confirmed core handles zero, one, three and twelve guests without overlap'
   }
 });
 
-test('report comes from the same snapshot and explains weighted negatives and missing evidence', () => {
-  const state = { ...createPlannerState(), mustIds: ['1'], tolerance: 0 };
+test('report omits possible guests, formulas and tolerance while keeping concise conflict warnings', () => {
+  const state = { ...createPlannerState(), mustIds: ['1'] };
   const snapshot = recommendGuests({ people, relation: relationFixture({ '2>1': [{ kind: 'pair', score: -1, reason: 'Ссора' }, { kind: 'trait', score: 1, reason: 'Интерес' }] }), state });
   const report = buildPlannerReport({ state, snapshot, people });
   assert.ok(report.plainText.includes('Второй'));
-  assert.ok(report.plainText.includes('Третий'));
-  assert.ok(report.plainText.includes('−0,5'));
-  assert.ok(report.plainText.includes('× 1,5'));
-  assert.ok(report.plainText.includes('Не хватает данных'));
-  assert.ok(report.blocks.find(b => b.kind === 'separate').text.includes('Второй'));
-  assert.ok(report.blocks.find(b => b.kind === 'possible').text.includes('Третий'));
-  assert.equal(report.blocks.find(b => b.kind === 'definite').text, 'Нет таких кандидатов.');
+  assert.ok(!report.plainText.includes('Третий'));
+  assert.ok(report.plainText.includes('напряжение'));
+  assert.doesNotMatch(report.plainText, /[0-9×=→]|Терпимость|Можно звать/);
+  assert.ok(!report.blocks.some(b => ['possible', 'tolerance', 'unknown'].includes(b.kind)));
   assert.ok(buildPlannerReport({ state: createPlannerState(), people, snapshot: { ready: false } }).plainText.includes('Выберите'));
+});
+
+test('candidate summary combines real personal connections and interests without scores', () => {
+  const relation = relationFixture({
+    '2>1': [{ kind: 'pair', score: 2, reason: 'друзья' }, { kind: 'trait', score: 1, reason: 'скалолазы' }],
+    '1>2': [{ kind: 'trait', score: 2, reason: 'скалолазы' }]
+  });
+  const state = { ...createPlannerState(), mustIds: ['1'] };
+  const snapshot = recommendGuests({ people, relation, state });
+  const description = describeCandidate(snapshot.candidates.find(c => c.id === '2'), people);
+  assert.match(description, /личные связи: Первый/);
+  assert.match(description, /скалолазы/);
+  assert.equal(description.split('скалолазы').length, 2);
+  assert.doesNotMatch(description, /[0-9×=→]/);
+  assert.ok(description.length < 180);
 });
 
 test('confirmed guests remain chosen and warnings survive a relaxed tolerance', () => {
@@ -251,9 +264,9 @@ test('planner offers exactly the three agreed types', () => {
   ]);
 });
 
-test('initial state has a hike, tolerance 2 and no confirmed guests', () => {
+test('initial state has a hike, fixed zero tolerance and no confirmed guests', () => {
   assert.deepEqual(createPlannerState(), {
-    type: 'hike', tolerance: 2, mustIds: [], inspectedId: null
+    type: 'hike', tolerance: 0, mustIds: [], inspectedId: null
   });
 });
 
@@ -273,12 +286,9 @@ test('normalization retains each valid type and replaces invalid input with defa
   }
 });
 
-test('tolerance rounds to an integer, respects limits and rejects non-numbers', () => {
-  for (const [input, expected] of [[0, 0], [5, 5], [-2, 0], [8, 5], [2.4, 2], [2.6, 3]]) {
-    assert.equal(normalizePlannerState({ tolerance: input }, people).tolerance, expected);
-  }
-  for (const input of [undefined, null, '3', NaN, Infinity, -Infinity]) {
-    assert.equal(normalizePlannerState({ tolerance: input }, people).tolerance, 2);
+test('tolerance is always zero including legacy or invalid settings', () => {
+  for (const input of [0, 2, 5, -2, 8, 2.4, undefined, null, '3', NaN, Infinity]) {
+    assert.equal(normalizePlannerState({ tolerance: input }, people).tolerance, 0);
   }
 });
 
@@ -291,7 +301,7 @@ test('confirmed IDs are unique, known strings and preserve selection order', () 
   });
   const normalized = normalizePlannerState(state, people);
   assert.deepEqual(normalized, {
-    type: 'concert', tolerance: 3, mustIds: ['2', '1', '3'], inspectedId: '1'
+    type: 'concert', tolerance: 0, mustIds: ['2', '1', '3'], inspectedId: '1'
   });
   assert.deepEqual(state.mustIds, ['2', 'missing', '1', '2', 3, null, '3']);
   normalized.mustIds.push('another');

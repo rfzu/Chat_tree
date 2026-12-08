@@ -26,7 +26,6 @@ function mount({ root, data, relation }) {
   }
   function onAction(action) {
     if (action.type === 'set-type') update({ type: action.value });
-    if (action.type === 'set-tolerance') update({ tolerance: Number(action.value) });
     if (action.type === 'toggle-must') update({ mustIds: state.mustIds.includes(action.id)
       ? state.mustIds.filter(id => id !== action.id) : [...state.mustIds, action.id] });
     if (action.type === 'remove-must') update({ mustIds: state.mustIds.filter(id => id !== action.id) });
