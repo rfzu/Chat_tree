@@ -3527,6 +3527,24 @@
       "score": 1,
       "reason": "благодарен за поддержку и добавление в готочат",
       "event": "petersburg-goth-invasion"
+    },
+    {
+      "from": "12",
+      "to": "8",
+      "score": 1,
+      "reason": "любит соседей"
+    },
+    {
+      "from": "12",
+      "to": "39",
+      "score": 1,
+      "reason": "любит соседей"
+    },
+    {
+      "from": "12",
+      "to": "2",
+      "score": 1,
+      "reason": "любит соседей"
     }
   ],
   "bondPerks": [
