@@ -32,3 +32,15 @@ export function normalizePlannerState(state, people) {
       ? source.inspectedId : null
   };
 }
+
+const RELATION_WEIGHTS = Object.freeze({ trait: 1, event: 1.5, pair: 1.5, bond: 1.5 });
+
+export function getPlanningRelation(relation, fromId, toId) {
+  const source = relation(fromId, toId);
+  const parts = source.parts.map(part => {
+    const weight = RELATION_WEIGHTS[part.kind] ?? 1;
+    return { ...part, weight, weightedScore: part.score * weight };
+  });
+  const raw = parts.reduce((sum, part) => sum + part.weightedScore, 0);
+  return { fromId, toId, raw, level: Math.max(-5, Math.min(5, raw)), parts, known: parts.length > 0 };
+}

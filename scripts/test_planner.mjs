@@ -1,12 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLANNER_TYPES, createPlannerState, normalizePlannerState } from '../planner-model.mjs';
+import { getPlanningRelation } from '../planner-model.mjs';
 
 const people = Object.freeze([
   Object.freeze({ id: '1', name: 'Первый' }),
   Object.freeze({ id: '2', name: 'Второй' }),
   Object.freeze({ id: '3', name: 'Третий' })
 ]);
+
+const relationFixture = records => (from, to) => ({
+  level: 99, raw: 99, parts: records[from + '>' + to] || []
+});
+
+test('planning weights apply to original contributions before clamping', () => {
+  for (const kind of ['event', 'pair', 'bond']) {
+    const relation = relationFixture({ '1>2': [{ kind, score: 2, reason: 'Личное' }, { kind: 'trait', score: 1, reason: 'Перк' }] });
+    const result = getPlanningRelation(relation, '1', '2');
+    assert.equal(result.level, 4);
+    assert.equal(result.parts[0].weight, 1.5);
+    assert.equal(result.parts[1].weight, 1);
+    assert.equal(result.parts[0].reason, 'Личное');
+  }
+});
+
+test('negative and fractional weighted scores retain their precision', () => {
+  const result = getPlanningRelation(relationFixture({ '1>2': [
+    { kind: 'pair', score: -1 }, { kind: 'trait', score: 1 }
+  ] }), '1', '2');
+  assert.equal(result.raw, -0.5);
+  assert.equal(result.level, -0.5);
+  for (const sign of [-1, 1]) {
+    const extreme = getPlanningRelation(relationFixture({ '1>2': [
+      { kind: 'pair', score: sign * 4 }, { kind: 'event', score: sign * 4 }
+    ] }), '1', '2');
+    assert.equal(extreme.raw, sign * 12);
+    assert.equal(extreme.level, sign * 5);
+  }
+});
+
+test('weighted relations distinguish unknown from known zero and do not mutate parts', () => {
+  assert.equal(getPlanningRelation(relationFixture({}), '1', '2').known, false);
+  const part = Object.freeze({ kind: 'trait', score: 0, reason: 'Ноль' });
+  const result = getPlanningRelation(() => ({ parts: Object.freeze([part]) }), '1', '2');
+  assert.equal(result.known, true);
+  assert.equal(result.level, 0);
+  assert.equal(part.weight, undefined);
+});
 
 test('planner offers exactly the three agreed types', () => {
   assert.deepEqual(PLANNER_TYPES, [
