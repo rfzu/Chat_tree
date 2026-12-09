@@ -1,4 +1,6 @@
 import { clusterProximityPeople } from "./proximity-clustering.mjs";
+import { assessCandidateRelations, classifyCandidate, findCandidateTriplets, getPlanningPair, PLANNER_GROUPS } from "./planner-model.mjs";
+import { describeCandidate } from "./planner-report.mjs";
 
 export const CLUSTER_COLORS = ["#78cdbb", "#b3a4e7", "#e0b87c", "#8ab8e0", "#d79ab4", "#a4bb83"];
 
@@ -157,6 +159,62 @@ export function buildEventAnalysis(data, relation, eventId, contributions) {
     edges,
     outside,
     clusters
+  };
+}
+
+function eventParts(data, fromId, toId, eventId, contributions) {
+  return contributions
+    ? contributions(fromId, toId, { type: "event", id: eventId })
+    : taggedParts(data, fromId, toId, eventId);
+}
+
+export function explainEventPerson({ personId, data, eventId, relation, contributions, model }) {
+  const people = data.people || [];
+  const person = people.find(item => item.id === personId);
+  if (!person || !model) return null;
+  const insideIds = model.inside.map(item => item.id);
+  const attended = insideIds.includes(personId);
+  const company = insideIds.filter(id => id !== personId);
+  let fit = null;
+  if (company.length && Array.isArray(relation(personId, company[0]).parts)) {
+    const assessment = assessCandidateRelations(relation, personId, company);
+    const confirmedPairs = [];
+    company.forEach((a, index) => company.slice(index + 1).forEach(b => {
+      const pair = getPlanningPair(relation, a, b);
+      if (pair && pair.complete && pair.outgoing.level > 0 && pair.incoming.level > 0) {
+        confirmedPairs.push([a, b, Math.min(pair.outgoing.level, pair.incoming.level)]);
+      }
+    }));
+    const triplets = findCandidateTriplets(personId, assessment, confirmedPairs);
+    const candidate = {
+      id: personId,
+      bucket: classifyCandidate(assessment, company.length, 0, 0, triplets),
+      triplets,
+      hasUnknown: assessment.hasUnknown,
+      affinity: 0,
+      reasons: { ...assessment.reasons, affinity: { score: 0, traits: [], events: [] } }
+    };
+    fit = { bucket: candidate.bucket, label: PLANNER_GROUPS[candidate.bucket], text: describeCandidate(candidate, people) };
+  }
+  const attendees = people.filter(item => insideIds.includes(item.id));
+  const distinctive = new Set(distinctiveTraitIds(people, attendees));
+  const traitLabels = new Map((data.traits || []).map(trait => [trait.id, trait.label]));
+  const sharedTraits = traitList(person).filter(id => distinctive.has(id)).map(id => traitLabels.get(id) || id);
+  const outside = model.outside.find(item => item.id === personId);
+  const shifts = model.edges.filter(edge => edge.from === personId || edge.to === personId).map(edge => {
+    const reason = eventParts(data, edge.from, edge.to, eventId, contributions).map(part => part.reason).find(Boolean) || "";
+    return { ...edge, reason };
+  });
+  return {
+    id: personId,
+    name: person.name,
+    photo: person.photo || "",
+    attended,
+    score: outside ? outside.score : 0,
+    dashed: outside ? outside.dashed : false,
+    sharedTraits,
+    fit,
+    shifts
   };
 }
 

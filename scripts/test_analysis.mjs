@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analysisEvents, buildEventAnalysis, distinctiveTraitIds } from "../analysis-model.mjs";
+import { analysisEvents, buildEventAnalysis, distinctiveTraitIds, explainEventPerson } from "../analysis-model.mjs";
 
 const traits = ["t1", "t2", "t3", "t4"];
 const attendees = ["a", "b", "c"].map(id => ({
@@ -18,7 +18,7 @@ const relation = (from, to) => ({ level: scores[from + ">" + to] || 0 });
 const data = {
   people,
   events: [{ id: "party", label: "Праздник", text: "текст", image: "cover.png" }, { id: "empty", label: "Пусто" }],
-  pairs: [{ from: "a", to: "b", score: 1, event: "party" }]
+  pairs: [{ from: "a", to: "b", score: 1, event: "party", reason: "угощение" }]
 };
 
 test("distinctive traits are common among guests and uncommon overall", () => {
@@ -47,6 +47,23 @@ test("contributions replace the pair list when the event shift is computed", () 
   };
   const model = buildEventAnalysis(data, relation, "party", contributions);
   assert.deepEqual(model.edges.map(edge => [edge.from, edge.to, edge.level]), [["b", "c", -1]]);
+});
+
+test("a person click explains company fit and the event shift", () => {
+  const withParts = (from, to) => {
+    const level = scores[from + ">" + to] || 0;
+    return { level, parts: level ? [{ score: level, reason: "личная оценка", kind: "pair" }] : [] };
+  };
+  const model = buildEventAnalysis(data, withParts, "party");
+  const guest = explainEventPerson({ personId: "e", data, eventId: "party", relation: withParts, model });
+  assert.equal(guest.attended, false);
+  assert.equal(guest.fit.bucket, "possible");
+  assert.match(guest.fit.label, /звать/);
+  const tension = explainEventPerson({ personId: "f", data, eventId: "party", relation: withParts, model });
+  assert.equal(tension.fit.bucket, "separate");
+  const host = explainEventPerson({ personId: "a", data, eventId: "party", relation: withParts, model });
+  assert.equal(host.attended, true);
+  assert.equal(host.shifts.some(shift => shift.to === "b" && shift.level === 1 && shift.reason === "угощение"), true);
 });
 
 test("events are ordered by how many people attended", () => {
