@@ -1296,7 +1296,6 @@
     if (narrow.matches) actions.appendChild(closeButton());
     top.appendChild(actions);
     card.appendChild(top);
-    addHeading(card, "Особенности и события");
     var tabs = document.createElement("div");
     tabs.className = "tabs";
     tabs.appendChild(catalogTabButton("Особенности", "traits"));
@@ -1344,6 +1343,17 @@
       thumb.loading = "lazy";
       thumb.decoding = "async";
       thumbWrap.appendChild(thumb);
+      var perks = (item.traits || []).filter(function (id) { return traitById[id]; });
+      if (perks.length) {
+        var badges = document.createElement("span");
+        badges.className = "catalog-event-perks";
+        perks.forEach(function (id) {
+          var icon = TraitIcons.create(id);
+          icon.title = traitById[id].label;
+          badges.appendChild(icon);
+        });
+        thumbWrap.appendChild(badges);
+      }
       button.appendChild(thumbWrap);
     }
     var name = document.createElement("b");

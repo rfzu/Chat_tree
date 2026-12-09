@@ -100,9 +100,13 @@ function renderScene(scene, model, selectedId) {
   </div>`;
 }
 
-function eventChoice(item, selected) {
+function eventChoice(item, selected, traitsById) {
+  const perks = (item.traits || []).filter(id => traitsById[id]);
+  const badges = item.image && perks.length
+    ? `<span class="catalog-event-perks">${perks.map(id => `<span data-event-perk="${escapeHtml(id)}" title="${escapeHtml(traitsById[id].label)}"></span>`).join("")}</span>`
+    : "";
   const thumb = item.image
-    ? `<span class="catalog-event-thumb-wrap" aria-hidden="true"><img class="catalog-event-thumb" src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async"></span>`
+    ? `<span class="catalog-event-thumb-wrap" aria-hidden="true"><img class="catalog-event-thumb" src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">${badges}</span>`
     : "";
   return `<button type="button" class="rel catalog-row${item.image ? " catalog-row--event" : ""}" data-analysis-event="${escapeHtml(item.id)}" aria-pressed="${selected ? "true" : "false"}">${thumb}<b>${escapeHtml(item.label)}</b><span class="catalog-count">${item.attendees}</span></button>`;
 }
@@ -184,7 +188,14 @@ function mount({ root, data, relation, contributions }) {
   let frame = 0;
   aside.innerHTML = `<h2>События</h2><div class="rel-list analysis-event-list" data-analysis-events role="group" aria-label="События"></div>`;
   const list = aside.querySelector("[data-analysis-events]");
-  list.innerHTML = events.map(item => eventChoice(item, item.id === eventId)).join("");
+  list.innerHTML = events.map(item => eventChoice(item, item.id === eventId, traitsById)).join("");
+  if (window.TraitIcons) {
+    list.querySelectorAll("[data-event-perk]").forEach(slot => {
+      const icon = TraitIcons.create(slot.getAttribute("data-event-perk"));
+      icon.title = slot.getAttribute("title") || "";
+      slot.replaceWith(icon);
+    });
+  }
   function fit() {
     const stage = scene.querySelector(".analysis-stage");
     if (!stage) return;

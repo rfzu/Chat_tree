@@ -602,7 +602,7 @@ main { grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 430px); }
   text-align: right;
   align-self: center;
 }
-.catalog-event-thumb-wrap { grid-area: thumb; display: block; min-width: 0; }
+.catalog-event-thumb-wrap { position: relative; grid-area: thumb; display: block; min-width: 0; }
 .catalog-event-thumb {
   display: block;
   width: 100%;
@@ -612,6 +612,23 @@ main { grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 430px); }
   border-radius: 10px;
   border: 1px solid var(--border);
 }
+.catalog-event-perks {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: calc(100% - 12px);
+}
+.catalog-event-perks .trait-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px #000c;
+}
+.catalog-event-perks .trait-icon svg { width: 16px; height: 16px; }
 .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; text-align: left; padding: 5px 10px 5px 6px; }
 .chip .trait-icon { width: 25px; height: 25px; border-radius: 7px; box-shadow: none; }
 .chip .trait-icon svg { width: 19px; height: 19px; }

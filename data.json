@@ -98,7 +98,8 @@
         "philosopher",
         "kozlobar",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "gothic-brawl",
@@ -173,7 +174,8 @@
         "likes-lovelace",
         "twins",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "shallow-grave",
@@ -204,7 +206,8 @@
         "unemployed",
         "cook",
         "sd",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "gothic-brawl",
@@ -241,7 +244,8 @@
         "metal",
         "sd",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "gothic-brawl",
@@ -377,7 +381,8 @@
         "censorship",
         "sd",
         "kozlobar",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "shallow-grave",
@@ -407,7 +412,8 @@
         "slav-founder",
         "kozlobar",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "gothic-brawl",
@@ -433,7 +439,8 @@
         "astronomer",
         "anime",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "olegovich-bday",
@@ -458,7 +465,8 @@
         "sber",
         "humor",
         "dacha",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "apartment-wreck"
@@ -478,7 +486,8 @@
         "unemployed",
         "driver",
         "cabbage",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "shallow-grave",
@@ -526,7 +535,8 @@
         "perfumer",
         "kozlobar",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "china-trip",
@@ -566,7 +576,8 @@
         "stalker",
         "scooter",
         "driver",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "olegovich-bday",
@@ -718,7 +729,8 @@
         "alt-fan",
         "grim-founder",
         "sd",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "china-trip",
@@ -750,7 +762,8 @@
         "orthodox",
         "sd",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "gothic-brawl",
@@ -791,7 +804,8 @@
         "snow",
         "sber",
         "raver",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "shallow-grave",
@@ -1022,7 +1036,8 @@
         "raver",
         "mustache",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "photo": "photos/54.png",
       "events": [
@@ -1044,7 +1059,8 @@
         "sd",
         "kozlobar",
         "grim-party",
-        "slav-core"
+        "slav-core",
+        "hiker"
       ],
       "events": [
         "shallow-grave",
@@ -2207,7 +2223,8 @@
       "text": "Вечеринка Goths Undead, на которой случилось 8 драк за вечер. После неё основан бойцовский клуб «Лосиная Муха». Кожин недоволен Воеславом на −1: тот ударил. Колос благодарен Андрею Киселеву на +1: тот посвятил его в готы и добавил в чат. Тех благодарен Даше на +1: та отмазала его от ментов.",
       "traits": [
         "goth",
-        "boxer"
+        "boxer",
+        "alcoholic"
       ]
     },
     {
