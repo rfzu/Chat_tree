@@ -2,7 +2,8 @@ import { clusterProximityPeople } from "./proximity-clustering.mjs";
 import { assessCandidateRelations, classifyCandidate, findCandidateTriplets, getPlanningPair, PLANNER_GROUPS } from "./planner-model.mjs";
 import { describeCandidate } from "./planner-report.mjs";
 
-export const CLUSTER_COLORS = ["#78cdbb", "#b3a4e7", "#e0b87c", "#8ab8e0", "#d79ab4", "#a4bb83"];
+const INVITE_COLORS = ["#48b58a", "#7ec8a3", "#2f8f6b", "#b7e0c8"];
+const AVOID_COLORS = ["#e99764", "#d4784a", "#c46b6b", "#f0c0a0"];
 
 const VIEW = { width: 1040, height: 780, cx: 520, cy: 390 };
 
@@ -28,6 +29,158 @@ function extremeScore(person, others, relation) {
     });
   });
   return best;
+}
+
+function isDirectOpposition(rule) {
+  return rule.from && rule.to && rule.from !== rule.to && rule.score < 0
+    && !rule.fromLacks && !rule.fromAlso && !rule.fromAlsoLacks
+    && !rule.alsoHas && !rule.alsoLacks && !rule.toWord && !rule.toAll && !rule.lacks;
+}
+
+function opposedPerkIds(traitRules, eventPerkIds) {
+  const event = new Set(eventPerkIds);
+  const opposed = [];
+  const seen = new Set();
+  eventPerkIds.forEach(perk => {
+    (traitRules || []).forEach(rule => {
+      if (!isDirectOpposition(rule)) return;
+      const other = rule.from === perk ? rule.to : rule.to === perk ? rule.from : "";
+      if (!other || event.has(other) || seen.has(other)) return;
+      seen.add(other);
+      opposed.push(other);
+    });
+  });
+  return opposed;
+}
+
+function companyStance(person, insiders, relation, eventPerkIds, opposedIds) {
+  let best = 0;
+  let worst = 0;
+  insiders.forEach(other => {
+    [relation(person.id, other.id).level, relation(other.id, person.id).level].forEach(level => {
+      if (level > best) best = level;
+      if (level < worst) worst = level;
+    });
+  });
+  const hasEventPerk = eventPerkIds.some(id => traitList(person).includes(id));
+  const hasOpposed = opposedIds.some(id => traitList(person).includes(id));
+  // A hard conflict is −3 or worse. A mild minus does not cancel a strong reason to invite.
+  // An antagonist perk is a reason not to invite, unless the event itself also asks for that person.
+  if (worst <= -3 && best < 3) return "avoid";
+  if (hasOpposed && !hasEventPerk) return "avoid";
+  if (best >= 3 && worst > -3) return "invite";
+  if (hasEventPerk && worst > -3) return "invite";
+  return "";
+}
+
+function primaryEventPerk(person, eventPerkIds, attendeeCounts) {
+  const own = eventPerkIds.filter(id => traitList(person).includes(id));
+  return own.sort((a, b) => (attendeeCounts[b] || 0) - (attendeeCounts[a] || 0) || eventPerkIds.indexOf(a) - eventPerkIds.indexOf(b))[0] || "";
+}
+
+function clusterLabel(stance, perkId, perkLabels, count) {
+  const perk = perkId ? perkLabels.get(perkId) || perkId : "";
+  if (stance === "invite" && perk) return `${perk}, ${count}`;
+  const verb = stance === "invite" ? "Звать" : "Не звать";
+  return perk ? `${verb} · ${perk}, ${count}` : `${verb}, ${count}`;
+}
+
+function dominantPerk(members) {
+  const counts = new Map();
+  members.forEach(item => {
+    if (item.perk) counts.set(item.perk, (counts.get(item.perk) || 0) + 1);
+  });
+  let best = "";
+  let bestCount = 1;
+  counts.forEach((count, perk) => {
+    if (count > bestCount) {
+      best = perk;
+      bestCount = count;
+    }
+  });
+  return best;
+}
+
+function isolatePerkGroups(isolated) {
+  const buckets = new Map();
+  isolated.forEach(item => {
+    const key = item.perk || "";
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(item);
+  });
+  const groups = [];
+  const plain = [];
+  buckets.forEach((members, perk) => {
+    if (perk && members.length >= 2) groups.push({ perk, members });
+    else plain.push(...members);
+  });
+  if (plain.length) groups.push({ perk: dominantPerk(plain), members: plain });
+  return groups;
+}
+
+function sharesEventPerk(left, right, eventPerkIds) {
+  return eventPerkIds.some(id => traitList(left.person).includes(id) && traitList(right.person).includes(id));
+}
+
+function stanceCommunities(members, relation, eventPerkIds, perkId = "") {
+  if (!members.length) return [];
+  if (members.length === 1) return [{ perk: perkId, members }];
+  const byId = new Map(members.map(item => [item.person.id, item]));
+  const result = clusterProximityPeople(members.map(item => item.person), relation, "triangles", edge => {
+    const boost = sharesEventPerk(byId.get(edge.source), byId.get(edge.target), eventPerkIds) ? 2 : 1;
+    return edge.clusterWeight * boost;
+  });
+  const linked = new Set(result.edges.flatMap(edge => [edge.source, edge.target]));
+  const communities = [];
+  result.groups.forEach(ids => {
+    const group = ids.map(id => byId.get(id));
+    const connected = group.filter(item => linked.has(item.person.id));
+    const isolated = group.filter(item => !linked.has(item.person.id));
+    if (connected.length) communities.push({ perk: perkId || dominantPerk(connected), members: connected });
+    isolatePerkGroups(isolated).forEach(bucket => {
+      communities.push({ perk: perkId || bucket.perk, members: bucket.members });
+    });
+  });
+  return communities;
+}
+
+function clusterPerk(person, eventPerkIds, attendeeCounts, opposedIds) {
+  const own = primaryEventPerk(person, eventPerkIds, attendeeCounts);
+  if (own) return own;
+  return opposedIds.find(id => traitList(person).includes(id)) || "";
+}
+
+function clusterOutsiders(items, eventPerkIds, perkLabels, relation, opposedIds = []) {
+  const apart = items.filter(item => !item.stance);
+  const sections = [];
+  // Event perks name the groups. Relations and triangles only split a perk, they do not mix two perks.
+  ["invite", "avoid"].forEach(stance => {
+    const group = items.filter(item => item.stance === stance);
+    const named = stance === "avoid" ? [...eventPerkIds, ...opposedIds] : eventPerkIds;
+    named.forEach(perk => {
+      stanceCommunities(group.filter(item => item.perk === perk), relation, eventPerkIds, perk)
+        .forEach(community => sections.push({ stance, perk: community.perk, members: community.members }));
+    });
+    stanceCommunities(group.filter(item => !item.perk), relation, eventPerkIds)
+      .forEach(community => sections.push({ stance, perk: community.perk, members: community.members }));
+  });
+  const used = { invite: 0, avoid: 0 };
+  return {
+    sections: sections.map((section, index) => {
+      const palette = section.stance === "invite" ? INVITE_COLORS : AVOID_COLORS;
+      const color = palette[used[section.stance] % palette.length];
+      used[section.stance] += 1;
+      return {
+        id: section.stance + (section.perk ? "-" + section.perk : "") + "-" + index,
+        color,
+        stance: section.stance,
+        perk: section.perk,
+        members: section.members,
+        label: clusterLabel(section.stance, section.perk, perkLabels, section.members.length)
+      };
+    }),
+    apart
+  };
 }
 
 function sharedTraitCount(person, traitIds) {
@@ -79,30 +232,24 @@ export function buildEventAnalysis(data, relation, eventId, contributions) {
   const event = (data.events || []).find(item => item.id === eventId) || null;
   const insidePeople = people.filter(person => (person.events || []).includes(eventId));
   const traitIds = distinctiveTraitIds(people, insidePeople);
+  const eventPerkIds = event && Array.isArray(event.traits) ? event.traits : [];
+  const opposedIds = opposedPerkIds(data.traitRules, eventPerkIds);
+  const attendeeCounts = {};
+  eventPerkIds.forEach(id => {
+    attendeeCounts[id] = insidePeople.filter(person => traitList(person).includes(id)).length;
+  });
+  const perkLabels = new Map((data.traits || []).map(trait => [trait.id, trait.label]));
   const outsidePeople = people.filter(person => !(person.events || []).includes(eventId)).map(person => {
     const score = insidePeople.length ? extremeScore(person, insidePeople, relation) : 0;
     const shared = sharedTraitCount(person, traitIds);
-    return { person, score, shared };
-  }).filter(item => Math.abs(item.score) >= 3 || item.shared >= 4);
+    const stance = companyStance(person, insidePeople, relation, eventPerkIds, opposedIds);
+    return { person, score, shared, stance, perk: clusterPerk(person, eventPerkIds, attendeeCounts, opposedIds) };
+  }).filter(item => Math.abs(item.score) >= 3 || item.shared >= 4 || item.perk);
 
   const edges = [];
-
-  const connected = [];
-  const unclustered = [];
-  outsidePeople.forEach(item => {
-    const linked = outsidePeople.some(other => other !== item
-      && Math.min(relation(item.person.id, other.person.id).level, relation(other.person.id, item.person.id).level) > 0);
-    (linked ? connected : unclustered).push(item);
-  });
-  const grouped = connected.length ? clusterProximityPeople(connected.map(item => item.person), relation).groups : [];
-  const byId = new Map(outsidePeople.map(item => [item.person.id, item]));
-  const clusterPeople = grouped.map(ids => ids.map(id => byId.get(id)).filter(Boolean));
-  const sections = clusterPeople.map((members, index) => ({
-    id: "cluster-" + index,
-    color: CLUSTER_COLORS[index % CLUSTER_COLORS.length],
-    members
-  }));
-  if (unclustered.length) sections.push({ id: "apart", color: "", members: unclustered });
+  const grouped = clusterOutsiders(outsidePeople, eventPerkIds, perkLabels, relation, opposedIds);
+  const sections = grouped.sections.map(section => ({ ...section }));
+  if (grouped.apart.length) sections.push({ id: "apart", color: "", members: grouped.apart });
 
   const innerRadius = Math.max(150, insidePeople.length * 46 / (2 * Math.PI));
   const outerCount = outsidePeople.length;
@@ -129,7 +276,11 @@ export function buildEventAnalysis(data, relation, eventId, contributions) {
     if (section.color) clusters.push({
       id: section.id,
       color: section.color,
+      label: section.label,
+      stance: section.stance,
+      perk: section.perk,
       count: section.members.length,
+      ids: section.members.map(item => item.person.id),
       from: cursor - 4,
       to: cursor + (closed ? 360 : span) + 4
     });

@@ -11,8 +11,16 @@
   <meta property="og:description" content="Обычные шашлыки в Лосинке на которых ничего не произошло, но по какой-то причине Игоря после них незаслуженно называли Жопохватом, а Вика Сказка была раздражена и недовольна. Вика думала что пришла в ">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/shashlik.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/shashlik/">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
   <script src="../share.js" defer></script>
+  <script src="../../trait-icons.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".event-traits [data-trait]").forEach(function (chip) {
+        chip.prepend(TraitIcons.create(chip.getAttribute("data-trait")));
+      });
+    });
+  </script>
 </head>
 <body>
   <article class="event-page">
@@ -20,6 +28,7 @@
     <h1>Жопохватские шашлыки</h1>
     <img class="event-cover" src="../../images/events/shashlik.png" alt="Рисованная сцена шашлыков в Лосинке: Тех, Колос, Игорь, Вика Сказка и Миша у мангала">
     <p>Обычные шашлыки в Лосинке на которых ничего не произошло, но по какой-то причине Игоря после них незаслуженно называли Жопохватом, а Вика Сказка была раздражена и недовольна. Вика думала что пришла в культурное общество, но Миша шутил про попы, Игорь пердел, а Тех ржал как сумасшедший и лишь Колос задумчиво поглаживал бороду, ел мясо и смотрел на маленьких веселых людей.</p>
+    <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="cook"><span>повар</span></span></div></section>
     <h2>Участники</h2><p>ТЕХ, Вася Шишкин Колос, Olga, Игорь Шаповалов, Гоша, Вика Сказка, Миша Здоровяк Дискотека</p>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>

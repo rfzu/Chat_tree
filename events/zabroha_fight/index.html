@@ -11,8 +11,16 @@
   <meta property="og:description" content="Воеслав, Тех и Мент напились абсента и поехали на заброшку, после чего устроили бойцовский клуб на парковке. Все обрели кучу синяков, но, как ни странно, всем участникам это очень понравилось, и они о">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/zabroha-fight.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/zabroha_fight/">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
   <script src="../share.js" defer></script>
+  <script src="../../trait-icons.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".event-traits [data-trait]").forEach(function (chip) {
+        chip.prepend(TraitIcons.create(chip.getAttribute("data-trait")));
+      });
+    });
+  </script>
 </head>
 <body>
   <article class="event-page">
@@ -20,6 +28,7 @@
     <h1>Бои на заброшке</h1>
     <img class="event-cover" src="../../images/events/zabroha-fight.png" alt="Рисованная сцена дружеского спарринга Мента, Теха и Воеслава на парковке заброшенного здания">
     <p>Воеслав, Тех и Мент напились абсента и поехали на заброшку, после чего устроили бойцовский клуб на парковке. Все обрели кучу синяков, но, как ни странно, всем участникам это очень понравилось, и они оценивают друг друга на +1.</p>
+    <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="boxer"><span>боксер</span></span><span class="chip" data-trait="alcoholic"><span>алкоголик</span></span><span class="chip" data-trait="aspid"><span>ASPID</span></span></div></section>
     <h2>Участники</h2><p>Мент, ТЕХ, Воеслав</p>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>

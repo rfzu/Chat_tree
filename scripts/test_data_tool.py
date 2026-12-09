@@ -113,6 +113,14 @@ class DataToolTests(unittest.TestCase):
         self.assertEqual(self.call("add-event", "1", "party")[0], 1)
         self.assertEqual(self.path.read_bytes(), original)
 
+    def test_event_traits_must_reference_known_perks(self):
+        self.data["events"][0]["traits"] = ["metal", "missing"]
+        self.write()
+        code, _, error = self.call("validate")
+        self.assertEqual(code, 1)
+        self.assertIn("events[party].traits", error)
+        self.assertIn("missing", error)
+
     def test_malformed_documents_are_reported(self):
         for value in ([], {"people": "bad"}):
             self.path.write_text(json.dumps(value), encoding="utf-8")

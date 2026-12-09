@@ -118,6 +118,7 @@
   var catalogCollapsed = false;
   var catalogScrollTop = 0;
   var detailFrom = "person";
+  var returnView = null;
   var edgeFilter = "all";
   var relationTab = "out";
   var showWeak = document.getElementById("show-weak");
@@ -495,6 +496,7 @@
   function choose(id, focus) {
     if (!document.getElementById("card").contains(document.activeElement)) panelOpener = document.activeElement;
     selectedId = id;
+    returnView = null;
     view = { type: "person", id: id };
     relationTab = "out";
     paintSelection();
@@ -907,6 +909,7 @@
   function restView() {
     selectedId = null;
     detailFrom = "person";
+    returnView = null;
     view = narrow.matches ? { type: "empty" } : { type: "catalog" };
   }
 
@@ -915,6 +918,12 @@
   }
 
   function popDetailView() {
+    if (returnView) {
+      view = returnView;
+      returnView = null;
+      paint();
+      return;
+    }
     view = detailFrom === "catalog" || !selectedId
       ? { type: "catalog" }
       : { type: "person", id: selectedId };
@@ -940,6 +949,7 @@
     catalogCollapsed = false;
     selectedId = null;
     detailFrom = "catalog";
+    returnView = null;
     view = { type: "catalog" };
     network.unselectAll();
     paintSelection();
@@ -1180,6 +1190,21 @@
       figure.classList.add("event-illustration");
       card.appendChild(figure);
     }
+    var eventTraits = item.traits || [];
+    if (eventTraits.length) {
+      var traitBlock = document.createElement("div");
+      traitBlock.className = "block";
+      var traitTitle = document.createElement("h3");
+      traitTitle.textContent = "Особенности";
+      traitBlock.appendChild(traitTitle);
+      var traitChips = document.createElement("div");
+      traitChips.className = "chips";
+      eventTraits.forEach(function (traitId) {
+        if (traitById[traitId]) traitChips.appendChild(chip(traitById[traitId].label, { "data-trait": traitId }));
+      });
+      traitBlock.appendChild(traitChips);
+      card.appendChild(traitBlock);
+    }
     addText(card, item.text);
     addHeading(card, "Как влияет");
     var rules = (data.eventRules || []).filter(function (rule) {
@@ -1368,7 +1393,7 @@
     button.type = "button";
     button.className = "link back";
     button.setAttribute("data-back", "1");
-    button.textContent = detailFrom === "catalog" ? "К списку" : "К человеку";
+    button.textContent = returnView && returnView.type === "event" ? "К событию" : detailFrom === "catalog" ? "К списку" : "К человеку";
     return button;
   }
 
@@ -1450,6 +1475,7 @@
     }
     var traitButton = event.target.closest("[data-trait]");
     if (traitButton) {
+      returnView = view.type === "event" ? { type: "event", id: view.id } : null;
       detailFrom = view.type === "catalog" ? "catalog" : "person";
       view = { type: "trait", id: traitButton.getAttribute("data-trait") };
       paint();

@@ -11,8 +11,16 @@
   <meta property="og:description" content="Это был прекрасный Новый год, после которого останутся прекрасные воспоминания: СВД отгоняющий мечом ухажеров от своей девушки, Игорь играющий в боулинг бутылками, пляшущий в осколках бутылок Андрей К">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/ment-ny.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/ment-ny/">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
   <script src="../share.js" defer></script>
+  <script src="../../trait-icons.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".event-traits [data-trait]").forEach(function (chip) {
+        chip.prepend(TraitIcons.create(chip.getAttribute("data-trait")));
+      });
+    });
+  </script>
 </head>
 <body>
   <article class="event-page">
@@ -20,6 +28,7 @@
     <h1>Новый год у Мента</h1>
     <img class="event-cover" src="../../images/events/ment-ny.png" alt="Рисованная новогодняя вечеринка у Мента: восемь участников у праздничного стола и ёлки">
     <p>Это был прекрасный Новый год, после которого останутся прекрасные воспоминания: СВД отгоняющий мечом ухажеров от своей девушки, Игорь играющий в боулинг бутылками, пляшущий в осколках бутылок Андрей Киселев, сэйбринг от Теха, питье пива по-американски в ванной от Налари, крики «РОССИЯ», порно-самореклама от Элины, снежные покатушки с Рысью по люберецкой куче мусора и проспавший всё веселье Влад — напился и рад. Всем участникам очень понравилась вечеринка, и они оценивают Мента на +1. Мент больше их не позовёт и оценивает всех участников на −1. Кожин и Пикалова недолюбливают друг друга на −1 из-за курицы на этом Новом году.</p>
+    <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="grim-party"><span>Grim Party</span></span><span class="chip" data-trait="alcoholic"><span>алкоголик</span></span><span class="chip" data-trait="aspid"><span>ASPID</span></span></div></section>
     <h2>Участники</h2><p>Мент, ТЕХ, Андрей Киселев, Налари, Рысь, СВД, Игорь Шаповалов, Владислав Андреев Джиза</p>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>

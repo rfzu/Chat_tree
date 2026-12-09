@@ -33,8 +33,13 @@ test("analysis keeps guests inside and splits outsiders by score or perks", () =
   assert.equal(model.outside.find(person => person.id === "e").score, 4);
   assert.equal(model.edges.find(edge => edge.from === "a" && edge.to === "b").level, 1);
   assert.equal(model.edges.some(edge => edge.from === "c" && edge.to === "a"), false);
-  assert.equal(model.clusters.length, 1);
-  assert.equal(model.clusters[0].count, 2);
+  const invite = model.clusters.find(cluster => cluster.ids.includes("e"));
+  const avoid = model.clusters.find(cluster => cluster.ids.includes("f"));
+  assert.equal(model.clusters.length, 2);
+  assert.match(invite.label, /^Звать/);
+  assert.equal(invite.ids.includes("f"), false);
+  assert.match(avoid.label, /^Не звать/);
+  assert.equal(model.clusters.some(cluster => cluster.ids.includes("d")), false);
   model.inside.concat(model.outside).forEach(person => {
     assert.ok(Number.isFinite(person.x) && Number.isFinite(person.y));
   });
@@ -64,6 +69,166 @@ test("a person click explains company fit and the event shift", () => {
   const host = explainEventPerson({ personId: "a", data, eventId: "party", relation: withParts, model });
   assert.equal(host.attended, true);
   assert.equal(host.shifts.some(shift => shift.to === "b" && shift.level === 1 && shift.reason === "угощение"), true);
+});
+
+test("event perks name separate invite and avoid clusters", () => {
+  const guests = ["a", "b", "c"].map(id => ({ id, name: id, events: ["party"], traits: ["hiker"] }));
+  const outsiders = [
+    { id: "h1", name: "Нина", traits: ["hiker"] },
+    { id: "h2", name: "Нина2", traits: ["hiker"] },
+    { id: "m1", name: "Митя", traits: ["metal"] },
+    { id: "m2", name: "Митя2", traits: ["metal"] },
+    { id: "plain", name: "Петя", traits: [] },
+    { id: "clash", name: "Кира", traits: ["hiker"] },
+    { id: "mixed", name: "Миша", traits: ["hiker"] }
+  ];
+  const levels = {
+    "h1>a": 4, "a>h1": 4, "h2>a": 3, "a>h2": 1,
+    "m1>b": -4, "b>m1": -3, "m2>b": -5,
+    "plain>a": 4, "a>plain": 2,
+    "clash>a": -4,
+    "mixed>a": 4, "a>mixed": -3
+  };
+  const local = {
+    people: [...guests, ...outsiders],
+    traits: [{ id: "hiker", label: "походник" }, { id: "metal", label: "металлист" }],
+    events: [{ id: "party", label: "Праздник", traits: ["hiker", "metal"] }],
+    pairs: []
+  };
+  const model = buildEventAnalysis(local, (from, to) => ({ level: levels[from + ">" + to] || 0 }), "party");
+  const hike = model.clusters.find(cluster => cluster.perk === "hiker" && cluster.stance === "invite");
+  const metal = model.clusters.find(cluster => cluster.perk === "metal" && cluster.stance === "avoid");
+  const called = model.clusters.find(cluster => cluster.stance === "invite" && !cluster.perk);
+  assert.deepEqual(hike.ids.sort(), ["h1", "h2"]);
+  assert.match(hike.label, /^походник,/);
+  assert.deepEqual(metal.ids.sort(), ["m1", "m2"]);
+  assert.match(metal.label, /Не звать · металлист/);
+  assert.deepEqual(called.ids, ["plain"]);
+  const rejected = model.clusters.find(cluster => cluster.ids.includes("clash"));
+  assert.equal(rejected.stance, "avoid");
+  assert.equal(rejected.perk, "hiker");
+  assert.match(rejected.label, /Не звать · походник/);
+  assert.equal(model.clusters.some(cluster => cluster.ids.includes("mixed")), false);
+  assert.ok(model.clusters.indexOf(hike) < model.clusters.indexOf(called));
+  assert.ok(model.clusters.indexOf(called) < model.clusters.indexOf(metal));
+});
+
+test("a closed triplet stays inside its perk and apart from another pair", () => {
+  const guests = ["g"].map(id => ({ id, name: id, events: ["party"], traits: ["hiker"] }));
+  const outsiders = ["a", "b", "c", "d", "e", "f"].map(id => ({
+    id,
+    name: id,
+    traits: id === "f" ? [] : ["hiker"]
+  }));
+  const mutual = { ab: 2, ba: 2, bc: 2, cb: 2, ac: 2, ca: 2, de: 2, ed: 2 };
+  outsiders.forEach(person => { mutual[person.id + "g"] = 4; mutual["g" + person.id] = 4; });
+  const local = {
+    people: [...guests, ...outsiders],
+    traits: [{ id: "hiker", label: "походник" }],
+    events: [{ id: "party", label: "Праздник", traits: ["hiker"] }],
+    pairs: []
+  };
+  const model = buildEventAnalysis(local, (from, to) => ({ level: mutual[from + to] || 0 }), "party");
+  const triangle = model.clusters.find(cluster => cluster.ids.includes("c"));
+  assert.deepEqual(triangle.ids.sort(), ["a", "b", "c"]);
+  assert.match(triangle.label, /^походник,/);
+  const pair = model.clusters.find(cluster => cluster.ids.includes("d"));
+  assert.deepEqual(pair.ids.sort(), ["d", "e"]);
+  assert.notEqual(pair, triangle);
+  const plain = model.clusters.find(cluster => cluster.ids.includes("f"));
+  assert.equal(plain.perk, "");
+  assert.match(plain.label, /^Звать/);
+  assert.equal(plain.ids.includes("a"), false);
+});
+
+test("each event perk is its own cluster until a hard conflict leaves it", () => {
+  const guests = ["a", "b"].map(id => ({ id, name: id, events: ["party"], traits: ["girl"] }));
+  const outsiders = [
+    { id: "w1", name: "Нина", traits: ["girl"] },
+    { id: "w2", name: "Катя", traits: ["girl"] },
+    { id: "w3", name: "Оля", traits: ["girl"] },
+    { id: "bx", name: "Гриша", traits: ["boxer"] },
+    { id: "bad", name: "Кира", traits: ["girl"] }
+  ];
+  const levels = {
+    "bad>a": -4,
+    "w1>w2": 2, "w2>w1": 2, "w2>w3": 2, "w3>w2": 2, "w1>w3": 2, "w3>w1": 2
+  };
+  const local = {
+    people: [...guests, ...outsiders],
+    traits: [{ id: "girl", label: "девушка" }, { id: "boxer", label: "боксер" }],
+    events: [{ id: "party", label: "Драка", traits: ["girl", "boxer"] }],
+    pairs: []
+  };
+  const model = buildEventAnalysis(local, (from, to) => ({ level: levels[from + ">" + to] || 0 }), "party");
+  const girls = model.clusters.find(cluster => cluster.ids.includes("w1"));
+  assert.deepEqual(girls.ids.sort(), ["w1", "w2", "w3"]);
+  assert.equal(girls.perk, "girl");
+  assert.match(girls.label, /^девушка,/);
+  const boxers = model.clusters.find(cluster => cluster.perk === "boxer");
+  assert.deepEqual(boxers.ids, ["bx"]);
+  assert.match(boxers.label, /^боксер,/);
+  const rejected = model.clusters.find(cluster => cluster.ids.includes("bad"));
+  assert.equal(rejected.stance, "avoid");
+  assert.equal(rejected.perk, "girl");
+  assert.ok(model.clusters.indexOf(girls) < model.clusters.indexOf(boxers));
+  assert.ok(model.clusters.indexOf(boxers) < model.clusters.indexOf(rejected));
+});
+
+test("an antagonist of an event perk is a separate don't-invite cluster", () => {
+  const guests = ["a"].map(id => ({ id, name: id, events: ["party"], traits: ["alcoholic"] }));
+  const outsiders = [
+    { id: "d1", name: "Дима", traits: ["alcoholic"] },
+    { id: "d2", name: "Денис", traits: ["alcoholic", "sober"] },
+    { id: "s1", name: "Сева", traits: ["sober"] },
+    { id: "s2", name: "Соня", traits: ["sober"] }
+  ];
+  const local = {
+    people: [...guests, ...outsiders],
+    traits: [{ id: "alcoholic", label: "алкоголик" }, { id: "sober", label: "бросил пить" }],
+    events: [{ id: "party", label: "Дегустация", traits: ["alcoholic"] }],
+    traitRules: [
+      { from: "alcoholic", to: "sober", score: -1 },
+      { from: "sober", to: "alcoholic", score: -1 },
+      { from: "girl", fromAlso: "goth", to: "fisher", score: -1 }
+    ],
+    pairs: []
+  };
+  const levels = { "s2>a": 4, "a>s2": 4 };
+  const model = buildEventAnalysis(local, (from, to) => ({ level: levels[from + ">" + to] || 0 }), "party");
+  const drinkers = model.clusters.find(cluster => cluster.perk === "alcoholic" && cluster.stance === "invite");
+  assert.deepEqual(drinkers.ids.sort(), ["d1", "d2"]);
+  assert.match(drinkers.label, /^алкоголик,/);
+  const quit = model.clusters.find(cluster => cluster.perk === "sober");
+  assert.equal(quit.stance, "avoid");
+  assert.deepEqual(quit.ids.sort(), ["s1", "s2"]);
+  assert.match(quit.label, /Не звать · бросил пить/);
+  assert.ok(model.clusters.indexOf(drinkers) < model.clusters.indexOf(quit));
+});
+
+test("a perk listed on the event stays an invite even if it opposes another", () => {
+  const guests = ["a"].map(id => ({ id, name: id, events: ["party"], traits: ["sober"] }));
+  const outsiders = [
+    { id: "d1", name: "Дима", traits: ["alcoholic"] },
+    { id: "s1", name: "Сева", traits: ["sober"] }
+  ];
+  const local = {
+    people: [...guests, ...outsiders],
+    traits: [{ id: "alcoholic", label: "алкоголик" }, { id: "sober", label: "бросил пить" }],
+    events: [{ id: "party", label: "Кино", traits: ["alcoholic", "sober"] }],
+    traitRules: [
+      { from: "alcoholic", to: "sober", score: -1 },
+      { from: "sober", to: "alcoholic", score: -1 }
+    ],
+    pairs: []
+  };
+  const model = buildEventAnalysis(local, () => ({ level: 0 }), "party");
+  const drinkers = model.clusters.find(cluster => cluster.perk === "alcoholic");
+  const quit = model.clusters.find(cluster => cluster.perk === "sober");
+  assert.equal(drinkers.stance, "invite");
+  assert.deepEqual(drinkers.ids, ["d1"]);
+  assert.equal(quit.stance, "invite");
+  assert.deepEqual(quit.ids, ["s1"]);
 });
 
 test("events are ordered by how many people attended", () => {

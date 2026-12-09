@@ -108,7 +108,7 @@ function eventChoice(item, selected) {
 }
 
 function renderMeta(meta, model) {
-  const legend = model.clusters.map(cluster => `<li><span class="analysis-swatch" style="background:${cluster.color}"></span>${cluster.count} человек</li>`).join("");
+  const legend = model.clusters.map(cluster => `<li><span class="analysis-swatch" style="background:${cluster.color}"></span>${escapeHtml(cluster.label || cluster.count + " человек")}</li>`).join("");
   const apart = model.outside.length - model.clusters.reduce((sum, cluster) => sum + cluster.count, 0);
   meta.innerHTML = `<ul class="analysis-legend">
       ${legend}
@@ -151,10 +151,21 @@ function renderInspect(node, info) {
   node.innerHTML = `<div class="analysis-inspect-head">${photo}<div><h3>${escapeHtml(info.name)}</h3><p>${escapeHtml(place)}</p></div><button type="button" class="ghost" data-analysis-close>Закрыть</button></div>${shared}${fit}<h4>Что изменило событие</h4>${shifts}`;
 }
 
-function renderCopy(copy, model) {
+function renderCopy(copy, model, traitsById) {
   const event = model.event;
-  copy.innerHTML = `${event ? `<a class="event-permalink" href="events/${encodeURIComponent(event.id)}/">Открыть страницу события</a>` : ""}
+  const traits = (event && event.traits || []).filter(id => traitsById[id]);
+  const chips = traits.map(id => `<span class="chip"><span>${escapeHtml(traitsById[id].label)}</span></span>`).join("");
+  const traitsBlock = chips
+    ? `<section class="analysis-traits" aria-label="Особенности"><h3>Особенности</h3><div class="chips">${chips}</div></section>`
+    : "";
+  copy.innerHTML = `${traitsBlock}
+    ${event ? `<a class="event-permalink" href="events/${encodeURIComponent(event.id)}/">Открыть страницу события</a>` : ""}
     <p class="analysis-text">${escapeHtml(event && event.text ? event.text : "")}</p>`;
+  if (window.TraitIcons) {
+    copy.querySelectorAll(".analysis-traits .chip").forEach((chip, index) => {
+      chip.prepend(TraitIcons.create(traits[index]));
+    });
+  }
 }
 
 function mount({ root, data, relation, contributions }) {
@@ -165,6 +176,7 @@ function mount({ root, data, relation, contributions }) {
   const meta = root.querySelector("[data-analysis-meta]");
   const copy = root.querySelector("[data-analysis-copy]");
   const inspect = root.querySelector("[data-analysis-inspect]");
+  const traitsById = Object.fromEntries((data.traits || []).map(trait => [trait.id, trait]));
   const events = analysisEvents(data);
   let eventId = events[0] ? events[0].id : "";
   let inspectedId = "";
@@ -193,7 +205,7 @@ function mount({ root, data, relation, contributions }) {
     });
     renderScene(scene, model, inspectedId);
     renderMeta(meta, model);
-    renderCopy(copy, model);
+    renderCopy(copy, model, traitsById);
     const names = new Map((data.people || []).map(person => [person.id, person.name]));
     const info = explainEventPerson({ personId: inspectedId, data, eventId, relation, contributions, model });
     if (info) info.shifts.forEach(shift => {

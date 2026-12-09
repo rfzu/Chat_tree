@@ -11,8 +11,16 @@
   <meta property="og:description" content="Саша снял огромный дом с бассейном и бильярдом, было очень весело. Сап подралась с Катей Пикаловой: оценивают друг друга на −1. Оля недовольна поведением Сап и оценивает её на −1. Все участники оценив">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/ment-bday.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/ment-bday/">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
   <script src="../share.js" defer></script>
+  <script src="../../trait-icons.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".event-traits [data-trait]").forEach(function (chip) {
+        chip.prepend(TraitIcons.create(chip.getAttribute("data-trait")));
+      });
+    });
+  </script>
 </head>
 <body>
   <article class="event-page">
@@ -20,6 +28,7 @@
     <h1>День рождения Мента</h1>
     <img class="event-cover" src="../../images/events/ment-bday.png" alt="День рождения Мента в большом доме с бассейном и бильярдом">
     <p>Саша снял огромный дом с бассейном и бильярдом, было очень весело. Сап подралась с Катей Пикаловой: оценивают друг друга на −1. Оля недовольна поведением Сап и оценивает её на −1. Все участники оценивают Мента на +1.</p>
+    <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="grim-party"><span>Grim Party</span></span><span class="chip" data-trait="alcoholic"><span>алкоголик</span></span><span class="chip" data-trait="aspid"><span>ASPID</span></span></div></section>
     <h2>Участники</h2><p>Мент, ТЕХ, Владислав Андреев Джиза, Лина, Бабка Сапья, Kat Пикалова</p>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>

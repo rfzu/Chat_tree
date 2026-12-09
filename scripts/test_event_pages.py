@@ -128,6 +128,47 @@ class EventPageTests(unittest.TestCase):
             self.assertIn("&lt;action&gt;", html)
             self.assertIn("timeline-initials", html)
             self.assertNotIn("<script>unsafe</script>", html)
+            self.assertNotIn('class="event-traits"', html)
+
+    def test_traits_appear_with_the_description_and_on_a_story_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            materials = root / "materials/events/sample"
+            materials.mkdir(parents=True)
+            timeline = {
+                "presentation": "story", "intro": "Вступление",
+                "steps": [{"id": "offer", "title": "Начало", "note": "Текст",
+                           "participants": [{"personId": "1", "name": "Имя", "action": "смотрит"}]}]
+            }
+            (materials / "timeline.json").write_text(json.dumps(timeline), encoding="utf-8")
+            data = {
+                "people": [{"id": "1", "name": "Имя"}],
+                "traits": [{"id": "hiker", "label": "походник"}, {"id": "raver", "label": "<рейвер>"}],
+                "events": [
+                    {"id": "skazka", "label": "Сказка", "text": "Дождь и грязь", "traits": ["hiker", "raver"]},
+                    {"id": "sample", "label": "История", "text": "Коротко", "traits": ["hiker"]},
+                    {"id": "plain", "label": "Спор", "text": "Разговор"},
+                ],
+            }
+            with patch.object(pages, "ROOT", root):
+                pages.build(data)
+            page = (root / "events/skazka/index.html").read_text(encoding="utf-8")
+            self.assertLess(page.index("Дождь и грязь"), page.index('class="event-traits"'))
+            self.assertIn(">Особенности</h2>", page)
+            self.assertIn("походник", page)
+            self.assertIn("&lt;рейвер&gt;", page)
+            self.assertIn("trait-icons.js", page)
+            self.assertIn("DOMContentLoaded", page)
+            story = (root / "events/sample/index.html").read_text(encoding="utf-8")
+            self.assertLess(story.index("Вступление"), story.index('class="event-traits"'))
+            self.assertIn("походник", story)
+            plain = (root / "events/plain/index.html").read_text(encoding="utf-8")
+            self.assertNotIn('class="event-traits"', plain)
+            self.assertNotIn("trait-icons.js", plain)
+            data["events"][2]["traits"] = ["missing"]
+            with patch.object(pages, "ROOT", root):
+                with self.assertRaises(ValueError):
+                    pages.build(data)
 
 
 if __name__ == "__main__":

@@ -11,8 +11,16 @@
   <meta property="og:description" content="Лучший открытый фестиваль электронной музыки где собираются все объебосы Москвы чтобы приблизиться к коллективному бессознательному в трехдневном рейве. Обычно совпадает с ливневыми дождями и все полз">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/skazka.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/skazka/">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
   <script src="../share.js" defer></script>
+  <script src="../../trait-icons.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".event-traits [data-trait]").forEach(function (chip) {
+        chip.prepend(TraitIcons.create(chip.getAttribute("data-trait")));
+      });
+    });
+  </script>
 </head>
 <body>
   <article class="event-page">
@@ -20,6 +28,7 @@
     <h1>Сказка</h1>
     <img class="event-cover" src="../../images/events/skazka.png" alt="Друзья на дождливом рейв-фестивале «Сказка» среди грязи и сценических огней">
     <p>Лучший открытый фестиваль электронной музыки где собираются все объебосы Москвы чтобы приблизиться к коллективному бессознательному в трехдневном рейве. Обычно совпадает с ливневыми дождями и все ползают обжабленные в грязи приближаясь к природе. Тех благодарен Дмитрию ТриплИпе на +1: тот дал ипу.</p>
+    <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="hiker"><span>походник</span></span><span class="chip" data-trait="raver"><span>рейвер</span></span></div></section>
     <h2>Участники</h2><p>Вика Китай Готод, Алина, ТЕХ, Андрей Киселев, Петр Егоровский, Вася Шишкин Колос, A.M. Вова, Ешка Мутаборова, Иконостас Теплицких, Лина, Вика Сказка, Даня, Илюша, Мальвина, Персик, Вика Гречанка, Маша Шмель, Дмитрий ТриплИпа</p>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>

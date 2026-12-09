@@ -22,11 +22,13 @@ export function buildProximityTies(people, relation, method = 'triangles') {
   return edges;
 }
 
-export function clusterProximityPeople(people, relation, method = 'triangles') {
+export function clusterProximityPeople(people, relation, method = 'triangles', weightOf = null) {
   const edges = buildProximityTies(people, relation, method);
   const graph = new UndirectedGraph();
   people.forEach(person => graph.addNode(person.id));
-  edges.forEach(edge => graph.addEdge(edge.source, edge.target, { weight: edge.clusterWeight }));
+  edges.forEach(edge => graph.addEdge(edge.source, edge.target, {
+    weight: weightOf ? weightOf(edge) : edge.clusterWeight
+  }));
   // A fresh fixed seed makes repeated calculations reproducible.
   let seed = 42;
   const rng = () => {

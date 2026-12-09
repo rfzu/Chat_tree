@@ -102,7 +102,24 @@ def render_timeline(event_id, data, timeline=None):
             f'<div class="timeline-list">{"".join(entries)}</div></section>')
 
 
-def render_story(event, data, timeline, chronology, illustration):
+def render_traits(event, traits):
+    ids = event.get("traits") or []
+    if not ids:
+        return ""
+    chips = []
+    for trait_id in ids:
+        trait = traits.get(trait_id)
+        if trait is None:
+            raise ValueError(f"{event['id']}: unknown trait {trait_id}")
+        chips.append(
+            f'<span class="chip" data-trait="{escape(trait_id, quote=True)}">'
+            f'<span>{escape(trait["label"])}</span></span>'
+        )
+    return ('<section class="event-traits" aria-label="Особенности"><h2>Особенности</h2>'
+            f'<div class="chips">{"".join(chips)}</div></section>')
+
+
+def render_story(event, data, timeline, chronology, illustration, traits_html=""):
     people = {str(person["id"]): person for person in data["people"]}
     cast = {}
     for step in timeline["steps"]:
@@ -116,6 +133,7 @@ def render_story(event, data, timeline, chronology, illustration):
     <h1>{title}</h1>
     <p class="story-subtitle">{escape(timeline.get('subtitle', ''))}</p>
     <p class="story-intro">{escape(timeline.get('intro', ''))}</p>
+    {traits_html}
     <section class="story-cast" aria-labelledby="cast-heading">
       <h2 id="cast-heading">В этой истории</h2>
       <ul class="timeline-people">{portraits}</ul>
@@ -149,6 +167,17 @@ def build(data):
             encoded = escape(json.dumps(items, ensure_ascii=False), quote=True)
             illustration = (f'<figure data-event-gallery data-label="{title}" data-images="{encoded}">'
                             f'<img class="event-cover" src="{items[0]["src"]}" alt="{escape(items[0]["alt"])}"></figure>')
+        traits = {trait["id"]: trait for trait in data.get("traits", [])}
+        traits_html = render_traits(event, traits)
+        trait_script = """  <script src="../../trait-icons.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".event-traits [data-trait]").forEach(function (chip) {
+        chip.prepend(TraitIcons.create(chip.getAttribute("data-trait")));
+      });
+    });
+  </script>
+""" if traits_html else ""
         names = [escape(p["name"]) for p in data["people"] if event_id in p.get("events", [])]
         participants = ""
         if names:
@@ -169,15 +198,16 @@ def build(data):
   <meta property="og:description" content="{preview}">
   <meta property="og:image" content="{PUBLIC_BASE}{image}">
   <meta property="og:url" content="{PUBLIC_BASE}events/{event_id}/">
-  <link rel="stylesheet" href="../../styles.css{('?v=20261209-event-gallery' if gallery else '?v=20261208-technotatu-story' if story else '')}">
+  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
   <script src="../share.js" defer></script>
-{('  <script src="../../event-gallery.js?v=20261209-gallery" defer></script>' + chr(10)) if gallery else ''}</head>
+{('  <script src="../../event-gallery.js?v=20261209-gallery" defer></script>' + chr(10)) if gallery else ''}{trait_script}</head>
 <body>
   <article class="event-page">
     <a href="../../">Карта Słowiańy</a>
     <h1>{title}</h1>
     {illustration}
     <p>{description}</p>
+    {traits_html}
 {("    " + timeline + chr(10)) if timeline else ""}    {participants}
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>
@@ -188,7 +218,7 @@ def build(data):
         if story:
             start = page.index('  <article class="event-page">')
             end = page.index("  </article>", start) + len("  </article>")
-            page = page[:start] + render_story(event, data, timeline_data, timeline, illustration) + page[end:]
+            page = page[:start] + render_story(event, data, timeline_data, timeline, illustration, traits_html) + page[end:]
         (folder / "index.html").write_text(page, encoding="utf-8")
 
 

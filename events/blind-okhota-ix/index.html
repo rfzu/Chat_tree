@@ -11,8 +11,16 @@
   <meta property="og:description" content="Король Киселев и Настя Девятка регулярно спорят друг с другом что лучше — Крепкая Охота, которая нравится Королю, или Балтика IX, в честь которой назвали Настю. В слепой дегустации они раз за разом пу">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/blind-okhota-ix.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/blind-okhota-ix/">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
   <script src="../share.js" defer></script>
+  <script src="../../trait-icons.js" defer></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".event-traits [data-trait]").forEach(function (chip) {
+        chip.prepend(TraitIcons.create(chip.getAttribute("data-trait")));
+      });
+    });
+  </script>
 </head>
 <body>
   <article class="event-page">
@@ -20,6 +28,7 @@
     <h1>Слепая дегустация Охоты и Девятки</h1>
     <img class="event-cover" src="../../images/events/blind-okhota-ix.png" alt="Андрей Киселев и Настя Девяточка спорят во время слепой дегустации пива">
     <p>Король Киселев и Настя Девятка регулярно спорят друг с другом что лучше — Крепкая Охота, которая нравится Королю, или Балтика IX, в честь которой назвали Настю. В слепой дегустации они раз за разом путают эти напитки богов, но сам факт дегустации очень нравится им двоим и всем окружающим. Оценивают друг друга на +1.</p>
+    <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="alcoholic"><span>алкоголик</span></span></div></section>
     <h2>Участники</h2><p>Андрей Киселев, Настя Девяточка</p>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>

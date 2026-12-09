@@ -62,6 +62,22 @@ def validate(data):
                     errors.append(f"{location}: повтор {value!r}")
                 seen.add(encoded)
 
+    for event in data["events"]:
+        if "traits" not in event:
+            continue
+        values = event["traits"]
+        location = f"events[{event.get('id')}].traits"
+        if not isinstance(values, list):
+            errors.append(f"{location}: ожидается массив ID")
+            continue
+        seen = set()
+        for value in values:
+            ref(value, "traits", location)
+            encoded = json.dumps(value, sort_keys=True)
+            if encoded in seen:
+                errors.append(f"{location}: повтор {value!r}")
+            seen.add(encoded)
+
     for key, catalog in (("traitRules", "traits"), ("eventRules", "events")):
         seen = set()
         for i, rule in enumerate(data[key]):
