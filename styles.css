@@ -785,7 +785,8 @@ body.filters-open .pills { display:flex; }
 .screen-nav { display:flex; align-items:center; gap:4px; }
 .screen-nav button { padding:10px 12px; min-height:44px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font:inherit; font-size:14px; cursor:pointer; }
 .screen-nav button[aria-selected="true"] { color:var(--text); border-color:var(--friend); }
-body.planner-active .people-search, body.planner-active .count, body.planner-active #panel-toggle { display:none; }
+body.planner-active .people-search, body.planner-active .count, body.planner-active #panel-toggle,
+body.analysis-active .people-search, body.analysis-active .count, body.analysis-active #panel-toggle { display:none; }
 .planner-field { border:0; padding:0; margin:0 0 24px; min-width:0; }
 .planner-field legend { margin-bottom:12px; font-size:15px; font-weight:600; }
 .planner-type-choice { padding:9px 14px; margin:0 6px 6px 0; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:13px; cursor:pointer; }
@@ -826,13 +827,51 @@ body.planner-active .people-search, body.planner-active .count, body.planner-act
 .planner-report-block--caution h3, .planner-report-block--warning h3 { color:#e3bd7e; }
 .planner-report-block--unknown h3, .planner-report-block--separate h3 { color:var(--muted); }
 .planner-copy-fallback { width:100%; min-height:200px; padding:12px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px; }
+.analysis-screen { flex:1; display:grid; grid-template-columns:minmax(0, 1fr) clamp(320px, 29vw, 420px); grid-template-rows:minmax(0, 1fr); min-width:0; min-height:0; overflow:hidden; }
+.analysis-main { display:flex; flex-direction:column; min-width:0; min-height:0; padding:24px; overflow:auto; overscroll-behavior:contain; }
+.analysis-head { flex:none; }
+.analysis-main h1 { margin:0 0 12px; font-size:clamp(25px, 3vw, 34px); letter-spacing:-.7px; }
+.analysis-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; margin:0 0 12px; }
+.analysis-scene { position:relative; flex:1 0 520px; min-height:520px; overflow:hidden; }
+.analysis-stage { position:absolute; left:50%; top:50%; width:1040px; height:780px; }
+.analysis-svg { position:absolute; inset:0; width:1040px; height:780px; }
+.analysis-event, .analysis-person { position:absolute; display:flex; flex-direction:column; align-items:center; transform:translate(-50%, -50%); z-index:1; }
+.analysis-person { z-index:2; }
+.analysis-cover { width:112px; height:112px; border-radius:18px; object-fit:cover; border:3px solid #edf2f5; }
+.analysis-event span { margin-top:8px; max-width:180px; text-align:center; font-size:13px; font-weight:600; line-height:1.3; }
+.analysis-face { position:relative; }
+.analysis-face img, .analysis-fallback { width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid var(--ring, #8eb4c9); background:#263744; display:grid; place-items:center; }
+.analysis-person.dashed .analysis-face img, .analysis-person.dashed .analysis-fallback { border-style:dashed; }
+.analysis-fallback { color:#edf2f5; font-weight:700; }
+.analysis-badge { position:absolute; right:-8px; bottom:-4px; min-width:18px; padding:0 3px; border-radius:999px; font-size:12px; font-weight:700; line-height:16px; text-align:center; }
+.analysis-badge.friend { background:#48b58a; color:#0c2119; }
+.analysis-badge.conflict { background:#e99764; color:#302014; }
+.analysis-person-name { position:absolute; left:50%; width:max-content; max-width:96px; overflow:hidden; text-overflow:ellipsis; transform:translateX(-50%); font-size:12px; font-weight:600; color:#e5edf2; text-shadow:0 1px 2px #111820; white-space:nowrap; }
+.analysis-person-name.below { top:calc(100% + 4px); }
+.analysis-person-name.above { bottom:calc(100% + 4px); }
+.analysis-controls { display:flex; flex-direction:column; min-width:0; min-height:0; padding:24px; overflow:hidden; background:var(--panel); border-left:1px solid var(--border); }
+.analysis-controls > h2 { flex:none; margin:0 0 16px; font-size:23px; letter-spacing:-.5px; }
+.analysis-controls .rel-list { padding:0; }
+.analysis-event-list { flex:1 1 auto; min-height:0; margin:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--border) var(--panel); }
+.analysis-event-list .catalog-row[aria-pressed="true"] { background:#1e3344; box-shadow:inset 0 0 0 1px var(--friend); }
+.analysis-copy { flex:none; max-width:78ch; margin-top:16px; }
+.analysis-copy .event-permalink { margin:0 0 8px; max-width:100%; }
+.analysis-text { margin:0; white-space:pre-line; line-height:1.5; }
+.analysis-legend { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 16px; }
+.analysis-legend li { display:flex; align-items:center; gap:8px; }
+.analysis-swatch { width:14px; height:14px; border-radius:4px; flex:none; background:#8f9aa6; }
+.analysis-swatch.dashed { background:transparent; border:2px dashed #a7b6c4; box-sizing:border-box; }
+.analysis-count { margin:0; color:var(--muted); }
 @media (max-width:800px) {
   .top { flex-wrap:wrap; }
   .screen-nav { order:5; flex-basis:100%; }
   .screen-nav button { flex:1; }
-  .planner-screen { display:flex; flex-direction:column; overflow:auto; overscroll-behavior:contain; }
-  .planner-controls { order:-1; flex:none; overflow:visible; padding:20px 16px; border-left:0; border-bottom:1px solid var(--border); }
-  .planner-main { flex:none; overflow:visible; padding:20px 16px; }
+  .planner-screen, .analysis-screen { display:flex; flex-direction:column; overflow:auto; overscroll-behavior:contain; }
+  .planner-controls, .analysis-controls { order:-1; flex:none; overflow:visible; padding:20px 16px; border-left:0; border-bottom:1px solid var(--border); }
+  .analysis-controls { display:block; }
+  .analysis-event-list { max-height:70vh; }
+  .analysis-scene { flex-basis:auto; height:480px; min-height:480px; }
+  .planner-main, .analysis-main { flex:none; overflow:visible; padding:20px 16px; }
   .planner-scene { height:480px; }
   .planner-report-heading { align-items:flex-start; flex-wrap:wrap; gap:8px; }
   .planner-report h2 { margin-bottom:8px; }

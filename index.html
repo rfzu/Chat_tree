@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Słowiańy</title>
   <link rel="icon" type="image/png" href="images/slowiany-logo.png">
-  <link rel="stylesheet" href="styles.css?v=20261209-event-link">
+  <link rel="stylesheet" href="styles.css?v=20261210-analysis4">
 </head>
 <body>
   <header class="top">
@@ -15,6 +15,7 @@
     </div>
     <nav class="screen-nav" role="tablist" aria-label="Раздел сайта">
       <button type="button" id="map-tab" role="tab" data-screen="map" aria-controls="map-screen" aria-selected="true">Карта</button>
+      <button type="button" id="analysis-tab" role="tab" data-screen="analysis" aria-controls="analysis-screen" aria-selected="false" tabindex="-1">Анализ</button>
       <button type="button" id="planner-tab" role="tab" data-screen="planner" aria-controls="planner-screen" aria-selected="false" tabindex="-1">Планировщик</button>
     </nav>
     <p class="count" id="count"></p>
@@ -81,6 +82,17 @@
       <span class="catalog-rail-hint">Особенности и события</span>
     </button>
   </main>
+  <section id="analysis-screen" class="analysis-screen" role="tabpanel" aria-labelledby="analysis-tab" hidden>
+    <div class="analysis-main">
+      <header class="analysis-head">
+        <h1 data-analysis-title>Анализ</h1>
+        <div class="analysis-meta" data-analysis-meta></div>
+      </header>
+      <div class="analysis-scene" data-analysis-scene></div>
+      <section class="analysis-copy" data-analysis-copy aria-label="Описание события"></section>
+    </div>
+    <aside class="analysis-controls" data-analysis-controls aria-label="События"></aside>
+  </section>
   <section id="planner-screen" class="planner-screen" role="tabpanel" aria-labelledby="planner-tab" hidden>
     <div class="planner-main">
       <h1>Собираем тусу</h1>
@@ -107,8 +119,9 @@
   </dialog>
   <script src="trait-icons.js"></script>
   <script src="event-gallery.js?v=20261209-gallery"></script>
-  <script src="graph-view.bundle.js?v=20261209-triplets-default"></script>
+  <script src="graph-view.bundle.js?v=20261210-analysis"></script>
   <script src="planner.bundle.js?v=20261209-friendly-description"></script>
-  <script src="app.js?v=20261209-triplets-default"></script>
+  <script src="analysis.bundle.js?v=20261210-analysis5"></script>
+  <script src="app.js?v=20261210-analysis5"></script>
 </body>
 </html>
