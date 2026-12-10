@@ -203,7 +203,7 @@ test('report omits possible guests, formulas and tolerance while keeping concise
   const report = buildPlannerReport({ state, snapshot, people });
   assert.ok(report.plainText.includes('Второй'));
   assert.ok(!report.plainText.includes('Третий'));
-  assert.ok(report.plainText.includes('напряжение'));
+  assert.match(report.plainText, /Ссора/);
   assert.doesNotMatch(report.plainText, /[0-9×=→]|Терпимость|Можно звать/);
   assert.ok(!report.blocks.some(b => ['possible', 'tolerance', 'unknown'].includes(b.kind)));
   assert.ok(buildPlannerReport({ state: createPlannerState(), people, snapshot: { ready: false } }).plainText.includes('Выберите'));
@@ -459,11 +459,26 @@ test('dense contradictory company stays finite, spaced and explicit when toleran
   const strictSnapshot = recommendGuests({ people: crowd, relation, state: { ...state, tolerance: 0 } });
   const strict = buildPlannerReport({ state: { ...state, tolerance: 0 }, snapshot: strictSnapshot, people: crowd });
   assert.equal(strictSnapshot.groups.separate.length, 52);
-  assert.ok(open.plainText.includes('Допускаем оценки до −2'));
+  assert.ok(!open.blocks.some(block => block.kind === 'tolerance'));
   assert.ok(open.plainText.includes(crowd[20].name));
-  assert.ok(strict.plainText.includes('Без негатива: оценки от 0.'));
-  assert.equal(strict.blocks.find(block => block.kind === 'caution').text, 'Нет таких кандидатов.');
+  assert.ok(!strict.blocks.some(block => block.kind === 'caution' || block.kind === 'tolerance'));
   assert.ok(strict.blocks.find(block => block.kind === 'separate').text.includes(crowd[20].name));
-  assert.ok(open.plainText.includes('Допускаем оценки до −2'));
   assert.deepEqual(state.mustIds, mustIds);
+});
+
+test('report groups shared reasons while keeping opposite directions separate', () => {
+  const relation = relationFixture({
+    '1>2': [{ kind: 'pair', score: -2, reason: 'не нравятся шутки' }],
+    '1>3': [{ kind: 'pair', score: -2, reason: 'не нравятся шутки' }],
+    '3>1': [{ kind: 'pair', score: -2, reason: 'не нравятся шутки' }]
+  });
+  const state = { ...createPlannerState(), mustIds: ['1'] };
+  const snapshot = recommendGuests({ people, state, relation });
+  const report = buildPlannerReport({ state, snapshot, people });
+  const block = report.blocks.find(block => block.kind === 'separate');
+  assert.deepEqual(block.rows, [
+    { reason: 'не нравятся шутки', context: 'оценка от «Первый»', names: ['Второй', 'Третий'] },
+    { reason: 'не нравятся шутки', context: 'оценка к «Первый»', names: ['Третий'] }
+  ]);
+  assert.match(report.plainText, /не нравятся шутки \(оценка от «Первый»\) — Второй, Третий/);
 });

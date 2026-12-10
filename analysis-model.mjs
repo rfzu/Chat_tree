@@ -1,6 +1,6 @@
 import { clusterProximityPeople } from "./proximity-clustering.mjs";
 import { assessCandidateRelations, classifyCandidate, findCandidateTriplets, getPlanningPair, PLANNER_GROUPS } from "./planner-model.mjs";
-import { describeCandidate } from "./planner-report.mjs";
+import { describeCandidate, groupCandidateReasons } from "./planner-report.mjs";
 
 const INVITE_COLORS = ["#48b58a", "#7ec8a3", "#2f8f6b", "#b7e0c8"];
 const AVOID_COLORS = ["#e99764", "#d4784a", "#c46b6b", "#f0c0a0"];
@@ -386,7 +386,7 @@ export function explainEventPerson({ personId, data, eventId, relation, contribu
       affinity: 0,
       reasons: { ...assessment.reasons, affinity: { score: 0, traits: [], events: [] } }
     };
-    fit = { bucket: candidate.bucket, label: PLANNER_GROUPS[candidate.bucket], text: describeCandidate(candidate, people) };
+    fit = { bucket: candidate.bucket, label: PLANNER_GROUPS[candidate.bucket], text: describeCandidate(candidate, people), rows: groupCandidateReasons([candidate], people) };
   }
   const attendees = people.filter(item => insideIds.includes(item.id));
   const distinctive = new Set(distinctiveTraitIds(people, attendees));

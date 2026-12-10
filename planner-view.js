@@ -192,7 +192,17 @@ export function createPlannerView(root, { data, onAction }) {
       report.blocks.forEach(block => {
         const section = plannerElement('section', `planner-report-block planner-report-block--${block.kind}`);
         if (block.title) section.append(plannerElement('h3', '', block.title));
-        section.append(plannerElement('p', '', block.text));
+        if (block.rows) {
+          const list = plannerElement('ul', 'planner-reason-groups');
+          for (const row of block.rows) {
+            const item = plannerElement('li');
+            item.append(plannerElement('strong', '', row.reason));
+            if (row.context) item.append(plannerElement('span', 'planner-reason-context', row.context));
+            item.append(plannerElement('span', 'planner-reason-people', row.names.join(', ')));
+            list.append(item);
+          }
+          section.append(list);
+        } else section.append(plannerElement('p', '', block.text));
         reportBody.append(section);
       });
     },

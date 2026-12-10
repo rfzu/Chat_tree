@@ -140,11 +140,12 @@ function renderInspect(node, info) {
     ? `<p>Общее с гостями: ${escapeHtml(info.sharedTraits.join(", "))}.</p>`
     : "";
   const perkReason = info.perkReason ? `<p>${escapeHtml(info.perkReason)}</p>` : "";
-  const fitText = info.fit
-    ? info.fit.text.replace(/(^|[.]\s+)(\p{Ll})/gu, (lead, boundary, letter) => boundary + letter.toLocaleUpperCase("ru"))
-    : "";
+  const fitHeading = info.attended ? "Как вписывается в компанию" : "Звать?";
   const fit = info.fit
-    ? `<h4>${info.attended ? "Как вписывается в компанию" : "Зачем звать"}</h4><p><b>${escapeHtml(info.fit.label)}.</b> ${escapeHtml(fitText)}</p>`
+    ? `<h4>${fitHeading}</h4><p><b>${escapeHtml(info.fit.label)}</b></p>
+       <ul class="analysis-fit-reasons">${info.fit.rows.map(row =>
+         `<li><strong>${escapeHtml(row.reason)}</strong>${row.context ? ` <span>${escapeHtml(row.context)}</span>` : ""}</li>`
+       ).join("")}</ul>`
     : "";
   const shifts = info.shifts.length
     ? `<ul>${info.shifts.map(shift => {

@@ -1030,3 +1030,11 @@ body.analysis-active .people-search, body.analysis-active .count, body.analysis-
 .catalog-category-filters button { min-height:36px; padding:5px 9px; border:1px solid var(--border); border-radius:6px; background:var(--bg); cursor:pointer; font-size:13px; }
 .catalog-category-filters button[aria-pressed="true"] { background:#263c36; color:var(--text); border-color:var(--friend); }
 .catalog-category-filters button:focus-visible { outline:2px solid #b6ceff; outline-offset:2px; }
+
+.planner-reason-groups { margin:0; padding:0; list-style:none; }
+.planner-reason-groups li { padding:8px 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; font-size:14px; line-height:1.45; }
+.planner-reason-groups li:last-child { border-bottom:0; }
+.planner-reason-context, .analysis-fit-reasons span { color:var(--muted); font-size:13px; }
+.planner-reason-context { margin-inline-start:8px; }
+.planner-reason-people { display:block; margin-top:2px; }
+.analysis-inspect .analysis-fit-reasons { margin-top:5px; }

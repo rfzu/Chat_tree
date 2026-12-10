@@ -18,7 +18,6 @@ export function describeTension(directions, people) {
 
 export function describeCandidate(candidate, people) {
   const names = new Map(people.map(person => [person.id, person.name]));
-  const other = direction => direction.fromId === candidate.id ? direction.toId : direction.fromId;
   const directions = candidate.reasons.directions;
   let tripletText = '';
   if (candidate.triplets?.length) {
@@ -31,6 +30,13 @@ export function describeCandidate(candidate, people) {
     const conflict = tension ? 'есть напряжение ' + tension : 'есть напряжение в отношениях; причина в базе не указана';
     return candidate.bucket === 'caution' && tripletText ? conflict + '. При этом ' + tripletText : conflict;
   }
+  const reasons = positiveReasons(candidate, names, tripletText);
+  return reasons.length ? reasons.join('; ') : 'пока мало данных о связях с компанией';
+}
+
+function positiveReasons(candidate, names, tripletText = '') {
+  const directions = candidate.reasons.directions;
+  const other = direction => direction.fromId === candidate.id ? direction.toId : direction.fromId;
   const pieces = [];
   if (tripletText) pieces.push(tripletText);
   if (candidate.hasUnknown && tripletText) pieces.push('о части связей с остальными выбранными участниками пока мало данных');
@@ -46,7 +52,41 @@ export function describeCandidate(candidate, people) {
   else if (candidate.reasons.affinity.traits.includes('hiker')) pieces.push('любит походы');
   else if (candidate.affinity && candidate.reasons.affinity.traits.length) pieces.push('есть музыкальные интересы');
   else if (candidate.affinity) pieces.push('бывает на домашних тусах');
-  return pieces.length ? pieces.join('; ') : 'пока мало данных о связях с компанией';
+  return pieces;
+}
+
+export function groupCandidateReasons(candidates, people) {
+  const names = new Map(people.map(person => [person.id, person.name]));
+  const name = id => names.get(id) || id;
+  const groups = new Map();
+  function add(reason, id, context = '') {
+    const key = JSON.stringify([reason, context]);
+    if (!groups.has(key)) groups.set(key, { reason, context, ids: new Set() });
+    groups.get(key).ids.add(id);
+  }
+  for (const candidate of candidates) {
+    if (candidate.bucket === 'separate' || candidate.bucket === 'caution') {
+      const negative = candidate.reasons.directions.filter(direction => direction.level < 0);
+      if (!negative.length) add('Напряжение в компании', candidate.id);
+      for (const direction of negative) {
+        const fromCandidate = direction.fromId === candidate.id;
+        const context = fromCandidate ? 'оценка к «' + name(direction.toId) + '»' : 'оценка от «' + name(direction.fromId) + '»';
+        const reasons = unique(direction.parts.filter(part => part.score < 0)
+          .map(part => readableReason(part.reason)).filter(Boolean));
+        for (const reason of reasons.length ? reasons : ['Напряжение без указанной причины']) {
+          add(reason, candidate.id, context);
+        }
+      }
+      if (candidate.bucket !== 'caution') continue;
+      if (candidate.triplets?.length) add('Есть взаимные симпатии внутри компании', candidate.id);
+      continue;
+    }
+    if (candidate.triplets?.length) add('Есть взаимные симпатии внутри компании', candidate.id);
+    const reasons = positiveReasons(candidate, names);
+    for (const reason of reasons.length ? reasons : ['Хорошо вписываются в компанию']) add(reason, candidate.id);
+  }
+  return [...groups.values()].sort((a, b) => b.ids.size - a.ids.size)
+    .map(({ reason, context, ids }) => ({ reason, context, names: [...ids].map(name) }));
 }
 
 export function buildPlannerReport({ state, snapshot, people }) {
@@ -59,8 +99,11 @@ export function buildPlannerReport({ state, snapshot, people }) {
   const blocks = [{ kind: 'must', title: 'Точно идут', text: state.mustIds.map(name).join(', ') }];
   for (const [kind, label] of [['definite', 'Стоит позвать'], ['caution', 'С оговорками'], ['separate', 'Не звать']]) {
     const candidates = snapshot.groups[kind].map(id => snapshot.candidates.find(c => c.id === id));
-    if (candidates.length) blocks.push({ kind, title: label,
-      text: candidates.map(candidate => name(candidate.id) + ' — ' + describeCandidate(candidate, people) + '.').join('\n') });
+    if (candidates.length) {
+      const rows = groupCandidateReasons(candidates, people);
+      const text = rows.map(row => row.reason + (row.context ? ' (' + row.context + ')' : '') + ' — ' + row.names.join(', ')).join('\n');
+      blocks.push({ kind, title: label, rows, text });
+    }
   }
   if (!snapshot.groups.definite.length) blocks.push({ kind: 'summary', title: 'Кого ещё позвать',
     text: 'Пока нет уверенных рекомендаций. Посмотрите кандидатов на кругах.' });
