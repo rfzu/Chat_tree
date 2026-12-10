@@ -30,3 +30,25 @@ export function normalizeConflictState(state, people, traits) {
   }
   return result;
 }
+
+export function assignPerson(state, personId, side) {
+  if (!['a', 'b'].includes(side)) return state;
+  const result = removePerson(state, personId);
+  result.sides[side].personIds.push(personId);
+  return result;
+}
+
+export function removePerson(state, personId) {
+  const result = structuredClone(state);
+  for (const side of ['a', 'b']) {
+    result.sides[side].personIds = result.sides[side].personIds.filter(id => id !== personId);
+  }
+  return result;
+}
+
+export function setPosition(state, side, traitId) {
+  if (!['a', 'b'].includes(side)) return state;
+  const result = structuredClone(state);
+  result.sides[side].positionTraitId = traitId;
+  return result;
+}
