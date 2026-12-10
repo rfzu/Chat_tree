@@ -158,7 +158,7 @@ export function createPlannerView(root, { data, onAction }) {
       separate.hidden = !snapshot.ready;
       separate.replaceChildren();
       if (snapshot.ready) {
-        separate.append(plannerElement('h2', '', 'Лучше отдельно'));
+        separate.append(plannerElement('h2', '', PLANNER_GROUPS.separate));
         const tray = plannerElement('div', 'planner-separate-list');
         snapshot.groups.separate.forEach(id => {
           const person = data.people.find(p => p.id === id);

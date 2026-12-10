@@ -89,7 +89,7 @@ export function classifyCandidate(assessment, mustCount, tolerance, affinity, tr
 }
 
 export const PLANNER_GROUPS = Object.freeze({
-  definite: 'Точно звать', possible: 'Можно звать', caution: 'С оговорками', separate: 'Лучше отдельно'
+  definite: 'Точно звать', possible: 'Можно звать', caution: 'С оговорками', separate: 'Не звать'
 });
 
 export function findCandidateTriplets(candidateId, assessment, confirmedPairs) {

@@ -57,7 +57,7 @@ export function buildPlannerReport({ state, snapshot, people }) {
     return { title, blocks, plainText: title + '\n\n' + blocks[0].text };
   }
   const blocks = [{ kind: 'must', title: 'Точно идут', text: state.mustIds.map(name).join(', ') }];
-  for (const [kind, label] of [['definite', 'Стоит позвать'], ['caution', 'С оговорками'], ['separate', 'Лучше отдельно']]) {
+  for (const [kind, label] of [['definite', 'Стоит позвать'], ['caution', 'С оговорками'], ['separate', 'Не звать']]) {
     const candidates = snapshot.groups[kind].map(id => snapshot.candidates.find(c => c.id === id));
     if (candidates.length) blocks.push({ kind, title: label,
       text: candidates.map(candidate => name(candidate.id) + ' — ' + describeCandidate(candidate, people) + '.').join('\n') });
