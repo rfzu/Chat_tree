@@ -1025,3 +1025,8 @@ body.analysis-active .people-search, body.analysis-active .count, body.analysis-
     padding-top:calc(12px + env(safe-area-inset-top));
   }
 }
+
+.catalog-category-filters { display:flex; flex-wrap:wrap; gap:6px; padding-top:0; padding-bottom:10px; }
+.catalog-category-filters button { min-height:36px; padding:5px 9px; border:1px solid var(--border); border-radius:6px; background:var(--bg); cursor:pointer; font-size:13px; }
+.catalog-category-filters button[aria-pressed="true"] { background:#263c36; color:var(--text); border-color:var(--friend); }
+.catalog-category-filters button:focus-visible { outline:2px solid #b6ceff; outline-offset:2px; }

@@ -116,6 +116,20 @@
   var selectionGraphCache = {};
   var catalogTab = "events";
   var catalogTraitQuery = "";
+  var catalogTraitCategory = "all";
+  var catalogTraitCategories = [
+    { id: "all", label: "Все" },
+    { id: "culture", label: "Культура", ids: new Set(("metal trve aspid aspid-song aspid-fan alt emo anime alt-fan goth goth-king " +
+      "offline-goth sd raver cabbage kabinka slav-core slav-founder slav-expelled grim-founder grim-party rot-founder kozlobar dungeon-master").split(" ")) },
+    { id: "daily", label: "Быт", ids: new Set(("fisher gym gym-boss stalker climber bulk snow boxer fencer photographer cook dacha sber " +
+      "alcoholic sober airfryer unemployed astrologer astronomer psychologist scooter driver unwashed perfumer belyashi hiker").split(" ")) },
+    { id: "views", label: "Взгляды", ids: new Set("fem patriarch censorship liberal patriot orthodox satanist anarchist philosopher".split(" ")) },
+    { id: "other", label: "Другое" }
+  ];
+  var catalogTraitCategoryById = new Map();
+  catalogTraitCategories.forEach(function (category) {
+    if (category.ids) category.ids.forEach(function (id) { catalogTraitCategoryById.set(id, category.id); });
+  });
   var catalogCollapsed = false;
   var catalogScrollTop = 0;
   var detailFrom = "person";
@@ -1339,13 +1353,15 @@
 
     function renderList() {
       var query = traitsTab ? catalogTraitQuery.trim().toLocaleLowerCase("ru") : "";
-      var items = query ? sorted.filter(function (item) {
-        return item.label.toLocaleLowerCase("ru").includes(query) ||
+      var items = traitsTab ? sorted.filter(function (item) {
+        var category = catalogTraitCategoryById.get(item.id) || "other";
+        if (catalogTraitCategory !== "all" && catalogTraitCategory !== category) return false;
+        return !query || item.label.toLocaleLowerCase("ru").includes(query) ||
           (item.id === "fem" && "феминизм".includes(query));
       }) : sorted;
       list.replaceChildren();
       items.forEach(function (item) { list.appendChild(catalogRow(item)); });
-      if (query && !items.length) {
+      if (traitsTab && !items.length) {
         var empty = document.createElement("p");
         empty.className = "catalog-search-empty";
         empty.textContent = "Перки не найдены";
@@ -1367,6 +1383,26 @@
       searchRow.className = "rel-list catalog-trait-search";
       searchRow.appendChild(search);
       card.appendChild(searchRow);
+      var filters = document.createElement("div");
+      filters.className = "rel-list catalog-category-filters";
+      filters.setAttribute("role", "group");
+      filters.setAttribute("aria-label", "Категория перков");
+      catalogTraitCategories.forEach(function (category) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = category.label;
+        button.dataset.catalogCategory = category.id;
+        button.setAttribute("aria-pressed", String(catalogTraitCategory === category.id));
+        button.addEventListener("click", function () {
+          catalogTraitCategory = category.id;
+          filters.querySelectorAll("button").forEach(function (filter) {
+            filter.setAttribute("aria-pressed", String(filter === button));
+          });
+          renderList();
+        });
+        filters.appendChild(button);
+      });
+      card.appendChild(filters);
     }
     renderList();
     card.appendChild(list);
