@@ -14,7 +14,13 @@ function mount({ root, data, relation }) {
   let snapshot = null;
   let graph = null;
   function selectPerson(id) { state = { ...state, inspectedId: id }; update(); }
-  graph = createConflictGraph({ container: root.querySelector('[data-conflict-canvas]'), overlay: root.querySelector('[data-conflict-overlay]'), data, relation, onSelect: selectPerson });
+  function assign(id, side) {
+    if (!data.people.some(person => person.id === id)) return;
+    state = assignPerson(state, id, side);
+    update();
+    root.querySelector('[data-conflict-status]').textContent = `Участник добавлен на сторону ${side === 'a' ? 'А' : 'Б'}.`;
+  }
+  graph = createConflictGraph({ container: root.querySelector('[data-conflict-canvas]'), overlay: root.querySelector('[data-conflict-overlay]'), data, relation, onSelect: selectPerson, onAssign: assign });
   const search = root.querySelector('[data-conflict-perk-search]');
   const peopleSearch = root.querySelector('[data-conflict-person-search]');
   function searchPeople() { renderPeopleSearch(root, data, state, peopleSearch.value); }

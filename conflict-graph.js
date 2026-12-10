@@ -4,8 +4,9 @@ import { arrangeConflict, CONFLICT_DIAMETER } from './conflict-layout.mjs';
 import { buildProximityTies } from './proximity-clustering.mjs';
 import { plannerInitials } from './planner-portrait.mjs';
 import { escapeHtml } from './conflict-view.js';
+import { findDropTarget } from './conflict-drag.mjs';
 
-export function createConflictGraph({ container, overlay, data, relation, onSelect }) {
+export function createConflictGraph({ container, overlay, data, relation, onSelect, onAssign }) {
   const cy = cytoscape({
     container,
     elements: [],
@@ -38,8 +39,32 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     return proximityCache.get(key);
   }
   let first = true;
-  const select = event => onSelect(event.target.id());
+  let personDrag = null;
+  let suppressTapUntil = 0;
+  const select = event => { if (Date.now() > suppressTapUntil) onSelect(event.target.id()); };
   cy.on('tap', 'node', select);
+  cy.on('grab', 'node', event => {
+    personDrag = { id: event.target.id(), origin: { ...event.target.position() }, moved: false };
+  });
+  cy.on('drag', 'node', event => {
+    if (!personDrag) return;
+    personDrag.moved = true;
+    hoveredSide = findDropTarget(event.target.position(), 'person', layout.areas);
+    drawClouds();
+  });
+  cy.on('free', 'node', event => {
+    if (!personDrag) return;
+    const drag = personDrag;
+    personDrag = null;
+    const target = hoveredSide;
+    hoveredSide = null;
+    if (drag.moved) {
+      suppressTapUntil = Date.now() + 250;
+      if (target) onAssign(drag.id, target);
+      else event.target.position(drag.origin);
+    }
+    drawClouds();
+  });
   function update(snapshot) {
     currentSnapshot = snapshot;
     const nextKey = JSON.stringify(['a', 'b'].map(side => snapshot.state.sides[side].personIds));
