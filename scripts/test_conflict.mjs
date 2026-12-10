@@ -1,9 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assessSideRelations } from '../conflict-model.mjs';
 import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition } from '../conflict-model.mjs';
 
 const people = [{ id: '1' }, { id: '2' }];
 const traits = [{ id: 'sober' }];
+
+test('side relations use outgoing scores and normalize by entire roster', () => {
+  const relation = (from, to) => ({ level: from === 'c' && to !== 'unknown' ? 2 : -4, parts: to === 'unknown' ? [] : [{ score: 2 }] });
+  assert.equal(assessSideRelations('c', ['1'], relation).score, 2);
+  assert.equal(assessSideRelations('c', ['1', '2'], relation).score, 2);
+  assert.equal(assessSideRelations('c', [], relation).score, 0);
+  const missing = assessSideRelations('c', ['unknown'], () => ({ level: 0, parts: [] }));
+  assert.deepEqual(missing.unknownIds, ['unknown']);
+  assert.equal(missing.score, 0);
+  assert.deepEqual(assessSideRelations('c', ['1'], () => ({ level: 0, parts: [{ score: 0 }] })).unknownIds, []);
+  assert.equal(assessSideRelations('c', ['1', '2'], (from, to) => ({ level: to === '1' ? 3 : -5, parts: [{ score: 1 }] })).score, -1);
+});
 
 test('assignment transfers people once and position changes preserve source', () => {
   const original = createConflictState();

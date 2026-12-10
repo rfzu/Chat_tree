@@ -52,3 +52,16 @@ export function setPosition(state, side, traitId) {
   result.sides[side].positionTraitId = traitId;
   return result;
 }
+
+export function assessSideRelations(personId, memberIds, relation) {
+  const members = [...new Set(memberIds)].filter(id => id !== personId);
+  const directions = members.map(id => {
+    const value = relation(personId, id);
+    return { personId: id, level: value.level, parts: value.parts || [], known: Boolean(value.parts?.length) };
+  });
+  return {
+    score: directions.reduce((sum, item) => sum + item.level, 0) / (members.length || 1),
+    directions,
+    unknownIds: directions.filter(item => !item.known).map(item => item.personId)
+  };
+}
