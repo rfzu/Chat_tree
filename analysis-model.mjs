@@ -319,6 +319,47 @@ function eventParts(data, fromId, toId, eventId, contributions) {
     : taggedParts(data, fromId, toId, eventId);
 }
 
+function listedPerks(labels) {
+  if (labels.length <= 1) return labels[0] || "";
+  return labels.map(label => "и " + label).join(", ");
+}
+
+function perkMatchSentence(person, event, eventPerkIds, opposedIds, traitLabels, attended, stance) {
+  const own = traitList(person);
+  const labelOf = id => traitLabels.get(id) || id;
+  const matched = eventPerkIds.filter(id => own.includes(id)).map(labelOf);
+  const opposed = opposedIds.filter(id => own.includes(id)).map(labelOf);
+  if (!matched.length && !opposed.length) return "";
+  const title = event && event.label ? "«" + event.label + "»" : "это событие";
+  const pronoun = own.includes("girl") ? "она" : own.includes("man") ? "он" : "";
+  const because = labels => {
+    if (pronoun && labels.length > 1) return pronoun + " " + listedPerks(labels);
+    if (pronoun) return pronoun + " " + labels[0];
+    return labels.length > 1 ? "есть " + listedPerks(labels) : "есть " + labels[0];
+  };
+  const list = labels => labels.length > 1 ? listedPerks(labels) : labels[0];
+  if (matched.length && stance === "invite") {
+    const verb = attended ? "Подходит на" : "Надо звать на";
+    return verb + " " + title + ", потому что " + because(matched) + ".";
+  }
+  if (matched.length && stance === "avoid") {
+    return "Перки события совпадают: " + list(matched) + ". Не звать на " + title + " из‑за конфликта с гостями.";
+  }
+  if (matched.length) {
+    return "Перки события совпадают: " + list(matched) + ". Из‑за конфликта с гостями человек остаётся вне кластера.";
+  }
+  if (stance === "avoid" && opposed.length) {
+    const eventSide = eventPerkIds.map(labelOf);
+    const against = eventSide.length === 1
+      ? ", а у события перк «" + eventSide[0] + "»"
+      : eventSide.length > 1
+        ? ", а у события перки " + eventSide.map(label => "«" + label + "»").join(", ")
+        : "";
+    return "Не звать на " + title + ", потому что " + because(opposed) + against + ".";
+  }
+  return "";
+}
+
 export function explainEventPerson({ personId, data, eventId, relation, contributions, model }) {
   const people = data.people || [];
   const person = people.find(item => item.id === personId);
@@ -352,6 +393,11 @@ export function explainEventPerson({ personId, data, eventId, relation, contribu
   const traitLabels = new Map((data.traits || []).map(trait => [trait.id, trait.label]));
   const sharedTraits = traitList(person).filter(id => distinctive.has(id)).map(id => traitLabels.get(id) || id);
   const outside = model.outside.find(item => item.id === personId);
+  const event = model.event;
+  const eventPerkIds = event && Array.isArray(event.traits) ? event.traits : [];
+  const opposedIds = opposedPerkIds(data.traitRules, eventPerkIds);
+  const stance = companyStance(person, attendees.filter(item => item.id !== personId), relation, eventPerkIds, opposedIds);
+  const perkReason = perkMatchSentence(person, event, eventPerkIds, opposedIds, traitLabels, attended, stance);
   const shifts = model.edges.filter(edge => edge.from === personId || edge.to === personId).map(edge => {
     const reason = eventParts(data, edge.from, edge.to, eventId, contributions).map(part => part.reason).find(Boolean) || "";
     return { ...edge, reason };
@@ -364,6 +410,7 @@ export function explainEventPerson({ personId, data, eventId, relation, contribu
     score: outside ? outside.score : 0,
     dashed: outside ? outside.dashed : false,
     sharedTraits,
+    perkReason,
     fit,
     shifts
   };

@@ -460,6 +460,10 @@
   window.PartyPlanner.mount({ root: document.getElementById("planner-screen"), data: data, relation: relation });
   window.EventAnalysis.mount({ root: document.getElementById("analysis-screen"), data: data, relation: relation, contributions: contributions });
   var screenNav = document.querySelector(".screen-nav");
+  function screenFromLocation() {
+    var name = (location.hash || "#map").replace(/^#/, "");
+    return name === "analysis" || name === "planner" ? name : "map";
+  }
   function switchScreen(name) {
     closeSearch();
     document.getElementById("map-screen").hidden = name !== "map";
@@ -467,28 +471,37 @@
     document.getElementById("analysis-screen").hidden = name !== "analysis";
     document.body.classList.toggle("planner-active", name === "planner");
     document.body.classList.toggle("analysis-active", name === "analysis");
-    screenNav.querySelectorAll("[data-screen]").forEach(function (button) {
-      var selected = button.dataset.screen === name;
-      button.setAttribute("aria-selected", String(selected));
-      button.tabIndex = selected ? 0 : -1;
+    screenNav.querySelectorAll("[data-screen]").forEach(function (link) {
+      var selected = link.dataset.screen === name;
+      link.setAttribute("aria-selected", String(selected));
+      link.tabIndex = selected ? 0 : -1;
     });
     if (name === "map") requestAnimationFrame(refit);
     if (name === "analysis") requestAnimationFrame(function () { window.EventAnalysis.fit(); });
   }
+  function openScreen(name) {
+    var hash = "#" + name;
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    switchScreen(name);
+  }
   screenNav.addEventListener("click", function (event) {
-    var button = event.target.closest("[data-screen]");
-    if (button) switchScreen(button.dataset.screen);
+    var link = event.target.closest("[data-screen]");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    openScreen(link.dataset.screen);
   });
   screenNav.addEventListener("keydown", function (event) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    var buttons = Array.prototype.slice.call(screenNav.querySelectorAll("[data-screen]"));
-    var index = buttons.findIndex(function (button) { return button.getAttribute("aria-selected") === "true"; });
+    var links = Array.prototype.slice.call(screenNav.querySelectorAll("[data-screen]"));
+    var index = links.findIndex(function (link) { return link.getAttribute("aria-selected") === "true"; });
     var step = event.key === "ArrowRight" ? 1 : -1;
-    var next = buttons[(index + step + buttons.length) % buttons.length];
-    switchScreen(next.dataset.screen);
+    var next = links[(index + step + links.length) % links.length];
+    openScreen(next.dataset.screen);
     next.focus();
   });
+  window.addEventListener("hashchange", function () { switchScreen(screenFromLocation()); });
+  switchScreen(screenFromLocation());
   loadPhotos();
   document.getElementById("load-state").hidden = true;
   document.querySelectorAll(".pill[data-filter]").forEach(function (item) { item.setAttribute("aria-pressed", item.classList.contains("on") ? "true" : "false"); });

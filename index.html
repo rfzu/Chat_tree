@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Słowiańy</title>
   <link rel="icon" type="image/png" href="images/slowiany-logo.png">
-  <link rel="stylesheet" href="styles.css?v=20261210-event-perks">
+  <link rel="stylesheet" href="styles.css?v=20261210-screen-links">
 </head>
 <body>
   <header class="top">
@@ -14,9 +14,9 @@
       <strong>Słowiańy</strong>
     </div>
     <nav class="screen-nav" role="tablist" aria-label="Раздел сайта">
-      <button type="button" id="map-tab" role="tab" data-screen="map" aria-controls="map-screen" aria-selected="true">Карта</button>
-      <button type="button" id="analysis-tab" role="tab" data-screen="analysis" aria-controls="analysis-screen" aria-selected="false" tabindex="-1">Анализ</button>
-      <button type="button" id="planner-tab" role="tab" data-screen="planner" aria-controls="planner-screen" aria-selected="false" tabindex="-1">Планировщик</button>
+      <a id="map-tab" role="tab" href="#map" data-screen="map" aria-controls="map-screen" aria-selected="true">Карта</a>
+      <a id="analysis-tab" role="tab" href="#analysis" data-screen="analysis" aria-controls="analysis-screen" aria-selected="false" tabindex="-1">Анализ</a>
+      <a id="planner-tab" role="tab" href="#planner" data-screen="planner" aria-controls="planner-screen" aria-selected="false" tabindex="-1">Планировщик</a>
     </nav>
     <p class="count" id="count"></p>
     <div class="people-search">
@@ -89,7 +89,9 @@
         <div class="analysis-meta" data-analysis-meta></div>
       </header>
       <section class="analysis-inspect" data-analysis-inspect hidden aria-live="polite"></section>
-      <div class="analysis-scene" data-analysis-scene></div>
+      <div class="analysis-stage-wrap">
+        <div class="analysis-scene" data-analysis-scene></div>
+      </div>
       <section class="analysis-copy" data-analysis-copy aria-label="Описание события"></section>
     </div>
     <aside class="analysis-controls" data-analysis-controls aria-label="События"></aside>
@@ -122,7 +124,7 @@
   <script src="event-gallery.js?v=20261209-gallery"></script>
   <script src="graph-view.bundle.js?v=20261210-analysis"></script>
   <script src="planner.bundle.js?v=20261209-friendly-description"></script>
-  <script src="analysis.bundle.js?v=20261210-event-perks"></script>
-  <script src="app.js?v=20261210-event-perks"></script>
+  <script src="analysis.bundle.js?v=20261210-analysis-perk-reason2"></script>
+  <script src="app.js?v=20261210-screen-links"></script>
 </body>
 </html>

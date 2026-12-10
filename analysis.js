@@ -133,10 +133,13 @@ function renderInspect(node, info) {
     : `<span class="analysis-fallback">${escapeHtml(info.name.slice(0, 1))}</span>`;
   const place = info.attended
     ? "Был на событии."
-    : `Не был.${info.dashed ? " На кольце из-за общих особенностей, без оценки от ±3." : ` Крайняя оценка к тем, кто был: ${signed(info.score)}.`}`;
+    : info.dashed
+      ? "Не был." + (info.perkReason ? " Оценки с гостями слабее ±3." : " На кольце из-за общих особенностей, без оценки от ±3.")
+      : `Не был. Крайняя оценка к тем, кто был: ${signed(info.score)}.`;
   const shared = !info.attended && info.sharedTraits.length
     ? `<p>Общее с гостями: ${escapeHtml(info.sharedTraits.join(", "))}.</p>`
     : "";
+  const perkReason = info.perkReason ? `<p>${escapeHtml(info.perkReason)}</p>` : "";
   const fitText = info.fit
     ? info.fit.text.replace(/(^|[.]\s+)(\p{Ll})/gu, (lead, boundary, letter) => boundary + letter.toLocaleUpperCase("ru"))
     : "";
@@ -152,7 +155,7 @@ function renderInspect(node, info) {
     }).join("")}</ul>`
     : "<p>Это событие не изменило отношений с людьми на схеме.</p>";
   node.hidden = false;
-  node.innerHTML = `<div class="analysis-inspect-head">${photo}<div><h3>${escapeHtml(info.name)}</h3><p>${escapeHtml(place)}</p></div><button type="button" class="ghost" data-analysis-close>Закрыть</button></div>${shared}${fit}<h4>Что изменило событие</h4>${shifts}`;
+  node.innerHTML = `<div class="analysis-inspect-head">${photo}<div><h3>${escapeHtml(info.name)}</h3><p>${escapeHtml(place)}</p></div><button type="button" class="ghost" data-analysis-close>Закрыть</button></div>${perkReason}${shared}${fit}<h4>Что изменило событие</h4>${shifts}`;
 }
 
 function renderCopy(copy, model, traitsById) {
@@ -186,6 +189,13 @@ function mount({ root, data, relation, contributions }) {
   let inspectedId = "";
   let model = null;
   let frame = 0;
+  let userZoom = 1;
+  let panX = 0;
+  let panY = 0;
+  let drag = null;
+  let pinch = null;
+  let suppressClick = false;
+  const pointers = new Map();
   aside.innerHTML = `<h2>События</h2><div class="rel-list analysis-event-list" data-analysis-events role="group" aria-label="События"></div>`;
   const list = aside.querySelector("[data-analysis-events]");
   list.innerHTML = events.map(item => eventChoice(item, item.id === eventId, traitsById)).join("");
@@ -196,12 +206,41 @@ function mount({ root, data, relation, contributions }) {
       slot.replaceWith(icon);
     });
   }
-  function fit() {
+  function baseScale() {
+    const box = scene.getBoundingClientRect();
+    return Math.min(box.width / 1040, box.height / 780) || 1;
+  }
+  function clampPan() {
+    const box = scene.getBoundingClientRect();
+    const scale = baseScale() * userZoom;
+    const limitX = Math.max(0, 1040 * scale / 2 - box.width * 0.2);
+    const limitY = Math.max(0, 780 * scale / 2 - box.height * 0.2);
+    panX = Math.min(limitX, Math.max(-limitX, panX));
+    panY = Math.min(limitY, Math.max(-limitY, panY));
+  }
+  function apply() {
     const stage = scene.querySelector(".analysis-stage");
     if (!stage) return;
+    clampPan();
+    stage.style.transform = `translate(calc(-50% + ${panX}px), calc(-50% + ${panY}px)) scale(${baseScale() * userZoom})`;
+  }
+  function zoomAt(factor, clientX, clientY) {
+    const next = Math.min(4, Math.max(0.6, userZoom * factor));
+    if (next === userZoom) return;
     const box = scene.getBoundingClientRect();
-    const scale = Math.min(box.width / 1040, box.height / 780);
-    stage.style.transform = `translate(-50%, -50%) scale(${scale || 1})`;
+    const ratio = next / userZoom;
+    const dx = clientX - box.left - box.width / 2;
+    const dy = clientY - box.top - box.height / 2;
+    panX = dx - (dx - panX) * ratio;
+    panY = dy - (dy - panY) * ratio;
+    userZoom = next;
+    apply();
+  }
+  function resetZoom() {
+    userZoom = 1;
+    panX = 0;
+    panY = 0;
+    apply();
   }
   function update(nextId = eventId) {
     const eventChanged = nextId !== eventId || !model;
@@ -224,15 +263,26 @@ function mount({ root, data, relation, contributions }) {
       shift.toName = names.get(shift.to) || shift.to;
     });
     renderInspect(inspect, info);
-    fit();
+    if (eventChanged) resetZoom();
+    else apply();
     if (info) inspect.scrollIntoView({ block: "nearest" });
   }
   function onAsideClick(event) {
     const button = event.target.closest("[data-analysis-event]");
     if (button) update(button.getAttribute("data-analysis-event"));
   }
+  function personFromPoint(event) {
+    const direct = event.target.closest && event.target.closest("[data-analysis-person]");
+    if (direct) return direct;
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    return under && under.closest ? under.closest("[data-analysis-person]") : null;
+  }
   function onSceneClick(event) {
-    const button = event.target.closest("[data-analysis-person]");
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    const button = personFromPoint(event);
     if (!button) return;
     const id = button.getAttribute("data-analysis-person");
     inspectedId = inspectedId === id ? "" : id;
@@ -243,24 +293,105 @@ function mount({ root, data, relation, contributions }) {
     inspectedId = "";
     update(eventId);
   }
+  function onWheel(event) {
+    event.preventDefault();
+    const line = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+    zoomAt(Math.exp(-event.deltaY * line * 0.0016), event.clientX, event.clientY);
+  }
+  function capturePointers() {
+    pointers.forEach((point, id) => {
+      if (!scene.hasPointerCapture(id)) scene.setPointerCapture(id);
+    });
+  }
+  function onPointerDown(event) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1) {
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, panX, panY, moved: false };
+      pinch = null;
+      return;
+    }
+    drag = null;
+    capturePointers();
+    pinch = pinchState();
+    suppressClick = true;
+  }
+  function pinchState() {
+    const [a, b] = [...pointers.values()];
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+  function onPointerMove(event) {
+    const point = pointers.get(event.pointerId);
+    if (!point) return;
+    point.x = event.clientX;
+    point.y = event.clientY;
+    if (pointers.size >= 2) {
+      const next = pinchState();
+      if (pinch) {
+        panX += next.x - pinch.x;
+        panY += next.y - pinch.y;
+        const before = userZoom;
+        zoomAt(next.dist / pinch.dist, next.x, next.y);
+        if (userZoom === before) apply();
+      }
+      pinch = next;
+      suppressClick = true;
+      return;
+    }
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < 8) return;
+      drag.moved = true;
+      scene.setPointerCapture(event.pointerId);
+      scene.classList.add("is-panning");
+    }
+    panX = drag.panX + dx;
+    panY = drag.panY + dy;
+    apply();
+  }
+  function onPointerEnd(event) {
+    const active = pointers.has(event.pointerId);
+    pointers.delete(event.pointerId);
+    if (drag && event.pointerId === drag.id) {
+      if (drag.moved) suppressClick = true;
+      drag = null;
+      scene.classList.remove("is-panning");
+    }
+    pinch = pointers.size >= 2 ? pinchState() : null;
+    if (active && scene.hasPointerCapture(event.pointerId)) scene.releasePointerCapture(event.pointerId);
+  }
   aside.addEventListener("click", onAsideClick);
   scene.addEventListener("click", onSceneClick);
   inspect.addEventListener("click", onInspectClick);
+  scene.addEventListener("wheel", onWheel, { passive: false });
+  scene.addEventListener("pointerdown", onPointerDown);
+  scene.addEventListener("pointermove", onPointerMove);
+  scene.addEventListener("pointerup", onPointerEnd);
+  scene.addEventListener("pointercancel", onPointerEnd);
   const observer = new ResizeObserver(() => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(fit);
+    frame = requestAnimationFrame(apply);
   });
   observer.observe(scene);
-  const instance = { update, fit, destroy() {
+  const instance = { update, fit: apply, destroy() {
     observer.disconnect();
     aside.removeEventListener("click", onAsideClick);
     scene.removeEventListener("click", onSceneClick);
     inspect.removeEventListener("click", onInspectClick);
+    scene.removeEventListener("wheel", onWheel);
+    scene.removeEventListener("pointerdown", onPointerDown);
+    scene.removeEventListener("pointermove", onPointerMove);
+    scene.removeEventListener("pointerup", onPointerEnd);
+    scene.removeEventListener("pointercancel", onPointerEnd);
     instances.delete(root);
   } };
+  api.fit = apply;
   instances.set(root, instance);
   update();
   return instance;
 }
 
-window.EventAnalysis = { mount };
+const api = { mount, fit() {} };
+window.EventAnalysis = api;

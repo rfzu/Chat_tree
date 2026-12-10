@@ -2188,7 +2188,8 @@
       "text": "Эльвира и Anna Saturn подрались в баре. Оценивают друг друга на −1.",
       "traits": [
         "girl",
-        "boxer"
+        "boxer",
+        "alcoholic"
       ]
     },
     {
@@ -2382,7 +2383,6 @@
         }
       ],
       "traits": [
-        "alcoholic",
         "sober"
       ]
     },
@@ -3681,13 +3681,6 @@
     {
       "from": "4",
       "to": "29",
-      "score": -1,
-      "reason": "утомили обсуждать",
-      "event": "sober-movie-night"
-    },
-    {
-      "from": "4",
-      "to": "2",
       "score": -1,
       "reason": "утомили обсуждать",
       "event": "sober-movie-night"

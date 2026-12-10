@@ -231,6 +231,49 @@ test("a perk listed on the event stays an invite even if it opposes another", ()
   assert.deepEqual(quit.ids, ["s1"]);
 });
 
+test("the card names the event perks that invite or exclude a person", () => {
+  const local = {
+    people: [
+      { id: "host", name: "Эля", events: ["fight"], traits: ["girl"] },
+      { id: "anya", name: "Аня Катана", traits: ["girl", "boxer"] },
+      { id: "clash", name: "Кира", traits: ["girl", "boxer"] },
+      { id: "guest", name: "Вика", events: ["movie"], traits: ["sober"] },
+      { id: "drinker", name: "Игорь", traits: ["man", "alcoholic"] }
+    ],
+    traits: [
+      { id: "girl", label: "девушка" },
+      { id: "boxer", label: "боксер" },
+      { id: "man", label: "мужчина" },
+      { id: "sober", label: "бросил пить" },
+      { id: "alcoholic", label: "алкоголик" }
+    ],
+    events: [
+      { id: "fight", label: "Женская драка в баре", traits: ["girl", "boxer"] },
+      { id: "movie", label: "Трезвый Кинопоказ", traits: ["sober"] }
+    ],
+    traitRules: [
+      { from: "alcoholic", to: "sober", score: -1 },
+      { from: "sober", to: "alcoholic", score: -1 }
+    ],
+    pairs: []
+  };
+  const relation = (from, to) => {
+    const level = from === "clash" && to === "host" ? -4 : 0;
+    return { level, parts: level ? [{ score: level, reason: "личная оценка", kind: "pair" }] : [] };
+  };
+  const fight = buildEventAnalysis(local, relation, "fight");
+  const anya = explainEventPerson({ personId: "anya", data: local, eventId: "fight", relation, model: fight });
+  assert.equal(anya.perkReason, "Надо звать на «Женская драка в баре», потому что она и девушка, и боксер.");
+  const clash = explainEventPerson({ personId: "clash", data: local, eventId: "fight", relation, model: fight });
+  assert.match(clash.perkReason, /Не звать/);
+  assert.equal(clash.perkReason.includes("Надо звать"), false);
+  const movie = buildEventAnalysis(local, relation, "movie");
+  const drinker = explainEventPerson({ personId: "drinker", data: local, eventId: "movie", relation, model: movie });
+  assert.match(drinker.perkReason, /Не звать на «Трезвый Кинопоказ»/);
+  assert.match(drinker.perkReason, /алкоголик/);
+  assert.match(drinker.perkReason, /бросил пить/);
+});
+
 test("events are ordered by how many people attended", () => {
   const events = analysisEvents(data);
   assert.deepEqual(events.map(event => event.id), ["party", "empty"]);
