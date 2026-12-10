@@ -21,3 +21,21 @@ export function createConflictView(root) {
     <section class="conflict-detail" data-conflict-detail aria-label="Выбранный человек"></section>`;
   return { root };
 }
+
+export function renderPerks(root, data, state, query = '') {
+  const perks = root.querySelector('[data-conflict-perks]');
+  const needle = query.trim().toLocaleLowerCase('ru');
+  const matching = data.traits.filter(trait => trait.label.toLocaleLowerCase('ru').includes(needle));
+  perks.innerHTML = matching.map(trait => {
+    const assigned = ['a', 'b'].filter(side => state.sides[side].positionTraitId === trait.id);
+    return `<div class="conflict-perk" data-conflict-trait="${escapeHtml(trait.id)}">
+      <span class="conflict-trait-icon" data-conflict-icon="${escapeHtml(trait.id)}"></span>
+      <button type="button" data-conflict-select-trait="${escapeHtml(trait.id)}">${escapeHtml(trait.label)}</button>
+      <span class="conflict-perk-assigned">${assigned.map(side => side === 'a' ? 'А' : 'Б').join(' · ')}</span>
+      <span class="conflict-drag-grip" aria-hidden="true">⠿</span>
+    </div>`;
+  }).join('') || '<p class="conflict-help">Ничего не найдено.</p>';
+  if (window.TraitIcons) perks.querySelectorAll('[data-conflict-icon]').forEach(slot => {
+    slot.replaceChildren(window.TraitIcons.create(slot.dataset.conflictIcon));
+  });
+}

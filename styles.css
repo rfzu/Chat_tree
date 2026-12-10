@@ -23,6 +23,12 @@
 .conflict-perk-search { font-size:13px; color:var(--muted); }
 .conflict-help { font-size:12px; line-height:1.5; color:var(--muted); }
 .conflict-perk-list { min-height:140px; flex:1; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+.conflict-perk { display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #34445280; }
+.conflict-perk > button { flex:1; min-width:0; border:0; background:transparent; padding:6px 0; text-align:left; font-size:14px; overflow-wrap:anywhere; }
+.conflict-trait-icon { width:28px; flex:none; }
+.conflict-perk .trait-icon { width:28px; height:28px; flex:none; }
+.conflict-perk-assigned { color:var(--friend); font-size:12px; }
+.conflict-drag-grip { cursor:grab; color:var(--muted); }
 .conflict-detail { margin-top:18px; padding-top:16px; border-top:1px solid var(--border); }
 .conflict-legend { display:flex; flex-wrap:wrap; gap:6px 20px; padding:10px 0; color:var(--muted); font-size:11px; }
 .conflict-rosters { display:flex; gap:20px; flex-wrap:wrap; }
