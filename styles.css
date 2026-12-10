@@ -73,6 +73,13 @@
   .conflict-stage { flex:none; height:65vh; min-height:420px; }
   .conflict-controls { border-left:0; border-top:1px solid var(--border); padding:20px 16px; }
   .conflict-perk-list { max-height:280px; }
+  .conflict-controls { display:grid; grid-template-columns:minmax(0,1fr); }
+  .conflict-detail { scroll-margin-top:20px; }
+  .conflict-toolbar label { width:100%; }
+  .conflict-map-controls { bottom:8px; right:8px; }
+  .conflict-heading h1 { font-size:26px; }
+  .conflict-screen button { min-height:36px; }
+  .conflict-cloud-heading button { min-height:28px; }
 }
 
 :root {

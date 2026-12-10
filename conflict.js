@@ -36,6 +36,9 @@ function mount({ root, data, relation }) {
   search.addEventListener('input', searchPerks);
   searchPerks();
   function update() {
+    const focused = root.contains(document.activeElement) ? document.activeElement : null;
+    const focusAttribute = focused?.getAttributeNames().find(name => name.startsWith('data-conflict-'));
+    const focusValue = focusAttribute ? focused.getAttribute(focusAttribute) : null;
     snapshot = buildConflictSnapshot(data, state, relation);
     state = snapshot.state;
     searchPerks();
@@ -43,9 +46,19 @@ function mount({ root, data, relation }) {
     renderPersonDetail(root, data, state, describeConflictCandidate(snapshot.inspected, data));
     searchPeople();
     graph.update(snapshot);
+    if (focusAttribute && focused && !focused.isConnected) {
+      const replacement = root.querySelector(`[${focusAttribute}="${CSS.escape(focusValue)}"]`);
+      const fallback = root.querySelector('[data-conflict-detail] button:not(:disabled)') || peopleSearch;
+      (replacement && !replacement.disabled ? replacement : fallback).focus({ preventScroll: true });
+    }
   }
   function onClick(event) {
     if (Date.now() < suppressClickUntil) return;
+    const slot = event.target.closest('[data-conflict-slot]');
+    if (slot) {
+      search.focus();
+      root.querySelector('[data-conflict-status]').textContent = 'Найдите перк и выберите, какой стороне назначить позицию.';
+    }
     if (event.target.closest('[data-conflict-fit]')) graph.fit();
     const zoom = event.target.closest('[data-conflict-zoom]');
     if (zoom) graph.zoom(zoom.dataset.conflictZoom === 'in' ? 1.3 : 1 / 1.3);
@@ -59,6 +72,7 @@ function mount({ root, data, relation }) {
     if (select) {
       selectedTrait = data.traits.find(trait => trait.id === select.dataset.conflictSelectTrait);
       renderPositionActions(root, selectedTrait);
+      if (event.detail === 0) root.querySelector('[data-conflict-position-side]')?.focus();
     }
     const assign = event.target.closest('[data-conflict-position-side]');
     if (assign && selectedTrait) {
