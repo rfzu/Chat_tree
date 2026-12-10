@@ -179,7 +179,8 @@
         "raver",
         "gym",
         "metal",
-        "anime"
+        "anime",
+        "gamer"
       ],
       "events": [
         "shallow-grave",
@@ -211,7 +212,8 @@
         "cook",
         "sd",
         "slav-core",
-        "hiker"
+        "hiker",
+        "gamer"
       ],
       "events": [
         "gothic-brawl",
@@ -854,7 +856,8 @@
         "goth",
         "humor",
         "sd",
-        "slav-core"
+        "slav-core",
+        "gamer"
       ],
       "photo": "photos/39.png",
       "events": [
@@ -895,7 +898,8 @@
         "anime",
         "grim-party",
         "slav-core",
-        "raver"
+        "raver",
+        "gamer"
       ],
       "events": [
         "ment-bday"
@@ -1699,6 +1703,11 @@
       "id": "hiker",
       "label": "походник",
       "text": "Любит ходить в походы."
+    },
+    {
+      "id": "gamer",
+      "label": "геймер",
+      "text": "Геймеры оценивают друг друга на +1."
     }
   ],
   "traitRules": [
@@ -1921,6 +1930,12 @@
       "to": "anime",
       "score": 1,
       "reason": "аниме"
+    },
+    {
+      "from": "gamer",
+      "to": "gamer",
+      "score": 1,
+      "reason": "геймеры"
     },
     {
       "from": "bdsm",
