@@ -7,21 +7,28 @@
   <title>Карточка персонажа · Słowiańy</title>
   <link rel="icon" href="images/slowiany-logo.png">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="character.css?v=chat-style">
+  <link rel="stylesheet" href="character.css?v=character-verdicts">
   <script src="trait-icons.js" defer></script>
-  <script src="character.js?v=chat-style" defer></script>
+  <script src="character.js?v=character-verdict-only" defer></script>
 </head>
 <body class="character-page">
   <header class="character-top">
     <a class="character-brand" href="./#map"><img src="images/slowiany-logo.png" alt=""> Słowiańy</a>
     <nav aria-label="Разделы"><a href="./#map">Карта</a><a href="./#analysis">Анализ</a><a href="./#planner">Планировщик</a><a href="./#conflict">Конфликт</a></nav>
   </header>
-  <main class="character-content">
-    <div class="character-tools">
-      <a href="./#map">← К карте</a>
-      <label>Участники <select id="character-picker" disabled><option>Загрузка…</option></select></label>
-    </div>
-    <article id="character-profile"><p role="status">Загружаем карточку…</p></article>
-  </main>
+  <div class="character-body">
+    <main class="character-content">
+      <button class="character-menu-toggle" type="button" aria-expanded="false" aria-controls="character-menu">Участники</button>
+      <article id="character-profile"><p role="status">Загружаем карточку…</p></article>
+    </main>
+    <button class="character-menu-backdrop" type="button" hidden aria-label="Закрыть список"></button>
+    <aside class="character-menu" id="character-menu">
+      <div class="character-menu-head">
+        <a href="./#map">← К карте</a>
+        <label>Найти<input id="character-search" type="search" placeholder="Имя" autocomplete="off"></label>
+      </div>
+      <nav id="character-people" aria-label="Участники"><p class="character-muted">Загрузка…</p></nav>
+    </aside>
+  </div>
 </body>
 </html>

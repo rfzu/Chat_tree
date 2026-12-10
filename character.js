@@ -1,5 +1,12 @@
-const picker = document.getElementById('character-picker');
+const peopleNav = document.getElementById('character-people');
+const searchInput = document.getElementById('character-search');
+const menuToggle = document.querySelector('.character-menu-toggle');
+const menuBackdrop = document.querySelector('.character-menu-backdrop');
 const profileNode = document.getElementById('character-profile');
+const contentNode = document.querySelector('.character-content');
+let people = [];
+let catalog = null;
+let currentId = '';
 
 function element(tag, text, className) {
   const item = document.createElement(tag);
@@ -34,36 +41,28 @@ function renderCharacter(person, data, profile) {
   const chips = element('div', '', 'character-chips');
   for (const trait of traits.slice(0, 6)) chips.append(element('span', trait.label));
   if (chips.childElementCount) intro.append(chips);
-  intro.append(element('h2', 'О персонаже'), element('p', profile?.description || 'Описание пока не добавлено.'));
+  intro.append(element('h2', 'О персонаже'));
+  intro.append(element('p', profile?.verdict || 'Описание пока не добавлено.', 'character-verdict'));
   const hero = element('div', '', 'character-hero');
   hero.append(portrait, intro);
 
   const voice = element('section', '', 'character-voice');
-  voice.append(element('h2', 'Стиль общения'));
-  if (profile?.observations?.length) {
-    const list = element('ul', '', 'character-observations');
-    for (const observation of profile.observations) list.append(element('li', observation));
-    voice.append(list);
+  if (profile?.style) {
+    voice.append(element('h2', 'Стиль общения'));
+    voice.append(element('p', profile.style.label, 'character-style-label'));
+    if (profile.style.text) voice.append(element('p', profile.style.text, 'character-style-text'));
   }
-  if (profile?.chat) voice.append(element('p', 'Наблюдения относятся к этой переписке.', 'character-muted'));
-  voice.append(element('h2', 'Реплики из чата'));
-  if (profile?.chat) {
-    const { messages, start, end, topics } = profile.chat;
-    const date = value => new Date(value + 'T00:00:00').toLocaleDateString('ru-RU');
-    voice.append(element('p', `${messages.toLocaleString('ru-RU')} сообщений в выгрузке · ${date(start)} – ${date(end)}`, 'character-muted'));
-    if (topics.length) {
-      voice.append(element('h3', 'Темы в переписке'));
-      const tags = element('div', '', 'character-chips');
-      for (const topic of topics) tags.append(element('span', topic));
-      voice.append(tags);
-    }
-    for (const quote of profile.chat.quotes) {
-      voice.append(element('blockquote', quote.text));
-    }
-    if (!profile.chat.quotes.length) voice.append(element('p', 'Для карточки пока не отобраны реплики.', 'character-muted'));
-  } else {
-    voice.append(element('p', 'Не удалось уверенно сопоставить участника с автором в этой выгрузке.', 'character-muted'));
+  if (profile?.chat?.topics.length) {
+    voice.append(element('h2', 'Темы'));
+    const tags = element('div', '', 'character-chips');
+    for (const topic of profile.chat.topics) tags.append(element('span', topic));
+    voice.append(tags);
   }
+  if (profile?.chat?.quotes.length) {
+    voice.append(element('h2', 'Реплики'));
+    for (const quote of profile.chat.quotes) voice.append(element('blockquote', quote.text));
+  }
+  if (!voice.childElementCount) voice.hidden = true;
 
   const details = element('section', '', 'character-details');
   details.append(element('h2', 'Особенности'));
@@ -85,27 +84,83 @@ function renderCharacter(person, data, profile) {
     link.href = 'events/' + encodeURIComponent(event.id) + '/';
     details.append(link);
   }
-  const columns = element('div', '', 'character-columns');
+  const columns = element('div', '', voice.hidden ? 'character-columns character-columns-single' : 'character-columns');
   columns.append(voice, details);
   profileNode.replaceChildren(hero, columns);
 }
 
-async function initCharacter() {
-  const data = await readJson('data.json');
-  const people = [...data.people].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-  const wanted = new URLSearchParams(location.search).get('id');
-  const person = wanted ? people.find(item => item.id === wanted) : people[0];
-  picker.replaceChildren(new Option('Выбрать участника', ''), ...people.map(item => new Option(item.name, item.id)));
-  picker.value = person?.id || '';
-  picker.disabled = false;
-  picker.addEventListener('change', () => {
-    if (picker.value) location.href = '?id=' + encodeURIComponent(picker.value);
-  });
-  if (!person) { profileNode.replaceChildren(element('p', 'Участник не найден. Выберите имя в списке.')); return; }
+function renderPeople(query) {
+  const needle = query.trim().toLocaleLowerCase('ru');
+  const visible = people.filter(person => !needle || [person.name, ...(person.aliases || [])].join(' ').toLocaleLowerCase('ru').includes(needle));
+  peopleNav.replaceChildren();
+  if (!visible.length) {
+    peopleNav.append(element('p', 'Никого не нашли.', 'character-muted'));
+    return;
+  }
+  for (const person of visible) {
+    const link = element('a', '', 'character-person');
+    link.href = '?id=' + encodeURIComponent(person.id);
+    link.dataset.id = person.id;
+    if (person.id === currentId) link.setAttribute('aria-current', 'page');
+    const mark = element('span', '', 'character-person-mark');
+    if (person.photo && person.photo !== 'none') {
+      const img = element('img');
+      img.alt = '';
+      img.addEventListener('error', () => img.remove());
+      img.src = person.photo;
+      mark.append(img);
+    }
+    link.append(mark, element('span', person.name));
+    peopleNav.append(link);
+  }
+  peopleNav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+}
+
+function closeMenu() {
+  document.body.classList.remove('character-menu-open');
+  menuToggle.setAttribute('aria-expanded', 'false');
+}
+
+async function selectPerson(person, { push = true } = {}) {
+  currentId = person?.id || '';
+  renderPeople(searchInput.value);
+  if (!person) {
+    profileNode.replaceChildren(element('p', 'Участник не найден. Выберите имя в списке.'));
+    return;
+  }
+  if (push) history.pushState(null, '', '?id=' + encodeURIComponent(person.id));
   let profile;
   try { profile = await readJson('characters/' + encodeURIComponent(person.id) + '.json'); }
   catch (error) { if (error.message !== '404') throw error; }
-  renderCharacter(person, data, profile);
+  renderCharacter(person, catalog, profile);
+  contentNode.scrollTop = 0;
+  closeMenu();
+}
+
+async function initCharacter() {
+  catalog = await readJson('data.json');
+  people = [...catalog.people].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  const wanted = new URLSearchParams(location.search).get('id');
+  const person = (wanted && people.find(item => item.id === wanted)) || (!wanted && people[0]) || null;
+  if (person && !wanted) history.replaceState(null, '', '?id=' + encodeURIComponent(person.id));
+  searchInput.addEventListener('input', () => renderPeople(searchInput.value));
+  peopleNav.addEventListener('click', event => {
+    const link = event.target.closest('a[data-id]');
+    if (!link) return;
+    event.preventDefault();
+    selectPerson(people.find(item => item.id === link.dataset.id));
+  });
+  menuToggle.addEventListener('click', () => {
+    const open = document.body.classList.toggle('character-menu-open');
+    menuToggle.setAttribute('aria-expanded', String(open));
+    if (open) searchInput.focus();
+  });
+  menuBackdrop.addEventListener('click', closeMenu);
+  window.addEventListener('popstate', () => {
+    const id = new URLSearchParams(location.search).get('id');
+    selectPerson(people.find(item => item.id === id) || null, { push: false });
+  });
+  await selectPerson(person, { push: false });
 }
 
 initCharacter().catch(() => {
