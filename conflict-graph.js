@@ -27,24 +27,40 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
   let layout = null;
   let currentSnapshot = null;
   let hoveredSide = null;
+  let layoutKey = null;
+  const proximityCache = new Map();
+  function cachedProximity(people, relationFn, diameter) {
+    const key = people.map(person => person.id).join(',');
+    if (!proximityCache.has(key)) {
+      if (proximityCache.size > 12) proximityCache.clear();
+      proximityCache.set(key, arrangeProximity(people, relationFn, diameter));
+    }
+    return proximityCache.get(key);
+  }
   let first = true;
   const select = event => onSelect(event.target.id());
   cy.on('tap', 'node', select);
   function update(snapshot) {
     currentSnapshot = snapshot;
-    layout = arrangeConflict(snapshot, relation, arrangeProximity);
+    const nextKey = JSON.stringify(['a', 'b'].map(side => snapshot.state.sides[side].personIds));
+    const changed = nextKey !== layoutKey;
+    if (changed) { layout = arrangeConflict(snapshot, relation, cachedProximity); layoutKey = nextKey; }
     cy.batch(() => {
-      cy.elements().remove();
       const candidates = new Map(snapshot.candidates.map(item => [item.person.id, item]));
-      cy.add(data.people.map(person => {
+      for (const person of data.people) {
         const side = ['a', 'b'].find(key => snapshot.state.sides[key].personIds.includes(person.id));
         const tendency = side || candidates.get(person.id)?.tendency;
         const color = tendency === 'a' ? '#48b58a' : tendency === 'b' ? '#e99764' : '#a7b6c4';
         const initials = plannerInitials(person.name).replace(/[&<>]/g, '');
         const fallback = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#263a44"/><text x="32" y="40" text-anchor="middle" fill="${color}" font-family="sans-serif" font-size="24">${initials}</text></svg>`);
-        return { data: { id: person.id, name: person.name, color, border: side ? 'solid' : 'dashed', photo: person.photo || fallback }, position: layout.positions[person.id], selected: person.id === snapshot.state.inspectedId };
-      }));
-      cy.add(buildProximityTies(data.people, relation).map(edge => ({ data: { id: 'conflict-tie-' + edge.source + '-' + edge.target, source: edge.source, target: edge.target } })));
+        const nodeData = { id: person.id, name: person.name, color, border: side ? 'solid' : 'dashed', photo: person.photo || fallback };
+        let node = cy.getElementById(person.id);
+        if (!node.length) node = cy.add({ data: nodeData, position: layout.positions[person.id] });
+        else { node.data(nodeData); if (changed) node.position(layout.positions[person.id]); }
+        if (person.id === snapshot.state.inspectedId) node.select(); else node.unselect();
+      }
+      if (!cy.edges().length) cy.add(buildProximityTies(data.people, relation).map(edge => ({ data: { id: 'conflict-tie-' + edge.source + '-' + edge.target, source: edge.source, target: edge.target } })));
+      cy.edges().removeClass('revealed');
       const selected = cy.getElementById(snapshot.state.inspectedId || '');
       selected.connectedEdges().addClass('revealed');
     });
