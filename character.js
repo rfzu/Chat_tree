@@ -139,7 +139,7 @@ async function selectPerson(person, { push = true } = {}) {
   }
   if (push) history.pushState(null, '', '?id=' + encodeURIComponent(person.id));
   let profile;
-  try { profile = await readJson('characters/' + encodeURIComponent(person.id) + '.json?v=character-portraits'); }
+  try { profile = await readJson('characters/' + encodeURIComponent(person.id) + '.json?v=evil-exes'); }
   catch (error) { if (error.message !== '404') throw error; }
   renderCharacter(person, catalog, profile);
   contentNode.scrollTop = 0;
