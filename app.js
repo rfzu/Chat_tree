@@ -115,6 +115,7 @@
   var lastHighlightKey = "";
   var selectionGraphCache = {};
   var catalogTab = "events";
+  var catalogTraitQuery = "";
   var catalogCollapsed = false;
   var catalogScrollTop = 0;
   var detailFrom = "person";
@@ -1321,11 +1322,43 @@
     var list = document.createElement("div");
     list.className = "rel-list";
     var source = catalogTab === "events" ? (data.events || []) : data.traits;
-    source.slice().sort(catalogTab === "events" ? compareCatalogEvents : function (a, b) {
+    var traitsTab = catalogTab === "traits";
+    var sorted = source.slice().sort(traitsTab ? function (a, b) {
       return a.label.localeCompare(b.label, "ru");
-    }).forEach(function (item) {
-      list.appendChild(catalogRow(item));
-    });
+    } : compareCatalogEvents);
+
+    function renderList() {
+      var query = traitsTab ? catalogTraitQuery.trim().toLocaleLowerCase("ru") : "";
+      var items = query ? sorted.filter(function (item) {
+        return item.label.toLocaleLowerCase("ru").includes(query) ||
+          (item.id === "fem" && "феминизм".includes(query));
+      }) : sorted;
+      list.replaceChildren();
+      items.forEach(function (item) { list.appendChild(catalogRow(item)); });
+      if (query && !items.length) {
+        var empty = document.createElement("p");
+        empty.className = "catalog-search-empty";
+        empty.textContent = "Перки не найдены";
+        list.appendChild(empty);
+      }
+    }
+
+    if (traitsTab) {
+      var search = document.createElement("input");
+      search.type = "search";
+      search.placeholder = "Найти перк по названию";
+      search.setAttribute("aria-label", search.placeholder);
+      search.value = catalogTraitQuery;
+      search.addEventListener("input", function () {
+        catalogTraitQuery = search.value;
+        renderList();
+      });
+      var searchRow = document.createElement("div");
+      searchRow.className = "rel-list catalog-trait-search";
+      searchRow.appendChild(search);
+      card.appendChild(searchRow);
+    }
+    renderList();
     card.appendChild(list);
   }
 

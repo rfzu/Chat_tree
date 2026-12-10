@@ -1,3 +1,4 @@
+import { recommendConflictPerks } from '../conflict-recommendations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assessPosition } from '../conflict-position.mjs';
@@ -5,7 +6,7 @@ import { assessConflictCandidate } from '../conflict-model.mjs';
 import { buildConflictSnapshot } from '../conflict-model.mjs';
 import { describeConflictCandidate } from '../conflict-report.mjs';
 import { assessSideRelations } from '../conflict-model.mjs';
-import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition } from '../conflict-model.mjs';
+import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition, removePosition } from '../conflict-model.mjs';
 
 const people = [{ id: '1' }, { id: '2' }];
 const traits = [{ id: 'sober' }];
@@ -87,7 +88,7 @@ test('assignment transfers people once and position changes preserve source', ()
   assert.deepEqual(b.sides.b.personIds, ['1']);
   assert.deepEqual(removePerson(b, '1'), original);
   const positioned = setPosition(b, 'a', 'sober');
-  assert.equal(positioned.sides.a.positionTraitId, 'sober');
+  assert.equal(positioned.sides.a.positionTraitIds[0], 'sober');
   assert.deepEqual(setPosition(positioned, 'a', null), b);
   assert.deepEqual(original, createConflictState());
 });
@@ -111,9 +112,38 @@ test('conflict removes unknown and duplicate IDs without mutating input', () => 
   };
   const original = structuredClone(source);
   const result = normalizeConflictState(source, people, traits);
-  assert.deepEqual(result.sides.a, { personIds: ['1'], positionTraitId: 'sober' });
-  assert.deepEqual(result.sides.b, { personIds: ['2'], positionTraitId: null });
+  assert.deepEqual(result.sides.a, { personIds: ['1'], positionTraitIds: ['sober'] });
+  assert.deepEqual(result.sides.b, { personIds: ['2'], positionTraitIds: [] });
   assert.equal(result.inspectedId, '2');
   assert.deepEqual(source, original);
   assert.equal(normalizeConflictState({ inspectedId: 'missing' }, people, traits).inspectedId, null);
+});
+
+test('multiple position perks remain unique, cancel conflicting motives and can be removed individually', () => {
+  const data = { people: [{ id: 'c', traits: ['sober'] }], traitRules: [{ from: 'sober', to: 'alcoholic', score: -1 }] };
+  let state = createConflictState();
+  for (const id of ['sober', 'alcoholic', 'sober']) state = setPosition(state, 'a', id);
+  assert.deepEqual(state.sides.a.positionTraitIds, ['sober', 'alcoholic']);
+  const assess = input => assessConflictCandidate('c', input, data, () => ({ level: 0, parts: [] }));
+  assert.equal(assess(state).tendency, 'neutral');
+  const reduced = removePosition(state, 'a', 'alcoholic');
+  assert.deepEqual(reduced.sides.a.positionTraitIds, ['sober']);
+  assert.equal(assess(reduced).tendency, 'a');
+});
+
+test('perk recommendation counts a candidate switching sides as two points of advantage', () => {
+  const data = {
+    people: [{ id: 'c', traits: ['sober'] }, { id: 'a' }, { id: 'b' }],
+    traits: [{ id: 'sober', label: 'Трезвость' }, { id: 'other', label: 'Другое' }],
+    traitRules: []
+  };
+  const state = assignPerson(assignPerson(createConflictState(), 'a', 'a'), 'b', 'b');
+  const relation = (from, to) => ({ level: to === 'b' ? 2 : 0, parts: [{ score: 2 }] });
+  const snapshot = buildConflictSnapshot(data, state, relation);
+  assert.equal(snapshot.candidates[0].tendency, 'b');
+  const recommendations = recommendConflictPerks(snapshot, data);
+  assert.deepEqual(recommendations.a, [{ trait: data.traits[0], own: 1, opposing: -1, gain: 2 }]);
+  const applied = buildConflictSnapshot(data, setPosition(state, 'a', 'sober'), relation);
+  assert.equal(applied.candidates[0].tendency, 'a');
+  assert.deepEqual(recommendConflictPerks(applied, data).a, []);
 });

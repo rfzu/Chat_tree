@@ -5,19 +5,19 @@ export function escapeHtml(value) {
 export function createConflictView(root) {
   root.querySelector('.conflict-main').innerHTML = `
     <header class="conflict-heading"><div><h1>Конфликт</h1><p>Кто за кого впишется</p></div><button type="button" data-conflict-reset>Сбросить</button></header>
+    <div class="conflict-rosters" data-conflict-rosters><section><h2>Сторона А</h2></section><section><h2>Сторона Б</h2></section></div>
     <div class="conflict-toolbar"><label>Найти человека<input type="search" data-conflict-person-search autocomplete="off" placeholder="Имя участника"></label><div data-conflict-person-results></div></div>
     <div class="conflict-stage" data-conflict-map>
       <div class="conflict-canvas" data-conflict-canvas></div>
       <div class="conflict-overlay" data-conflict-overlay></div>
-      <div class="conflict-return" data-conflict-return hidden>Вернуть в кандидаты</div>
-      <div class="conflict-map-controls"><button type="button" data-conflict-zoom="in" aria-label="Приблизить карту">+</button><button type="button" data-conflict-zoom="out" aria-label="Отдалить карту">−</button><button type="button" data-conflict-fit>Вся карта</button></div>
+      <div class="conflict-return" data-conflict-return hidden>Перетащите вниз, чтобы убрать со стороны</div>
     </div>
-    <div class="conflict-legend"><span>Сплошной круг — участник</span><span>Пунктир — кандидат</span><span>Цвет — склонность к стороне</span></div>
-    <div class="conflict-rosters" data-conflict-rosters><section><h2>Сторона А</h2></section><section><h2>Сторона Б</h2></section></div>
+    <div class="conflict-recommendations" data-conflict-recommendations hidden></div>
+    <div class="conflict-legend"><span>В облаках — участники, ниже — кандидаты</span></div>
     <p class="conflict-status" data-conflict-status role="status" aria-live="polite"></p>`;
   root.querySelector('.conflict-controls').innerHTML = `
     <h2>Перки</h2><label class="conflict-perk-search">Найти перк<input type="search" data-conflict-perk-search placeholder="Название перка" autocomplete="off"></label>
-    <p class="conflict-help">Перетащите человека в облако стороны, а перк — в её позицию.</p>
+    <p class="conflict-help">Перетащите перк в нужное облако.</p>
     <div data-conflict-position-actions></div><div class="conflict-perk-list" data-conflict-perks></div>
     <section class="conflict-detail" data-conflict-detail aria-label="Выбранный человек"></section>`;
   return { root };
@@ -26,9 +26,9 @@ export function createConflictView(root) {
 export function renderRosters(root, data, state) {
   root.querySelector('[data-conflict-rosters]').innerHTML = ['a', 'b'].map(side => {
     const roster = state.sides[side];
-    const position = data.traits.find(trait => trait.id === roster.positionTraitId);
-    return `<section class="conflict-roster conflict-side-${side}"><h2>Сторона ${side === 'a' ? 'А' : 'Б'} · ${roster.personIds.length}</h2>
-      <div class="conflict-position-label">${position ? `${escapeHtml(position.label)} <button type="button" data-conflict-clear-position="${side}" aria-label="Очистить позицию стороны ${side === 'a' ? 'А' : 'Б'}">×</button>` : 'Позиция не выбрана'}</div>
+    const positions = data.traits.filter(trait => roster.positionTraitIds.includes(trait.id));
+    return `<section class="conflict-roster conflict-side-${side}"><h2>${side === 'a' ? 'А' : 'Б'} · ${roster.personIds.length}</h2><button type="button" data-conflict-add-side="${side}">Добавить человека</button>
+      <div class="conflict-position-label">${positions.map(trait => `<span class="conflict-position-chip">${escapeHtml(trait.label)}<button type="button" data-conflict-clear-position="${side}" data-conflict-remove-trait="${escapeHtml(trait.id)}" aria-label="Убрать перк ${escapeHtml(trait.label)}">×</button></span>`).join('')}</div>
       <div class="conflict-roster-people">${roster.personIds.map(id => `<button type="button" data-conflict-person="${escapeHtml(id)}">${escapeHtml(data.people.find(person => person.id === id)?.name)}</button>`).join('') || '<span class="conflict-help">Добавьте участников через поиск или карту</span>'}</div></section>`;
   }).join('');
 }
@@ -61,9 +61,9 @@ export function renderPersonDetail(root, data, state, report = null) {
 export function renderPerks(root, data, state, query = '') {
   const perks = root.querySelector('[data-conflict-perks]');
   const needle = query.trim().toLocaleLowerCase('ru');
-  const matching = data.traits.filter(trait => trait.label.toLocaleLowerCase('ru').includes(needle));
+  const matching = data.traits.filter(trait => trait.label.toLocaleLowerCase('ru').includes(needle) || (trait.id === 'fem' && 'феминизм'.includes(needle)));
   perks.innerHTML = matching.map(trait => {
-    const assigned = ['a', 'b'].filter(side => state.sides[side].positionTraitId === trait.id);
+    const assigned = ['a', 'b'].filter(side => state.sides[side].positionTraitIds.includes(trait.id));
     return `<div class="conflict-perk" data-conflict-trait="${escapeHtml(trait.id)}">
       <span class="conflict-trait-icon" data-conflict-icon="${escapeHtml(trait.id)}"></span>
       <button type="button" data-conflict-select-trait="${escapeHtml(trait.id)}">${escapeHtml(trait.label)}</button>
@@ -74,4 +74,17 @@ export function renderPerks(root, data, state, query = '') {
   if (window.TraitIcons) perks.querySelectorAll('[data-conflict-icon]').forEach(slot => {
     slot.replaceChildren(window.TraitIcons.create(slot.dataset.conflictIcon));
   });
+}
+
+export function renderRecommendations(root, recommendations, ready) {
+  const panel = root.querySelector('[data-conflict-recommendations]');
+  panel.hidden = !ready;
+  if (!ready) { panel.replaceChildren(); return; }
+  panel.innerHTML = ['a', 'b'].map(side => {
+    const label = side === 'a' ? 'А' : 'Б';
+    return `<section class="conflict-side-${side}"><h2>Перки для ${label}</h2>
+      <div class="conflict-recommendation-list">${recommendations[side].map(({ trait, own, opposing, gain }) =>
+        `<button type="button" data-conflict-recommend-side="${side}" data-conflict-recommend-trait="${escapeHtml(trait.id)}" title="Свои кандидаты: ${own}; кандидаты другой стороны: ${opposing}"><span>${escapeHtml(trait.label)}</span><strong>+${gain} к перевесу</strong></button>`
+      ).join('') || '<span>Нет перка, который улучшит перевес</span>'}</div></section>`;
+  }).join('');
 }

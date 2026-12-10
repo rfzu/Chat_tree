@@ -8,9 +8,11 @@ export function describeConflictCandidate(candidate, data) {
   for (const side of ['a', 'b']) {
     const { position, relations } = candidate.sides[side];
     const name = SIDE_NAMES[side];
-    const perks = position.traitIds.map(id => traits.get(id) || id).join(', ');
-    if (position.kind === 'match') lines.push(`Сторона ${name} близка по позиции «${perks}».`);
-    if (position.kind === 'opposed') lines.push(`Позиция стороны ${name} противоречит перкам «${perks}».`);
+    for (const motive of position.motives) {
+      const perks = motive.traitIds.map(id => traits.get(id) || id).join(', ');
+      if (motive.kind === 'match') lines.push(`Сторона ${name} близка по позиции «${perks}».`);
+      if (motive.kind === 'opposed') lines.push(`Позиция стороны ${name} противоречит перкам «${perks}».`);
+    }
     for (const direction of relations.directions) {
       if (!direction.known || direction.level === 0) continue;
       const reasons = [...new Set(direction.parts.map(part => part.reason).filter(Boolean))].join(', ');

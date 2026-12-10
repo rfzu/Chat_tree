@@ -1,10 +1,8 @@
 import cytoscape from 'cytoscape';
-import { arrangeProximity } from './proximity-layout.js';
-import { arrangeConflict, CONFLICT_DIAMETER } from './conflict-layout.mjs';
+import { arrangeConflict, CONFLICT_DIAMETER, isEmptyConflict, undecidedCandidates } from './conflict-layout.mjs';
 import { buildProximityTies } from './proximity-clustering.mjs';
 import { plannerInitials } from './planner-portrait.mjs';
-import { escapeHtml } from './conflict-view.js';
-import { findDropTarget } from './conflict-drag.mjs';
+import { findDropTarget, isCandidateDrop, screenToWorld } from './conflict-drag.mjs';
 
 export function createConflictGraph({ container, overlay, data, relation, onSelect, onAssign, onRemove }) {
   const returnZone = container.parentElement.querySelector('[data-conflict-return]');
@@ -19,8 +17,8 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
       label: 'data(name)', 'text-valign': 'bottom', 'text-margin-y': 8,
       'font-family': 'Golos Text, sans-serif', 'font-size': 13,
       'text-wrap': 'wrap', 'text-max-width': 95,
-      color: '#edf2f5', 'background-color': '#263a44', 'border-color': 'data(color)', 'border-width': 3,
-      'border-style': 'data(border)', 'background-image': 'data(photo)', 'background-fit': 'cover',
+      color: '#edf2f5', 'background-color': '#263a44', 'border-color': 'data(color)',
+      'border-width': 'data(borderWidth)', 'background-image': 'data(photo)', 'background-fit': 'cover',
       'text-background-color': '#111820', 'text-background-opacity': 0.85, 'text-background-padding': 3
     } },
     { selector: 'node:selected', style: { 'border-width': 5, 'overlay-opacity': 0.08, 'overlay-color': '#edf2f5' } },
@@ -31,16 +29,8 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
   let currentSnapshot = null;
   let hoveredSide = null;
   let layoutKey = null;
-  const proximityCache = new Map();
-  function cachedProximity(people, relationFn, diameter) {
-    const key = people.map(person => person.id).join(',');
-    if (!proximityCache.has(key)) {
-      if (proximityCache.size > 12) proximityCache.clear();
-      proximityCache.set(key, arrangeProximity(people, relationFn, diameter));
-    }
-    return proximityCache.get(key);
-  }
   let first = true;
+  let fittedCamera = null;
   let resizeFrame = 0;
   let personDrag = null;
   let suppressTapUntil = 0;
@@ -49,6 +39,7 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
   cy.on('grab', 'node', event => {
     personDrag = { id: event.target.id(), origin: { ...event.target.position() }, moved: false };
     const assigned = ['a', 'b'].some(side => currentSnapshot.state.sides[side].personIds.includes(personDrag.id));
+    personDrag.assigned = assigned;
     returnZone.hidden = !assigned;
   });
   cy.on('drag', 'node', event => {
@@ -61,14 +52,17 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     if (!personDrag) return;
     const drag = personDrag;
     personDrag = null;
-    const target = hoveredSide;
+    const target = findDropTarget(event.target.position(), 'person', layout.areas);
     hoveredSide = null;
     const rendered = event.target.renderedPosition();
     const canvasRect = container.getBoundingClientRect();
     const bin = returnZone.getBoundingClientRect();
     const x = rendered.x + canvasRect.left;
     const y = rendered.y + canvasRect.top;
-    const remove = !returnZone.hidden && x >= bin.left && x <= bin.right && y >= bin.top && y <= bin.bottom;
+    const onMap = x >= canvasRect.left && x <= canvasRect.right && y >= canvasRect.top && y <= canvasRect.bottom;
+    const inCandidates = onMap && isCandidateDrop(event.target.position(), layout.areas.candidates.bounds);
+    const inBin = x >= bin.left && x <= bin.right && y >= bin.top && y <= bin.bottom;
+    const remove = drag.assigned && !target && (inCandidates || inBin);
     returnZone.hidden = true;
     if (drag.moved) {
       suppressTapUntil = Date.now() + 250;
@@ -80,29 +74,36 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
   });
   function update(snapshot) {
     currentSnapshot = snapshot;
-    const nextKey = JSON.stringify(['a', 'b'].map(side => snapshot.state.sides[side].personIds));
+    const undecided = undecidedCandidates(snapshot);
+    const nextKey = JSON.stringify([isEmptyConflict(snapshot), undecided.map(person => person.id), snapshot.state.sides.a.personIds, snapshot.state.sides.b.personIds, snapshot.candidates.map(item => item.tendency)]);
     const changed = nextKey !== layoutKey;
-    if (changed) { layout = arrangeConflict(snapshot, relation, cachedProximity); layoutKey = nextKey; }
+    const refit = changed && followsFit();
+    if (changed) { layout = arrangeConflict(snapshot, relation, undecided); layoutKey = nextKey; }
     cy.batch(() => {
       const candidates = new Map(snapshot.candidates.map(item => [item.person.id, item]));
+      if (changed) cy.nodes().filter(node => !Object.hasOwn(layout.positions, node.id())).remove();
       for (const person of data.people) {
+        if (!Object.hasOwn(layout.positions, person.id)) continue;
         const side = ['a', 'b'].find(key => snapshot.state.sides[key].personIds.includes(person.id));
         const tendency = side || candidates.get(person.id)?.tendency;
         const color = tendency === 'a' ? '#48b58a' : tendency === 'b' ? '#e99764' : '#a7b6c4';
         const initials = plannerInitials(person.name).replace(/[&<>]/g, '');
         const fallback = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#263a44"/><text x="32" y="40" text-anchor="middle" fill="${color}" font-family="sans-serif" font-size="24">${initials}</text></svg>`);
-        const nodeData = { id: person.id, name: person.name, color, border: side ? 'solid' : 'dashed', photo: person.photo || fallback };
+        const nodeData = { id: person.id, name: person.name, color, borderWidth: side ? 4 : 1.5, photo: person.photo || fallback };
         let node = cy.getElementById(person.id);
         if (!node.length) node = cy.add({ data: nodeData, position: layout.positions[person.id] });
         else { node.data(nodeData); if (changed) node.position(layout.positions[person.id]); }
         if (person.id === snapshot.state.inspectedId) node.select(); else node.unselect();
       }
-      if (!cy.edges().length) cy.add(buildProximityTies(data.people, relation).map(edge => ({ data: { id: 'conflict-tie-' + edge.source + '-' + edge.target, source: edge.source, target: edge.target } })));
+      if (changed) {
+        cy.edges().remove();
+        cy.add(buildProximityTies(data.people.filter(person => Object.hasOwn(layout.positions, person.id)), relation).map(edge => ({ data: { id: 'conflict-tie-' + edge.source + '-' + edge.target, source: edge.source, target: edge.target } })));
+      }
       cy.edges().removeClass('revealed');
       const selected = cy.getElementById(snapshot.state.inspectedId || '');
       selected.connectedEdges().addClass('revealed');
     });
-    if (first && container.clientWidth) { fit(); first = false; }
+    if ((first || refit) && container.clientWidth) fit();
     drawClouds();
   }
   function drawClouds() {
@@ -115,18 +116,18 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
       const path = area.outline.map((point, i) => `${i ? 'L' : 'M'}${point.x},${point.y}`).join(' ') + ' Z';
       return `<path d="${path}" fill="${color}" fill-opacity="${hoveredSide === side ? '.2' : '.055'}" stroke="${color}" stroke-opacity="${hoveredSide === side ? '1' : '.65'}" stroke-width="${hoveredSide === side ? 3 : 1.5}" vector-effect="non-scaling-stroke"/>`;
     }).join('');
-    const headers = ['a', 'b'].map(side => {
-      const bounds = layout.areas[side].bounds;
-      const centerX = (bounds.x + bounds.width / 2) * zoom + pan.x;
-      const top = (bounds.y + 14) * zoom + pan.y;
-      const position = currentSnapshot.sides[side].position;
-      return `<div class="conflict-cloud-heading conflict-side-${side}" style="left:${centerX}px;top:${top}px">
-        <b>Сторона ${side === 'a' ? 'А' : 'Б'} · ${currentSnapshot.sides[side].people.length}</b>
-        <button type="button" class="conflict-position-slot${hoveredSide === side ? ' drop-ready' : ''}" data-conflict-slot="${side}" title="Перетащите сюда перк">${escapeHtml(position?.label || 'Выбрать позицию')}</button>
-        ${position ? `<button type="button" data-conflict-clear-position="${side}" aria-label="Очистить позицию стороны ${side === 'a' ? 'А' : 'Б'}">×</button>` : ''}
-      </div>`;
+    const labels = [];
+    if (isEmptyConflict(currentSnapshot)) labels.push(['candidates', 'Все участники']);
+    else labels.push(['undecided', 'Не определились'], ['candidate-a', 'Скорее к А'], ['candidate-b', 'Скорее к Б']);
+    const headings = labels.map(([key, label]) => {
+      const { x, y, width } = layout.areas[key].bounds;
+      const count = key.startsWith('candidate-')
+        ? currentSnapshot.candidates.filter(item => item.tendency === key.slice(10)).length : null;
+      if (count === 0) return '';
+      const groupCount = count === null ? '' : ` · ${count}`;
+      return `<text x="${x + width / 2}" y="${y + 24}" text-anchor="middle" class="conflict-map-label">${label}${groupCount}</text>`;
     }).join('');
-    overlay.innerHTML = `<svg width="100%" height="100%" aria-hidden="true"><g transform="translate(${pan.x} ${pan.y}) scale(${zoom})">${paths}</g></svg>${headers}`;
+    overlay.innerHTML = `<svg width="100%" height="100%" aria-hidden="true"><g transform="translate(${pan.x} ${pan.y}) scale(${zoom})">${paths}${headings}</g></svg>`;
   }
   cy.on('pan zoom resize', drawClouds);
   function cancelDrag() {
@@ -140,19 +141,25 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     hoveredSide = null;
     drawClouds();
   }
+  function followsFit() {
+    if (!fittedCamera) return false;
+    const pan = cy.pan();
+    return cy.zoom() === fittedCamera.zoom && pan.x === fittedCamera.x && pan.y === fittedCamera.y;
+  }
   function fit() {
     cy.resize();
     if (!layout) return;
-    const a = layout.areas.a.bounds;
-    const b = layout.areas.b.bounds;
-    const c = layout.areas.candidates.bounds;
-    cy.fit({ x1: -30, y1: -30, x2: Math.max(b.x + b.width, c.x + c.width), y2: Math.max(a.height, b.height, c.y + c.height), w: Math.max(b.x + b.width, c.width) + 30, h: c.y + c.height + 30 }, 35);
+    const width = layout.areas.candidates.bounds.width;
+    const inset = 16;
+    const scale = Math.min(cy.maxZoom(), Math.max(cy.minZoom(), (container.clientWidth - 2 * inset) / width));
+    cy.viewport({ zoom: scale, pan: { x: (container.clientWidth - width * scale) / 2, y: inset } });
+    fittedCamera = { zoom: cy.zoom(), ...cy.pan() };
     first = false;
   }
   function reveal() {
     if (!container.clientWidth) return;
     cy.resize();
-    if (first) fit();
+    if (first || followsFit()) fit();
     drawClouds();
   }
   const resizeObserver = new ResizeObserver(() => {
@@ -164,8 +171,12 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     cy, update, fit, reveal,
     getLayout: () => layout,
     cancelDrag,
+    traitDropTarget(x, y) {
+      const rect = container.getBoundingClientRect();
+      if (!layout || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
+      return findDropTarget(screenToWorld({ x, y }, rect, cy.pan(), cy.zoom()), 'trait', layout.areas);
+    },
     highlightSide(side) { hoveredSide = side; drawClouds(); },
-    zoom(factor) { cy.zoom({ level: cy.zoom() * factor, renderedPosition: { x: container.clientWidth / 2, y: container.clientHeight / 2 } }); },
     destroy() {
       resizeObserver.disconnect();
       cancelAnimationFrame(resizeFrame);

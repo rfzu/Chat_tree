@@ -15,3 +15,9 @@ export function assessPosition(person, positionTraitId, data) {
     ? { score: -3, kind: 'opposed', traitIds: [...opposing] }
     : { score: 0, kind: 'unrelated', traitIds: [] };
 }
+
+export function assessPositions(person, positionTraitIds, data) {
+  const motives = positionTraitIds.map(id => assessPosition(person, id, data));
+  const total = motives.reduce((sum, motive) => sum + motive.score, 0);
+  return { score: Math.max(-3, Math.min(3, total)), motives };
+}

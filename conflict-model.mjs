@@ -1,10 +1,10 @@
-import { assessPosition } from './conflict-position.mjs';
+import { assessPositions } from './conflict-position.mjs';
 
 export function createConflictState() {
   return {
     sides: {
-      a: { personIds: [], positionTraitId: null },
-      b: { personIds: [], positionTraitId: null }
+      a: { personIds: [], positionTraitIds: [] },
+      b: { personIds: [], positionTraitIds: [] }
     },
     inspectedId: null
   };
@@ -23,9 +23,8 @@ export function normalizeConflictState(state, people, traits) {
       assigned.add(id);
       return true;
     });
-    if (traitIds.has(source?.positionTraitId)) {
-      result.sides[side].positionTraitId = source.positionTraitId;
-    }
+    const positions = Array.isArray(source?.positionTraitIds) ? source.positionTraitIds : [source?.positionTraitId];
+    result.sides[side].positionTraitIds = [...new Set(positions.filter(id => traitIds.has(id)))];
   }
   if (typeof state?.inspectedId === 'string' && personIds.has(state.inspectedId)) {
     result.inspectedId = state.inspectedId;
@@ -51,8 +50,18 @@ export function removePerson(state, personId) {
 export function setPosition(state, side, traitId) {
   if (!['a', 'b'].includes(side)) return state;
   const result = structuredClone(state);
-  result.sides[side].positionTraitId = traitId;
+  const positions = result.sides[side].positionTraitIds;
+  if (traitId === null) result.sides[side].positionTraitIds = [];
+  else if (!positions.includes(traitId)) positions.push(traitId);
   return result;
+}
+
+export function removePosition(state, side, traitId) {
+  if (!['a', 'b'].includes(side)) return state;
+  const roster = state.sides[side];
+  return { ...state, sides: { ...state.sides, [side]: {
+    ...roster, positionTraitIds: roster.positionTraitIds.filter(id => id !== traitId)
+  } } };
 }
 
 export function assessSideRelations(personId, memberIds, relation) {
@@ -75,13 +84,16 @@ export function assessConflictCandidate(personId, state, data, relation) {
   for (const side of ['a', 'b']) {
     const roster = state.sides[side];
     const relations = assessSideRelations(personId, roster.personIds, relation);
-    const position = assessPosition(person, roster.positionTraitId, data);
+    const position = assessPositions(person, roster.positionTraitIds, data);
     sides[side] = { relations, position, score: relations.score + position.score };
   }
-  let tendency = 'neutral';
-  if (sides.a.score > 0 && sides.a.score - sides.b.score >= 1) tendency = 'a';
-  if (sides.b.score > 0 && sides.b.score - sides.a.score >= 1) tendency = 'b';
-  return { person, sides, tendency };
+  return { person, sides, tendency: classifyTendency(sides.a.score, sides.b.score) };
+}
+
+export function classifyTendency(a, b) {
+  if (a > 0 && a - b >= 1) return 'a';
+  if (b > 0 && b - a >= 1) return 'b';
+  return 'neutral';
 }
 
 export function buildConflictSnapshot(data, state, relation) {
@@ -92,7 +104,7 @@ export function buildConflictSnapshot(data, state, relation) {
   for (const side of ['a', 'b']) {
     sides[side] = {
       people: normalized.sides[side].personIds.map(id => byId.get(id)),
-      position: data.traits.find(trait => trait.id === normalized.sides[side].positionTraitId) || null
+      positions: data.traits.filter(trait => normalized.sides[side].positionTraitIds.includes(trait.id))
     };
   }
   const candidates = data.people.filter(person => !assigned.has(person.id))

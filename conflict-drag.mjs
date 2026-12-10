@@ -15,12 +15,13 @@ export function pointInPolygon(point, polygon) {
 }
 
 export function findDropTarget(point, type, areas) {
+  if (type !== 'person' && type !== 'trait') return null;
   for (const side of ['a', 'b']) {
-    if (type === 'person' && pointInPolygon(point, areas[side].outline)) return side;
-    if (type === 'trait') {
-      const bounds = areas[side].positionSlot;
-      if (point.x >= bounds.x && point.x <= bounds.x + bounds.width && point.y >= bounds.y && point.y <= bounds.y + bounds.height) return side;
-    }
+    if (pointInPolygon(point, areas[side].outline)) return side;
   }
   return null;
+}
+
+export function isCandidateDrop(point, bounds) {
+  return point.y >= bounds.y && point.x >= bounds.x && point.x <= bounds.x + bounds.width;
 }

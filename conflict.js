@@ -1,5 +1,7 @@
-import { createConflictView, renderPerks, renderRosters, renderPositionActions, renderPeopleSearch, renderPersonDetail } from './conflict-view.js';
-import { createConflictState, setPosition, assignPerson, removePerson, buildConflictSnapshot } from './conflict-model.mjs';
+import { recommendConflictPerks } from './conflict-recommendations.mjs';
+import { isEmptyConflict } from './conflict-layout.mjs';
+import { createConflictView, renderPerks, renderRosters, renderPositionActions, renderPeopleSearch, renderPersonDetail, renderRecommendations } from './conflict-view.js';
+import { createConflictState, setPosition, removePosition, assignPerson, removePerson, buildConflictSnapshot } from './conflict-model.mjs';
 import { describeConflictCandidate } from './conflict-report.mjs';
 import { createConflictGraph } from './conflict-graph.js';
 
@@ -11,7 +13,9 @@ function mount({ root, data, relation }) {
   createConflictView(root);
   let state = createConflictState();
   let selectedTrait = null;
+  let personTarget = null;
   let snapshot = null;
+  let recommendationKey = null;
   let graph = null;
   let traitDrag = null;
   let suppressClickUntil = 0;
@@ -41,6 +45,11 @@ function mount({ root, data, relation }) {
     const focusValue = focusAttribute ? focused.getAttribute(focusAttribute) : null;
     snapshot = buildConflictSnapshot(data, state, relation);
     state = snapshot.state;
+    const nextRecommendationKey = JSON.stringify(state.sides);
+    if (nextRecommendationKey !== recommendationKey) {
+      recommendationKey = nextRecommendationKey;
+      renderRecommendations(root, recommendConflictPerks(snapshot, data), !isEmptyConflict(snapshot));
+    }
     searchPerks();
     renderRosters(root, data, state);
     renderPersonDetail(root, data, state, describeConflictCandidate(snapshot.inspected, data));
@@ -58,6 +67,8 @@ function mount({ root, data, relation }) {
       cancelDrags();
       state = createConflictState();
       selectedTrait = null;
+      personTarget = null;
+      peopleSearch.placeholder = 'Имя участника';
       search.value = '';
       peopleSearch.value = '';
       renderPositionActions(root, null);
@@ -66,16 +77,30 @@ function mount({ root, data, relation }) {
       root.querySelector('[data-conflict-status]').textContent = 'Конфликт сброшен.';
       return;
     }
-    const slot = event.target.closest('[data-conflict-slot]');
-    if (slot) {
-      search.focus();
-      root.querySelector('[data-conflict-status]').textContent = 'Найдите перк и выберите, какой стороне назначить позицию.';
+    const add = event.target.closest('[data-conflict-add-side]');
+    if (add) {
+      personTarget = add.dataset.conflictAddSide;
+      peopleSearch.placeholder = 'Добавить к ' + (personTarget === 'a' ? 'А' : 'Б') + ' по имени';
+      peopleSearch.focus();
     }
-    if (event.target.closest('[data-conflict-fit]')) graph.fit();
-    const zoom = event.target.closest('[data-conflict-zoom]');
-    if (zoom) graph.zoom(zoom.dataset.conflictZoom === 'in' ? 1.3 : 1 / 1.3);
+    const perk = event.target.closest('[data-conflict-recommend-trait]');
+    if (perk) {
+      state = setPosition(state, perk.dataset.conflictRecommendSide, perk.dataset.conflictRecommendTrait);
+      update();
+      return;
+    }
     const personButton = event.target.closest('[data-conflict-person]');
-    if (personButton) { state = { ...state, inspectedId: personButton.dataset.conflictPerson }; peopleSearch.value = ''; update(); }
+    if (personButton) {
+      const id = personButton.dataset.conflictPerson;
+      state = { ...state, inspectedId: id };
+      if (personTarget && personButton.closest('[data-conflict-person-results]')) {
+        state = assignPerson(state, id, personTarget);
+      }
+      personTarget = null;
+      peopleSearch.placeholder = 'Имя участника';
+      peopleSearch.value = '';
+      update();
+    }
     const personSide = event.target.closest('[data-conflict-assign]');
     if (personSide && state.inspectedId) { state = assignPerson(state, state.inspectedId, personSide.dataset.conflictAssign); update(); }
     if (event.target.closest('[data-conflict-remove]') && state.inspectedId) { state = removePerson(state, state.inspectedId); update(); }
@@ -92,7 +117,7 @@ function mount({ root, data, relation }) {
       update();
     }
     const clear = event.target.closest('[data-conflict-clear-position]');
-    if (clear) { state = setPosition(state, clear.dataset.conflictClearPosition, null); update(); }
+    if (clear) { state = removePosition(state, clear.dataset.conflictClearPosition, clear.dataset.conflictRemoveTrait); update(); }
   }
   function finishTraitDrag() {
     if (!traitDrag) return;
@@ -123,16 +148,13 @@ function mount({ root, data, relation }) {
     event.preventDefault();
     traitDrag.ghost.style.left = event.clientX + 14 + 'px';
     traitDrag.ghost.style.top = event.clientY + 14 + 'px';
-    traitDrag.target = null;
-    root.querySelectorAll('[data-conflict-slot]').forEach(slot => {
-      const box = slot.getBoundingClientRect();
-      if (event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom) traitDrag.target = slot.dataset.conflictSlot;
-    });
+    traitDrag.target = graph.traitDropTarget(event.clientX, event.clientY);
     graph.highlightSide(traitDrag.target);
   }
   function onPointerUp(event) {
     if (!traitDrag || event.pointerId !== traitDrag.pointerId) return;
-    const { active: moved, target, traitId } = traitDrag;
+    const { active: moved, traitId } = traitDrag;
+    const target = moved ? graph.traitDropTarget(event.clientX, event.clientY) : null;
     finishTraitDrag();
     if (!moved) return;
     suppressClickUntil = Date.now() + 250;
