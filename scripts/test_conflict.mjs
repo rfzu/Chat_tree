@@ -1,11 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assessPosition } from '../conflict-position.mjs';
+import { assessConflictCandidate } from '../conflict-model.mjs';
 import { assessSideRelations } from '../conflict-model.mjs';
 import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition } from '../conflict-model.mjs';
 
 const people = [{ id: '1' }, { id: '2' }];
 const traits = [{ id: 'sober' }];
+
+test('position can outweigh friendship and weak or negative alternatives stay neutral', () => {
+  const data = { people: [{ id: 'c', traits: ['sober'] }], traitRules: [{ from: 'sober', to: 'alcoholic', score: -1 }] };
+  let state = assignPerson(createConflictState(), 'friend', 'b');
+  state = setPosition(setPosition(state, 'a', 'sober'), 'b', 'alcoholic');
+  const relation = () => ({ level: 2, parts: [{ score: 2 }] });
+  const result = assessConflictCandidate('c', state, data, relation);
+  assert.equal(result.tendency, 'a');
+  assert.equal(result.sides.b.relations.score, 2);
+  assert.equal(result.sides.b.position.score, -3);
+  state = assignPerson(assignPerson(createConflictState(), 'x', 'a'), 'y', 'b');
+  assert.equal(assessConflictCandidate('c', state, data, relation).tendency, 'neutral');
+  assert.equal(assessConflictCandidate('c', state, data, () => ({ level: -2, parts: [] })).tendency, 'neutral');
+  assert.equal(assessConflictCandidate('c', state, data, (from, to) => ({ level: to === 'x' ? 0.5 : 0, parts: [] })).tendency, 'neutral');
+  assert.equal(assessConflictCandidate('missing', state, data, relation), null);
+});
 
 test('position matches take priority and only unconditional opposition counts', () => {
   const data = { traitRules: [

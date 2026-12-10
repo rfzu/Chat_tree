@@ -1,3 +1,5 @@
+import { assessPosition } from './conflict-position.mjs';
+
 export function createConflictState() {
   return {
     sides: {
@@ -64,4 +66,20 @@ export function assessSideRelations(personId, memberIds, relation) {
     directions,
     unknownIds: directions.filter(item => !item.known).map(item => item.personId)
   };
+}
+
+export function assessConflictCandidate(personId, state, data, relation) {
+  const person = data.people.find(item => item.id === personId);
+  if (!person) return null;
+  const sides = {};
+  for (const side of ['a', 'b']) {
+    const roster = state.sides[side];
+    const relations = assessSideRelations(personId, roster.personIds, relation);
+    const position = assessPosition(person, roster.positionTraitId, data);
+    sides[side] = { relations, position, score: relations.score + position.score };
+  }
+  let tendency = 'neutral';
+  if (sides.a.score > 0 && sides.a.score - sides.b.score >= 1) tendency = 'a';
+  if (sides.b.score > 0 && sides.b.score - sides.a.score >= 1) tendency = 'b';
+  return { person, sides, tendency };
 }
