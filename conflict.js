@@ -1,5 +1,6 @@
 import { createConflictView, renderPerks, renderRosters, renderPositionActions, renderPeopleSearch, renderPersonDetail } from './conflict-view.js';
-import { createConflictState, setPosition, assignPerson, removePerson } from './conflict-model.mjs';
+import { createConflictState, setPosition, assignPerson, removePerson, buildConflictSnapshot } from './conflict-model.mjs';
+import { describeConflictCandidate } from './conflict-report.mjs';
 
 const instances = new WeakMap();
 let active = null;
@@ -9,6 +10,7 @@ function mount({ root, data, relation }) {
   createConflictView(root);
   let state = createConflictState();
   let selectedTrait = null;
+  let snapshot = null;
   const search = root.querySelector('[data-conflict-perk-search]');
   const peopleSearch = root.querySelector('[data-conflict-person-search]');
   function searchPeople() { renderPeopleSearch(root, data, state, peopleSearch.value); }
@@ -17,9 +19,11 @@ function mount({ root, data, relation }) {
   search.addEventListener('input', searchPerks);
   searchPerks();
   function update() {
+    snapshot = buildConflictSnapshot(data, state, relation);
+    state = snapshot.state;
     searchPerks();
     renderRosters(root, data, state);
-    renderPersonDetail(root, data, state);
+    renderPersonDetail(root, data, state, describeConflictCandidate(snapshot.inspected, data));
     searchPeople();
   }
   function onClick(event) {
