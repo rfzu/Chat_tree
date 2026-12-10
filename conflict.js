@@ -1,8 +1,11 @@
+import { createConflictView } from './conflict-view.js';
+
 const instances = new WeakMap();
 let active = null;
 
 function mount({ root, data, relation }) {
   if (instances.has(root)) return instances.get(root);
+  createConflictView(root);
   const instance = {
     fit() {},
     destroy() { instances.delete(root); if (active === instance) active = null; }
