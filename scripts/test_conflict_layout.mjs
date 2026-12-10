@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { arrangeConflict } from '../conflict-layout.mjs';
+import { screenToWorld, pointInPolygon, findDropTarget } from '../conflict-drag.mjs';
+import { cloudOutline } from '../conflict-layout.mjs';
+
+test('drop detection follows the entire cloud and camera transform', () => {
+  const bounds = { x: 100, y: 200, width: 440, height: 280 };
+  const areas = { a: { outline: cloudOutline(bounds), positionSlot: { x: 150, y: 230, width: 200, height: 40 } }, b: { outline: cloudOutline({ ...bounds, x: 900 }), positionSlot: { x: 950, y: 230, width: 200, height: 40 } } };
+  const point = screenToWorld({ x: 500, y: 780 }, { left: 20, top: 40 }, { x: 80, y: 140 }, 2);
+  assert.deepEqual(point, { x: 200, y: 300 });
+  assert.equal(findDropTarget(point, 'person', areas), 'a');
+  assert.equal(findDropTarget(point, 'trait', areas), null);
+  assert.equal(findDropTarget({ x: 170, y: 250 }, 'trait', areas), 'a');
+  assert.equal(findDropTarget({ x: -100, y: -100 }, 'person', areas), null);
+  assert.equal(pointInPolygon({ x: 0, y: 0 }, [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }]), true);
+});
 
 test('conflict reuses proximity on separate rosters and keeps candidate communities intact', () => {
   const calls = [];
