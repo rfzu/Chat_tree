@@ -78,7 +78,7 @@ function mount({ root, data, relation }) {
   }
   function onPointerDown(event) {
     const row = event.target.closest('[data-conflict-trait]');
-    if (!row || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (!row || traitDrag || (event.pointerType === 'mouse' && event.button !== 0)) return;
     traitDrag = { pointerId: event.pointerId, traitId: row.dataset.conflictTrait, x: event.clientX, y: event.clientY, active: false, target: null, ghost: null };
   }
   function onPointerMove(event) {
@@ -119,11 +119,22 @@ function mount({ root, data, relation }) {
   root.addEventListener('pointerdown', onPointerDown);
   window.addEventListener('pointermove', onPointerMove, { passive: false });
   window.addEventListener('pointerup', onPointerUp);
+  function cancelDrags() {
+    if (traitDrag?.active) suppressClickUntil = Date.now() + 250;
+    finishTraitDrag();
+    graph.cancelDrag();
+  }
+  function onKeyDown(event) { if (event.key === 'Escape') cancelDrags(); }
+  window.addEventListener('pointercancel', cancelDrags);
+  window.addEventListener('blur', cancelDrags);
+  window.addEventListener('keydown', onKeyDown);
+  const visibilityObserver = new MutationObserver(() => { if (root.hidden) cancelDrags(); });
+  visibilityObserver.observe(root, { attributes: true, attributeFilter: ['hidden'] });
   root.addEventListener('click', onClick);
   update();
   const instance = {
     fit() { graph.fit(); },
-    destroy() { finishTraitDrag(); root.removeEventListener('pointerdown', onPointerDown); window.removeEventListener('pointermove', onPointerMove); window.removeEventListener('pointerup', onPointerUp); graph.destroy(); root.removeEventListener('click', onClick); peopleSearch.removeEventListener('input', searchPeople); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
+    destroy() { cancelDrags(); visibilityObserver.disconnect(); window.removeEventListener('pointercancel', cancelDrags); window.removeEventListener('blur', cancelDrags); window.removeEventListener('keydown', onKeyDown); root.removeEventListener('pointerdown', onPointerDown); window.removeEventListener('pointermove', onPointerMove); window.removeEventListener('pointerup', onPointerUp); graph.destroy(); root.removeEventListener('click', onClick); peopleSearch.removeEventListener('input', searchPeople); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
   };
   instances.set(root, instance);
   active = instance;

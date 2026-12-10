@@ -127,6 +127,17 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     overlay.innerHTML = `<svg width="100%" height="100%" aria-hidden="true"><g transform="translate(${pan.x} ${pan.y}) scale(${zoom})">${paths}</g></svg>${headers}`;
   }
   cy.on('pan zoom resize', drawClouds);
+  function cancelDrag() {
+    if (personDrag) {
+      const drag = personDrag;
+      personDrag = null;
+      cy.getElementById(drag.id).position(drag.origin);
+      suppressTapUntil = Date.now() + 250;
+    }
+    returnZone.hidden = true;
+    hoveredSide = null;
+    drawClouds();
+  }
   function fit() {
     cy.resize();
     if (!layout) return;
@@ -138,8 +149,9 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
   return {
     cy, update, fit,
     getLayout: () => layout,
+    cancelDrag,
     highlightSide(side) { hoveredSide = side; drawClouds(); },
     zoom(factor) { cy.zoom({ level: cy.zoom() * factor, renderedPosition: { x: container.clientWidth / 2, y: container.clientHeight / 2 } }); },
-    destroy() { cy.destroy(); overlay.replaceChildren(); }
+    destroy() { cancelDrag(); cy.destroy(); overlay.replaceChildren(); }
   };
 }
