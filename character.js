@@ -41,28 +41,29 @@ function renderCharacter(person, data, profile) {
   const chips = element('div', '', 'character-chips');
   for (const trait of traits.slice(0, 6)) chips.append(element('span', trait.label));
   if (chips.childElementCount) intro.append(chips);
-  intro.append(element('h2', 'О персонаже'));
-  intro.append(element('p', profile?.verdict || 'Описание пока не добавлено.', 'character-verdict'));
   const hero = element('div', '', 'character-hero');
   hero.append(portrait, intro);
 
-  const voice = element('section', '', 'character-voice');
-  if (profile?.style) {
-    voice.append(element('h2', 'Стиль общения'));
-    voice.append(element('p', profile.style.label, 'character-style-label'));
-    if (profile.style.text) voice.append(element('p', profile.style.text, 'character-style-text'));
+  const description = element('section', '', 'character-description');
+  description.append(element('h2', 'О персонаже'));
+  description.append(element('p', profile?.verdict || 'Описание пока не добавлено.', 'character-verdict'));
+  if (profile?.portrait) {
+    description.append(element('h2', 'Портрет'));
+    if (profile.portrait.label) description.append(element('p', profile.portrait.label, 'character-style-label'));
+    for (const paragraph of profile.portrait.paragraphs || []) {
+      description.append(element('p', paragraph, 'character-style-text'));
+    }
+  } else if (profile?.style) {
+    description.append(element('h2', 'Стиль общения'));
+    description.append(element('p', profile.style.label, 'character-style-label'));
+    if (profile.style.text) description.append(element('p', profile.style.text, 'character-style-text'));
   }
   if (profile?.chat?.topics.length) {
-    voice.append(element('h2', 'Темы'));
+    description.append(element('h2', 'Темы'));
     const tags = element('div', '', 'character-chips');
     for (const topic of profile.chat.topics) tags.append(element('span', topic));
-    voice.append(tags);
+    description.append(tags);
   }
-  if (profile?.chat?.quotes.length) {
-    voice.append(element('h2', 'Реплики'));
-    for (const quote of profile.chat.quotes) voice.append(element('blockquote', quote.text));
-  }
-  if (!voice.childElementCount) voice.hidden = true;
 
   const details = element('section', '', 'character-details');
   details.append(element('h2', 'Особенности'));
@@ -84,9 +85,17 @@ function renderCharacter(person, data, profile) {
     link.href = 'events/' + encodeURIComponent(event.id) + '/';
     details.append(link);
   }
-  const columns = element('div', '', voice.hidden ? 'character-columns character-columns-single' : 'character-columns');
-  columns.append(voice, details);
-  profileNode.replaceChildren(hero, columns);
+
+  const quotes = element('section', '', 'character-voice');
+  quotes.append(element('h2', 'Реплики'));
+  if (profile?.chat?.quotes.length) {
+    for (const quote of profile.chat.quotes) quotes.append(element('blockquote', quote.text));
+  } else {
+    quotes.append(element('p', 'Реплик пока нет.', 'character-muted'));
+  }
+  const columns = element('div', '', 'character-columns');
+  columns.append(details, quotes);
+  profileNode.replaceChildren(hero, description, columns);
 }
 
 function renderPeople(query) {
