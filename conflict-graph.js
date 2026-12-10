@@ -120,7 +120,7 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
       const position = currentSnapshot.sides[side].position;
       return `<div class="conflict-cloud-heading conflict-side-${side}" style="left:${centerX}px;top:${top}px">
         <b>Сторона ${side === 'a' ? 'А' : 'Б'} · ${currentSnapshot.sides[side].people.length}</b>
-        <button type="button" class="conflict-position-slot" data-conflict-slot="${side}" title="Перетащите сюда перк">${escapeHtml(position?.label || 'Выбрать позицию')}</button>
+        <button type="button" class="conflict-position-slot${hoveredSide === side ? ' drop-ready' : ''}" data-conflict-slot="${side}" title="Перетащите сюда перк">${escapeHtml(position?.label || 'Выбрать позицию')}</button>
         ${position ? `<button type="button" data-conflict-clear-position="${side}" aria-label="Очистить позицию стороны ${side === 'a' ? 'А' : 'Б'}">×</button>` : ''}
       </div>`;
     }).join('');

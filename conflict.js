@@ -13,6 +13,8 @@ function mount({ root, data, relation }) {
   let selectedTrait = null;
   let snapshot = null;
   let graph = null;
+  let traitDrag = null;
+  let suppressClickUntil = 0;
   function selectPerson(id) { state = { ...state, inspectedId: id }; update(); }
   function assign(id, side) {
     if (!data.people.some(person => person.id === id)) return;
@@ -43,6 +45,7 @@ function mount({ root, data, relation }) {
     graph.update(snapshot);
   }
   function onClick(event) {
+    if (Date.now() < suppressClickUntil) return;
     if (event.target.closest('[data-conflict-fit]')) graph.fit();
     const zoom = event.target.closest('[data-conflict-zoom]');
     if (zoom) graph.zoom(zoom.dataset.conflictZoom === 'in' ? 1.3 : 1 / 1.3);
@@ -65,11 +68,62 @@ function mount({ root, data, relation }) {
     const clear = event.target.closest('[data-conflict-clear-position]');
     if (clear) { state = setPosition(state, clear.dataset.conflictClearPosition, null); update(); }
   }
+  function finishTraitDrag() {
+    if (!traitDrag) return;
+    traitDrag.ghost?.remove();
+    if (root.hasPointerCapture(traitDrag.pointerId)) root.releasePointerCapture(traitDrag.pointerId);
+    traitDrag = null;
+    graph.highlightSide(null);
+    root.classList.remove('conflict-dragging');
+  }
+  function onPointerDown(event) {
+    const row = event.target.closest('[data-conflict-trait]');
+    if (!row || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    traitDrag = { pointerId: event.pointerId, traitId: row.dataset.conflictTrait, x: event.clientX, y: event.clientY, active: false, target: null, ghost: null };
+  }
+  function onPointerMove(event) {
+    if (!traitDrag || traitDrag.pointerId !== event.pointerId) return;
+    if (!traitDrag.active) {
+      if (Math.hypot(event.clientX - traitDrag.x, event.clientY - traitDrag.y) < 8) return;
+      traitDrag.active = true;
+      root.setPointerCapture(event.pointerId);
+      const ghost = document.createElement('div');
+      ghost.className = 'conflict-trait-ghost';
+      ghost.textContent = data.traits.find(trait => trait.id === traitDrag.traitId)?.label || '';
+      document.body.append(ghost);
+      traitDrag.ghost = ghost;
+      root.classList.add('conflict-dragging');
+    }
+    event.preventDefault();
+    traitDrag.ghost.style.left = event.clientX + 14 + 'px';
+    traitDrag.ghost.style.top = event.clientY + 14 + 'px';
+    traitDrag.target = null;
+    root.querySelectorAll('[data-conflict-slot]').forEach(slot => {
+      const box = slot.getBoundingClientRect();
+      if (event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom) traitDrag.target = slot.dataset.conflictSlot;
+    });
+    graph.highlightSide(traitDrag.target);
+  }
+  function onPointerUp(event) {
+    if (!traitDrag || event.pointerId !== traitDrag.pointerId) return;
+    const { active: moved, target, traitId } = traitDrag;
+    finishTraitDrag();
+    if (!moved) return;
+    suppressClickUntil = Date.now() + 250;
+    if (target) {
+      state = setPosition(state, target, traitId);
+      update();
+      root.querySelector('[data-conflict-status]').textContent = `Позиция стороны ${target === 'a' ? 'А' : 'Б'} обновлена.`;
+    }
+  }
+  root.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: false });
+  window.addEventListener('pointerup', onPointerUp);
   root.addEventListener('click', onClick);
   update();
   const instance = {
     fit() { graph.fit(); },
-    destroy() { graph.destroy(); root.removeEventListener('click', onClick); peopleSearch.removeEventListener('input', searchPeople); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
+    destroy() { finishTraitDrag(); root.removeEventListener('pointerdown', onPointerDown); window.removeEventListener('pointermove', onPointerMove); window.removeEventListener('pointerup', onPointerUp); graph.destroy(); root.removeEventListener('click', onClick); peopleSearch.removeEventListener('input', searchPeople); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
   };
   instances.set(root, instance);
   active = instance;

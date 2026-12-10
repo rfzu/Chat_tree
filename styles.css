@@ -46,6 +46,11 @@
 .conflict-perk .trait-icon { width:28px; height:28px; flex:none; }
 .conflict-perk-assigned { color:var(--friend); font-size:12px; }
 .conflict-drag-grip { cursor:grab; color:var(--muted); }
+.conflict-perk { touch-action:pan-y; }
+.conflict-drag-grip { touch-action:none; }
+.conflict-dragging { user-select:none; cursor:grabbing; }
+.conflict-trait-ghost { position:fixed; z-index:1000; pointer-events:none; padding:10px 16px; border:1px solid #b6ceff; border-radius:8px; background:#1b2631; color:#edf2f5; box-shadow:0 6px 18px #0006; font:14px 'Golos Text',sans-serif; }
+.conflict-cloud-heading .drop-ready { background:#344e52; outline:2px solid var(--side-color); outline-offset:3px; }
 .conflict-detail { margin-top:18px; padding-top:16px; border-top:1px solid var(--border); }
 .conflict-legend { display:flex; flex-wrap:wrap; gap:6px 20px; padding:10px 0; color:var(--muted); font-size:11px; }
 .conflict-rosters { display:flex; gap:20px; flex-wrap:wrap; }
