@@ -1,10 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assessPosition } from '../conflict-position.mjs';
 import { assessSideRelations } from '../conflict-model.mjs';
 import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition } from '../conflict-model.mjs';
 
 const people = [{ id: '1' }, { id: '2' }];
 const traits = [{ id: 'sober' }];
+
+test('position matches take priority and only unconditional opposition counts', () => {
+  const data = { traitRules: [
+    { from: 'sober', to: 'alcoholic', score: -1 },
+    { from: 'alcoholic', to: 'sober', score: -1 },
+    { from: 'sober', to: 'conditional', score: -1, alsoHas: 'extra' }
+  ] };
+  assert.equal(assessPosition({ traits: ['alcoholic'] }, 'sober', data).score, -3);
+  assert.deepEqual(assessPosition({ traits: ['alcoholic'] }, 'sober', data).traitIds, ['alcoholic']);
+  assert.equal(assessPosition({ traits: ['sober', 'alcoholic'] }, 'sober', data).score, 3);
+  assert.equal(assessPosition({ traits: ['conditional'] }, 'sober', data).score, 0);
+  assert.equal(assessPosition({ traits: ['sober'] }, null, data).score, 0);
+});
 
 test('side relations use outgoing scores and normalize by entire roster', () => {
   const relation = (from, to) => ({ level: from === 'c' && to !== 'unknown' ? 2 : -4, parts: to === 'unknown' ? [] : [{ score: 2 }] });
