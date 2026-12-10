@@ -3,11 +3,23 @@ import assert from 'node:assert/strict';
 import { assessPosition } from '../conflict-position.mjs';
 import { assessConflictCandidate } from '../conflict-model.mjs';
 import { buildConflictSnapshot } from '../conflict-model.mjs';
+import { describeConflictCandidate } from '../conflict-report.mjs';
 import { assessSideRelations } from '../conflict-model.mjs';
 import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition } from '../conflict-model.mjs';
 
 const people = [{ id: '1' }, { id: '2' }];
 const traits = [{ id: 'sober' }];
+
+test('report explains competing motives without invented friendships or probabilities', () => {
+  const data = { people: [{ id: 'c', name: 'Кандидат', traits: ['sober'] }, { id: 'f', name: 'Друг' }], traits: [{ id: 'sober', label: 'бросил пить' }], traitRules: [] };
+  const state = setPosition(assignPerson(createConflictState(), 'f', 'b'), 'a', 'sober');
+  const assessment = assessConflictCandidate('c', state, data, () => ({ level: 2, parts: [{ score: 2, reason: 'приятель' }] }));
+  const report = describeConflictCandidate(assessment, data);
+  assert.equal(report.label, 'Скорее к А');
+  assert.match(report.lines.join(' '), /бросил пить/);
+  assert.match(report.lines.join(' '), /Друг.*Б/);
+  assert.doesNotMatch(JSON.stringify(report), /%/);
+});
 
 test('snapshot partitions people once and only explicit assignment changes rosters', () => {
   const data = { people: [...people, { id: 'c', traits: ['sober'] }], traits, traitRules: [] };
