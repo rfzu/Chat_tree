@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import { arrangeConflict } from '../conflict-layout.mjs';
 import { screenToWorld, pointInPolygon, findDropTarget } from '../conflict-drag.mjs';
 import { cloudOutline } from '../conflict-layout.mjs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+test('real proximity handles a dense 64-person conflict without overlapping circles', () => {
+  const require = createRequire(import.meta.url);
+  const { buildSync } = require('esbuild');
+  const code = buildSync({ stdin: { contents: "export { arrangeProximity } from './proximity-layout.js';", resolveDir: fileURLToPath(new URL('..', import.meta.url)) }, bundle: true, platform: 'node', format: 'cjs', write: false }).outputFiles[0].text;
+  const module = { exports: {} };
+  new Function('require', 'module', 'exports', code)(require, module, module.exports);
+  const people = Array.from({ length: 64 }, (_, i) => ({ id: String(i), name: 'Участник ' + i }));
+  const snapshot = { sides: { a: { people: people.slice(0, 12) }, b: { people: people.slice(12, 20) } }, candidates: people.slice(20).map(person => ({ person })) };
+  const relation = (a, b) => ({ level: Math.floor(Number(a) / 4) === Math.floor(Number(b) / 4) ? 3 : 0 });
+  const layout = arrangeConflict(snapshot, relation, module.exports.arrangeProximity);
+  assert.equal(Object.keys(layout.positions).length, 64);
+  for (const side of ['a', 'b']) {
+    for (const person of snapshot.sides[side].people) assert.ok(pointInPolygon(layout.positions[person.id], layout.areas[side].outline));
+  }
+  const positions = Object.values(layout.positions);
+  for (let i = 0; i < positions.length; i++) {
+    assert.ok(Number.isFinite(positions[i].x) && Number.isFinite(positions[i].y));
+    for (const other of positions.slice(i + 1)) assert.ok(Math.hypot(positions[i].x - other.x, positions[i].y - other.y) >= 56);
+  }
+});
 
 test('drop detection follows the entire cloud and camera transform', () => {
   const bounds = { x: 100, y: 200, width: 440, height: 280 };
