@@ -40,6 +40,7 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     return proximityCache.get(key);
   }
   let first = true;
+  let resizeFrame = 0;
   let personDrag = null;
   let suppressTapUntil = 0;
   const select = event => { if (Date.now() > suppressTapUntil) onSelect(event.target.id()); };
@@ -145,13 +146,31 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     const b = layout.areas.b.bounds;
     const c = layout.areas.candidates.bounds;
     cy.fit({ x1: -30, y1: -30, x2: Math.max(b.x + b.width, c.x + c.width), y2: Math.max(a.height, b.height, c.y + c.height), w: Math.max(b.x + b.width, c.width) + 30, h: c.y + c.height + 30 }, 35);
+    first = false;
   }
+  function reveal() {
+    if (!container.clientWidth) return;
+    cy.resize();
+    if (first) fit();
+    drawClouds();
+  }
+  const resizeObserver = new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(reveal);
+  });
+  resizeObserver.observe(container);
   return {
-    cy, update, fit,
+    cy, update, fit, reveal,
     getLayout: () => layout,
     cancelDrag,
     highlightSide(side) { hoveredSide = side; drawClouds(); },
     zoom(factor) { cy.zoom({ level: cy.zoom() * factor, renderedPosition: { x: container.clientWidth / 2, y: container.clientHeight / 2 } }); },
-    destroy() { cancelDrag(); cy.destroy(); overlay.replaceChildren(); }
+    destroy() {
+      resizeObserver.disconnect();
+      cancelAnimationFrame(resizeFrame);
+      cancelDrag();
+      cy.destroy();
+      overlay.replaceChildren();
+    }
   };
 }

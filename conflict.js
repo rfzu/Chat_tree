@@ -54,6 +54,18 @@ function mount({ root, data, relation }) {
   }
   function onClick(event) {
     if (Date.now() < suppressClickUntil) return;
+    if (event.target.closest('[data-conflict-reset]')) {
+      cancelDrags();
+      state = createConflictState();
+      selectedTrait = null;
+      search.value = '';
+      peopleSearch.value = '';
+      renderPositionActions(root, null);
+      update();
+      graph.fit();
+      root.querySelector('[data-conflict-status]').textContent = 'Конфликт сброшен.';
+      return;
+    }
     const slot = event.target.closest('[data-conflict-slot]');
     if (slot) {
       search.focus();
@@ -147,8 +159,23 @@ function mount({ root, data, relation }) {
   root.addEventListener('click', onClick);
   update();
   const instance = {
-    fit() { graph.fit(); },
-    destroy() { cancelDrags(); visibilityObserver.disconnect(); window.removeEventListener('pointercancel', cancelDrags); window.removeEventListener('blur', cancelDrags); window.removeEventListener('keydown', onKeyDown); root.removeEventListener('pointerdown', onPointerDown); window.removeEventListener('pointermove', onPointerMove); window.removeEventListener('pointerup', onPointerUp); graph.destroy(); root.removeEventListener('click', onClick); peopleSearch.removeEventListener('input', searchPeople); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
+    fit() { graph.reveal(); },
+    destroy() {
+      cancelDrags();
+      visibilityObserver.disconnect();
+      window.removeEventListener('pointercancel', cancelDrags);
+      window.removeEventListener('blur', cancelDrags);
+      window.removeEventListener('keydown', onKeyDown);
+      root.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      graph.destroy();
+      root.removeEventListener('click', onClick);
+      peopleSearch.removeEventListener('input', searchPeople);
+      search.removeEventListener('input', searchPerks);
+      instances.delete(root);
+      if (active === instance) active = null;
+    }
   };
   instances.set(root, instance);
   active = instance;
