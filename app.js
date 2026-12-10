@@ -1045,6 +1045,12 @@
     head.appendChild(avatar);
     head.appendChild(titles);
     card.appendChild(head);
+    var fullProfile = document.createElement("a");
+    fullProfile.className = "character-profile-link";
+    fullProfile.textContent = "Полная карточка";
+    fullProfile.href = "character.html?id=" + encodeURIComponent(person.id);
+    card.appendChild(fullProfile);
+
 
     var traits = document.createElement("div");
     traits.className = "block";

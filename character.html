@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Карточка персонажа · Słowiańy</title>
+  <link rel="icon" href="images/slowiany-logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="character.css">
+  <script src="trait-icons.js" defer></script>
+  <script src="character.js" defer></script>
+</head>
+<body class="character-page">
+  <header class="character-top">
+    <a class="character-brand" href="./#map"><img src="images/slowiany-logo.png" alt=""> Słowiańy</a>
+    <nav aria-label="Разделы"><a href="./#map">Карта</a><a href="./#analysis">Анализ</a><a href="./#planner">Планировщик</a><a href="./#conflict">Конфликт</a></nav>
+  </header>
+  <main class="character-content">
+    <div class="character-tools">
+      <a href="./#map">← К карте</a>
+      <label>Участники <select id="character-picker" disabled><option>Загрузка…</option></select></label>
+    </div>
+    <article id="character-profile"><p role="status">Загружаем карточку…</p></article>
+  </main>
+</body>
+</html>
