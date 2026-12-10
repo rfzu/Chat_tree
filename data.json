@@ -787,7 +787,8 @@
         "metal",
         "alcoholic",
         "psychologist",
-        "slav-core"
+        "slav-core",
+        "philosopher"
       ],
       "events": [
         "shallow-grave"
@@ -1097,7 +1098,8 @@
         "goth",
         "snitch",
         "perfumer",
-        "shiz"
+        "shiz",
+        "philia"
       ],
       "events": [
         "karaoke",
@@ -1119,7 +1121,8 @@
         "slav-expelled",
         "bulk",
         "kozlobar",
-        "sd"
+        "sd",
+        "lovelace"
       ],
       "events": [
         "gothic-brawl",
@@ -1244,7 +1247,8 @@
         "man",
         "goth",
         "shiz",
-        "piter"
+        "piter",
+        "philosopher"
       ],
       "events": [
         "petersburg-goth-invasion"
