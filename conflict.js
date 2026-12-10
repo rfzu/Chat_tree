@@ -20,7 +20,12 @@ function mount({ root, data, relation }) {
     update();
     root.querySelector('[data-conflict-status]').textContent = `Участник добавлен на сторону ${side === 'a' ? 'А' : 'Б'}.`;
   }
-  graph = createConflictGraph({ container: root.querySelector('[data-conflict-canvas]'), overlay: root.querySelector('[data-conflict-overlay]'), data, relation, onSelect: selectPerson, onAssign: assign });
+  function remove(id) {
+    state = removePerson(state, id);
+    update();
+    root.querySelector('[data-conflict-status]').textContent = 'Участник возвращён в кандидаты.';
+  }
+  graph = createConflictGraph({ container: root.querySelector('[data-conflict-canvas]'), overlay: root.querySelector('[data-conflict-overlay]'), data, relation, onSelect: selectPerson, onAssign: assign, onRemove: remove });
   const search = root.querySelector('[data-conflict-perk-search]');
   const peopleSearch = root.querySelector('[data-conflict-person-search]');
   function searchPeople() { renderPeopleSearch(root, data, state, peopleSearch.value); }

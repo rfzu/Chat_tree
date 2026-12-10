@@ -9,6 +9,7 @@ export function createConflictView(root) {
     <div class="conflict-stage" data-conflict-map>
       <div class="conflict-canvas" data-conflict-canvas></div>
       <div class="conflict-overlay" data-conflict-overlay></div>
+      <div class="conflict-return" data-conflict-return hidden>Вернуть в кандидаты</div>
       <div class="conflict-map-controls"><button type="button" data-conflict-zoom="in" aria-label="Приблизить карту">+</button><button type="button" data-conflict-zoom="out" aria-label="Отдалить карту">−</button><button type="button" data-conflict-fit>Вся карта</button></div>
     </div>
     <div class="conflict-legend"><span>Сплошной круг — участник</span><span>Пунктир — кандидат</span><span>Цвет — склонность к стороне</span></div>

@@ -6,7 +6,8 @@ import { plannerInitials } from './planner-portrait.mjs';
 import { escapeHtml } from './conflict-view.js';
 import { findDropTarget } from './conflict-drag.mjs';
 
-export function createConflictGraph({ container, overlay, data, relation, onSelect, onAssign }) {
+export function createConflictGraph({ container, overlay, data, relation, onSelect, onAssign, onRemove }) {
+  const returnZone = container.parentElement.querySelector('[data-conflict-return]');
   const cy = cytoscape({
     container,
     elements: [],
@@ -45,6 +46,8 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
   cy.on('tap', 'node', select);
   cy.on('grab', 'node', event => {
     personDrag = { id: event.target.id(), origin: { ...event.target.position() }, moved: false };
+    const assigned = ['a', 'b'].some(side => currentSnapshot.state.sides[side].personIds.includes(personDrag.id));
+    returnZone.hidden = !assigned;
   });
   cy.on('drag', 'node', event => {
     if (!personDrag) return;
@@ -58,9 +61,17 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     personDrag = null;
     const target = hoveredSide;
     hoveredSide = null;
+    const rendered = event.target.renderedPosition();
+    const canvasRect = container.getBoundingClientRect();
+    const bin = returnZone.getBoundingClientRect();
+    const x = rendered.x + canvasRect.left;
+    const y = rendered.y + canvasRect.top;
+    const remove = !returnZone.hidden && x >= bin.left && x <= bin.right && y >= bin.top && y <= bin.bottom;
+    returnZone.hidden = true;
     if (drag.moved) {
       suppressTapUntil = Date.now() + 250;
-      if (target) onAssign(drag.id, target);
+      if (remove) onRemove(drag.id);
+      else if (target) onAssign(drag.id, target);
       else event.target.position(drag.origin);
     }
     drawClouds();

@@ -33,6 +33,8 @@
 .conflict-cloud-heading .conflict-position-slot { border-color:var(--side-color); max-width:160px; overflow:hidden; text-overflow:ellipsis; vertical-align:middle; }
 .conflict-canvas { z-index:3; touch-action:none; }
 .conflict-map-controls { position:absolute; z-index:5; bottom:12px; right:12px; display:flex; gap:6px; }
+.conflict-return { position:absolute; left:16px; bottom:16px; z-index:5; pointer-events:none; padding:18px 24px; border:2px dashed var(--muted); border-radius:10px; background:#1b2631f5; font-size:13px; }
+.conflict-return[hidden] { display:none; }
 .conflict-controls { display:flex; flex-direction:column; min-height:0; padding:24px 20px; overflow:auto; background:var(--panel); border-left:1px solid var(--border); scrollbar-width:thin; scrollbar-color:var(--border) var(--panel); }
 .conflict-controls h2 { margin:0 0 16px; font-size:23px; }
 .conflict-perk-search { font-size:13px; color:var(--muted); }
