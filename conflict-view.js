@@ -17,9 +17,24 @@ export function createConflictView(root) {
   root.querySelector('.conflict-controls').innerHTML = `
     <h2>Перки</h2><label class="conflict-perk-search">Найти перк<input type="search" data-conflict-perk-search placeholder="Название перка" autocomplete="off"></label>
     <p class="conflict-help">Перетащите человека в облако стороны, а перк — в её позицию.</p>
-    <div class="conflict-perk-list" data-conflict-perks></div>
+    <div data-conflict-position-actions></div><div class="conflict-perk-list" data-conflict-perks></div>
     <section class="conflict-detail" data-conflict-detail aria-label="Выбранный человек"></section>`;
   return { root };
+}
+
+export function renderRosters(root, data, state) {
+  root.querySelector('[data-conflict-rosters]').innerHTML = ['a', 'b'].map(side => {
+    const roster = state.sides[side];
+    const position = data.traits.find(trait => trait.id === roster.positionTraitId);
+    return `<section class="conflict-roster conflict-side-${side}"><h2>Сторона ${side === 'a' ? 'А' : 'Б'} · ${roster.personIds.length}</h2>
+      <div class="conflict-position-label">${position ? `${escapeHtml(position.label)} <button type="button" data-conflict-clear-position="${side}" aria-label="Очистить позицию стороны ${side === 'a' ? 'А' : 'Б'}">×</button>` : 'Позиция не выбрана'}</div>
+      <div class="conflict-roster-people">${roster.personIds.map(id => `<button type="button" data-conflict-person="${escapeHtml(id)}">${escapeHtml(data.people.find(person => person.id === id)?.name)}</button>`).join('') || '<span class="conflict-help">Добавьте участников через поиск или карту</span>'}</div></section>`;
+  }).join('');
+}
+
+export function renderPositionActions(root, trait) {
+  root.querySelector('[data-conflict-position-actions]').innerHTML = trait
+    ? `<div class="conflict-position-actions"><b>${escapeHtml(trait.label)}</b><div><button type="button" data-conflict-position-side="a">Позиция А</button><button type="button" data-conflict-position-side="b">Позиция Б</button></div></div>` : '';
 }
 
 export function renderPerks(root, data, state, query = '') {

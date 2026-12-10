@@ -34,6 +34,16 @@
 .conflict-rosters { display:flex; gap:20px; flex-wrap:wrap; }
 .conflict-rosters section { flex:1; min-width:180px; }
 .conflict-rosters h2 { font-size:15px; margin:4px 0; }
+.conflict-side-a { --side-color:#48b58a; }
+.conflict-side-b { --side-color:#e99764; }
+.conflict-roster h2 { color:var(--side-color); }
+.conflict-position-label { color:var(--muted); font-size:12px; }
+.conflict-position-label button { padding:0 6px; }
+.conflict-roster-people { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }
+.conflict-roster-people button { font-size:12px; padding:4px 8px; }
+.conflict-position-actions { margin:0 0 12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.conflict-position-actions b { display:block; margin-bottom:8px; }
+.conflict-position-actions button + button { margin-left:8px; }
 .conflict-status { min-height:18px; margin:6px 0 0; color:var(--muted); font-size:12px; }
 @media(max-width:800px) {
   .conflict-screen { display:block; overflow:auto; }
