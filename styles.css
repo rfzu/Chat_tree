@@ -1013,3 +1013,15 @@ body.analysis-active .people-search, body.analysis-active .count, body.analysis-
 .catalog-trait-search input { width:100%; min-height:40px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; color:var(--text); background:var(--bg); }
 .catalog-trait-search input::placeholder, .catalog-search-empty { color:var(--muted); }
 .catalog-search-empty { margin:8px 0; font-size:14px; }
+
+@media (max-width: 800px) {
+  body.panel-open.catalog-fullscreen #card {
+    inset:0;
+    height:100dvh;
+    max-height:none;
+    border-radius:0;
+  }
+  body.catalog-fullscreen #card .panel-top {
+    padding-top:calc(12px + env(safe-area-inset-top));
+  }
+}

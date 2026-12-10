@@ -279,7 +279,7 @@
   function syncMobileSheet() {
     var show = narrow.matches && mobileSheetOpen && view.type !== "empty" && !(catalogCollapsed && view.type === "catalog");
     document.body.classList.toggle("panel-open", show);
-    if (!show) document.body.classList.remove("panel-expanded");
+    if (!show) document.body.classList.remove("panel-expanded", "catalog-fullscreen");
     panelToggle.setAttribute("aria-expanded", show ? "true" : "false");
     panelScrim.hidden = true;
   }
@@ -1310,8 +1310,18 @@
     collapse.setAttribute("aria-controls", "card");
     collapse.setAttribute("aria-expanded", "true");
     collapse.innerHTML = '<span>Свернуть</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    actions.appendChild(collapse);
-    if (narrow.matches) actions.appendChild(closeButton());
+    if (narrow.matches) {
+      var expand = document.createElement("button");
+      expand.type = "button";
+      expand.className = "icon-btn catalog-collapse";
+      expand.setAttribute("data-expand-panel", "catalog");
+      expand.setAttribute("aria-controls", "card");
+      syncCatalogExpand(expand, document.body.classList.contains("catalog-fullscreen"));
+      actions.appendChild(expand);
+      actions.appendChild(closeButton());
+    } else {
+      actions.appendChild(collapse);
+    }
     top.appendChild(actions);
     card.appendChild(top);
     var tabs = document.createElement("div");
@@ -1360,6 +1370,11 @@
     }
     renderList();
     card.appendChild(list);
+  }
+
+  function syncCatalogExpand(button, fullscreen) {
+    button.setAttribute("aria-expanded", String(fullscreen));
+    button.textContent = fullscreen ? "Уменьшить" : "На весь экран";
   }
 
   function catalogTabButton(text, id) {
@@ -1504,7 +1519,14 @@
       openEventImage(eventById[imageButton.getAttribute("data-open-image")], imageButton);
       return;
     }
-    if (event.target.closest("[data-expand-panel]")) {
+    var expandPanel = event.target.closest("[data-expand-panel]");
+    if (expandPanel) {
+      if (expandPanel.dataset.expandPanel === "catalog") {
+        var fullscreen = document.body.classList.toggle("catalog-fullscreen");
+        document.body.classList.remove("panel-expanded");
+        syncCatalogExpand(expandPanel, fullscreen);
+        return;
+      }
       var expanded = document.body.classList.toggle("panel-expanded");
       event.target.closest("button").setAttribute("aria-expanded", expanded ? "true" : "false");
       return;
