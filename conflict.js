@@ -1,6 +1,7 @@
 import { createConflictView, renderPerks, renderRosters, renderPositionActions, renderPeopleSearch, renderPersonDetail } from './conflict-view.js';
 import { createConflictState, setPosition, assignPerson, removePerson, buildConflictSnapshot } from './conflict-model.mjs';
 import { describeConflictCandidate } from './conflict-report.mjs';
+import { createConflictGraph } from './conflict-graph.js';
 
 const instances = new WeakMap();
 let active = null;
@@ -11,6 +12,9 @@ function mount({ root, data, relation }) {
   let state = createConflictState();
   let selectedTrait = null;
   let snapshot = null;
+  let graph = null;
+  function selectPerson(id) { state = { ...state, inspectedId: id }; update(); }
+  graph = createConflictGraph({ container: root.querySelector('[data-conflict-canvas]'), overlay: root.querySelector('[data-conflict-overlay]'), data, relation, onSelect: selectPerson });
   const search = root.querySelector('[data-conflict-perk-search]');
   const peopleSearch = root.querySelector('[data-conflict-person-search]');
   function searchPeople() { renderPeopleSearch(root, data, state, peopleSearch.value); }
@@ -25,8 +29,12 @@ function mount({ root, data, relation }) {
     renderRosters(root, data, state);
     renderPersonDetail(root, data, state, describeConflictCandidate(snapshot.inspected, data));
     searchPeople();
+    graph.update(snapshot);
   }
   function onClick(event) {
+    if (event.target.closest('[data-conflict-fit]')) graph.fit();
+    const zoom = event.target.closest('[data-conflict-zoom]');
+    if (zoom) graph.zoom(zoom.dataset.conflictZoom === 'in' ? 1.3 : 1 / 1.3);
     const personButton = event.target.closest('[data-conflict-person]');
     if (personButton) { state = { ...state, inspectedId: personButton.dataset.conflictPerson }; peopleSearch.value = ''; update(); }
     const personSide = event.target.closest('[data-conflict-assign]');
@@ -49,8 +57,8 @@ function mount({ root, data, relation }) {
   root.addEventListener('click', onClick);
   update();
   const instance = {
-    fit() {},
-    destroy() { root.removeEventListener('click', onClick); peopleSearch.removeEventListener('input', searchPeople); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
+    fit() { graph.fit(); },
+    destroy() { graph.destroy(); root.removeEventListener('click', onClick); peopleSearch.removeEventListener('input', searchPeople); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
   };
   instances.set(root, instance);
   active = instance;
