@@ -1,0 +1,1 @@
+(()=>{var l=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(a){throw e=0,a}};var f=l(()=>{var s=new WeakMap,n=null;function c({root:t,data:e,relation:a}){if(s.has(t))return s.get(t);let i={fit(){},destroy(){s.delete(t),n===i&&(n=null)}};return s.set(t,i),n=i,i}window.Conflict={mount:c,fit(){n?.fit()},destroy(){n?.destroy()}}});f();})();

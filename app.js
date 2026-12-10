@@ -459,18 +459,21 @@
   applyLayout();
   window.PartyPlanner.mount({ root: document.getElementById("planner-screen"), data: data, relation: relation });
   window.EventAnalysis.mount({ root: document.getElementById("analysis-screen"), data: data, relation: relation, contributions: contributions });
+  window.Conflict.mount({ root: document.getElementById("conflict-screen"), data: data, relation: relation });
   var screenNav = document.querySelector(".screen-nav");
   function screenFromLocation() {
     var name = (location.hash || "#map").replace(/^#/, "");
-    return name === "analysis" || name === "planner" ? name : "map";
+    return name === "analysis" || name === "planner" || name === "conflict" ? name : "map";
   }
   function switchScreen(name) {
     closeSearch();
     document.getElementById("map-screen").hidden = name !== "map";
     document.getElementById("planner-screen").hidden = name !== "planner";
     document.getElementById("analysis-screen").hidden = name !== "analysis";
+    document.getElementById("conflict-screen").hidden = name !== "conflict";
     document.body.classList.toggle("planner-active", name === "planner");
     document.body.classList.toggle("analysis-active", name === "analysis");
+    document.body.classList.toggle("conflict-active", name === "conflict");
     screenNav.querySelectorAll("[data-screen]").forEach(function (link) {
       var selected = link.dataset.screen === name;
       link.setAttribute("aria-selected", String(selected));
@@ -478,6 +481,7 @@
     });
     if (name === "map") requestAnimationFrame(refit);
     if (name === "analysis") requestAnimationFrame(function () { window.EventAnalysis.fit(); });
+    if (name === "conflict") requestAnimationFrame(function () { window.Conflict.fit(); });
   }
   function openScreen(name) {
     var hash = "#" + name;

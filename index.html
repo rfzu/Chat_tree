@@ -17,6 +17,7 @@
       <a id="map-tab" role="tab" href="#map" data-screen="map" aria-controls="map-screen" aria-selected="true">Карта</a>
       <a id="analysis-tab" role="tab" href="#analysis" data-screen="analysis" aria-controls="analysis-screen" aria-selected="false" tabindex="-1">Анализ</a>
       <a id="planner-tab" role="tab" href="#planner" data-screen="planner" aria-controls="planner-screen" aria-selected="false" tabindex="-1">Планировщик</a>
+      <a id="conflict-tab" role="tab" href="#conflict" data-screen="conflict" aria-controls="conflict-screen" aria-selected="false" tabindex="-1">Конфликт</a>
     </nav>
     <p class="count" id="count"></p>
     <div class="people-search">
@@ -111,6 +112,10 @@
       <section data-planner-detail></section>
     </aside>
   </section>
+  <section id="conflict-screen" class="conflict-screen" role="tabpanel" aria-labelledby="conflict-tab" hidden>
+    <main class="conflict-main"><h1>Конфликт</h1><div data-conflict-map></div></main>
+    <aside class="conflict-controls" aria-label="Перки и участники"><h2>Перки</h2><div data-conflict-perks></div><div data-conflict-detail></div></aside>
+  </section>
   <dialog class="image-viewer" id="image-viewer" aria-labelledby="image-viewer-title">
     <header class="image-viewer-header">
       <h2 id="image-viewer-title"></h2>
@@ -125,6 +130,7 @@
   <script src="graph-view.bundle.js?v=20261210-analysis"></script>
   <script src="planner.bundle.js?v=20261210-ne-zvat"></script>
   <script src="analysis.bundle.js?v=20261210-ne-zvat"></script>
+  <script src="conflict.bundle.js?v=20261210-mvp"></script>
   <script src="app.js?v=20261210-screen-links"></script>
 </body>
 </html>
