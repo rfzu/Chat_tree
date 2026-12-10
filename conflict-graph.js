@@ -3,6 +3,7 @@ import { arrangeProximity } from './proximity-layout.js';
 import { arrangeConflict, CONFLICT_DIAMETER } from './conflict-layout.mjs';
 import { buildProximityTies } from './proximity-clustering.mjs';
 import { plannerInitials } from './planner-portrait.mjs';
+import { escapeHtml } from './conflict-view.js';
 
 export function createConflictGraph({ container, overlay, data, relation, onSelect }) {
   const cy = cytoscape({
@@ -24,10 +25,13 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     { selector: 'edge.revealed', style: { opacity: 0.55 } }]
   });
   let layout = null;
+  let currentSnapshot = null;
+  let hoveredSide = null;
   let first = true;
   const select = event => onSelect(event.target.id());
   cy.on('tap', 'node', select);
   function update(snapshot) {
+    currentSnapshot = snapshot;
     layout = arrangeConflict(snapshot, relation, arrangeProximity);
     cy.batch(() => {
       cy.elements().remove();
@@ -45,11 +49,44 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
       selected.connectedEdges().addClass('revealed');
     });
     if (first && container.clientWidth) { fit(); first = false; }
+    drawClouds();
   }
-  function fit() { cy.resize(); cy.fit(cy.nodes(), 90); }
+  function drawClouds() {
+    if (!layout || !currentSnapshot) return;
+    const zoom = cy.zoom();
+    const pan = cy.pan();
+    const paths = ['a', 'b'].map(side => {
+      const area = layout.areas[side];
+      const color = side === 'a' ? '#48b58a' : '#e99764';
+      const path = area.outline.map((point, i) => `${i ? 'L' : 'M'}${point.x},${point.y}`).join(' ') + ' Z';
+      return `<path d="${path}" fill="${color}" fill-opacity="${hoveredSide === side ? '.2' : '.055'}" stroke="${color}" stroke-opacity="${hoveredSide === side ? '1' : '.65'}" stroke-width="${hoveredSide === side ? 3 : 1.5}" vector-effect="non-scaling-stroke"/>`;
+    }).join('');
+    const headers = ['a', 'b'].map(side => {
+      const bounds = layout.areas[side].bounds;
+      const centerX = (bounds.x + bounds.width / 2) * zoom + pan.x;
+      const top = (bounds.y + 14) * zoom + pan.y;
+      const position = currentSnapshot.sides[side].position;
+      return `<div class="conflict-cloud-heading conflict-side-${side}" style="left:${centerX}px;top:${top}px">
+        <b>Сторона ${side === 'a' ? 'А' : 'Б'} · ${currentSnapshot.sides[side].people.length}</b>
+        <button type="button" class="conflict-position-slot" data-conflict-slot="${side}" title="Перетащите сюда перк">${escapeHtml(position?.label || 'Выбрать позицию')}</button>
+        ${position ? `<button type="button" data-conflict-clear-position="${side}" aria-label="Очистить позицию стороны ${side === 'a' ? 'А' : 'Б'}">×</button>` : ''}
+      </div>`;
+    }).join('');
+    overlay.innerHTML = `<svg width="100%" height="100%" aria-hidden="true"><g transform="translate(${pan.x} ${pan.y}) scale(${zoom})">${paths}</g></svg>${headers}`;
+  }
+  cy.on('pan zoom resize', drawClouds);
+  function fit() {
+    cy.resize();
+    if (!layout) return;
+    const a = layout.areas.a.bounds;
+    const b = layout.areas.b.bounds;
+    const c = layout.areas.candidates.bounds;
+    cy.fit({ x1: -30, y1: -30, x2: Math.max(b.x + b.width, c.x + c.width), y2: Math.max(a.height, b.height, c.y + c.height), w: Math.max(b.x + b.width, c.width) + 30, h: c.y + c.height + 30 }, 35);
+  }
   return {
     cy, update, fit,
     getLayout: () => layout,
+    highlightSide(side) { hoveredSide = side; drawClouds(); },
     zoom(factor) { cy.zoom({ level: cy.zoom() * factor, renderedPosition: { x: container.clientWidth / 2, y: container.clientHeight / 2 } }); },
     destroy() { cy.destroy(); overlay.replaceChildren(); }
   };
