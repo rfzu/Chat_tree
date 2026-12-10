@@ -2,11 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assessPosition } from '../conflict-position.mjs';
 import { assessConflictCandidate } from '../conflict-model.mjs';
+import { buildConflictSnapshot } from '../conflict-model.mjs';
 import { assessSideRelations } from '../conflict-model.mjs';
 import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition } from '../conflict-model.mjs';
 
 const people = [{ id: '1' }, { id: '2' }];
 const traits = [{ id: 'sober' }];
+
+test('snapshot partitions people once and only explicit assignment changes rosters', () => {
+  const data = { people: [...people, { id: 'c', traits: ['sober'] }], traits, traitRules: [] };
+  const state = setPosition(assignPerson(createConflictState(), '1', 'a'), 'a', 'sober');
+  const original = structuredClone({ state, data });
+  const relation = () => ({ level: 2, parts: [{ score: 2 }] });
+  const first = buildConflictSnapshot(data, state, relation);
+  assert.deepEqual(first.candidates.map(item => item.person.id), ['2', 'c']);
+  assert.equal(first.candidates[1].tendency, 'a');
+  assert.deepEqual(buildConflictSnapshot(data, state, relation), first);
+  assert.deepEqual({ state, data }, original);
+  const next = buildConflictSnapshot(data, assignPerson(state, 'c', 'a'), relation);
+  assert.equal(next.sides.a.people.length, 2);
+  assert.deepEqual(next.candidates.map(item => item.person.id), ['2']);
+});
 
 test('position can outweigh friendship and weak or negative alternatives stay neutral', () => {
   const data = { people: [{ id: 'c', traits: ['sober'] }], traitRules: [{ from: 'sober', to: 'alcoholic', score: -1 }] };

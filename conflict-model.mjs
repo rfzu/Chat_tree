@@ -83,3 +83,22 @@ export function assessConflictCandidate(personId, state, data, relation) {
   if (sides.b.score > 0 && sides.b.score - sides.a.score >= 1) tendency = 'b';
   return { person, sides, tendency };
 }
+
+export function buildConflictSnapshot(data, state, relation) {
+  const normalized = normalizeConflictState(state, data.people, data.traits);
+  const byId = new Map(data.people.map(person => [person.id, person]));
+  const assigned = new Set([...normalized.sides.a.personIds, ...normalized.sides.b.personIds]);
+  const sides = {};
+  for (const side of ['a', 'b']) {
+    sides[side] = {
+      people: normalized.sides[side].personIds.map(id => byId.get(id)),
+      position: data.traits.find(trait => trait.id === normalized.sides[side].positionTraitId) || null
+    };
+  }
+  const candidates = data.people.filter(person => !assigned.has(person.id))
+    .map(person => assessConflictCandidate(person.id, normalized, data, relation));
+  const selectedPerson = byId.get(normalized.inspectedId);
+  const inspected = selectedPerson ? assessConflictCandidate(selectedPerson.id, normalized, data, relation) : null;
+  const inspectedSide = ['a', 'b'].find(side => normalized.sides[side].personIds.includes(normalized.inspectedId)) || null;
+  return { state: normalized, sides, candidates, inspected, inspectedSide };
+}
