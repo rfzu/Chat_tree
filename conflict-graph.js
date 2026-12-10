@@ -18,6 +18,7 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
       width: CONFLICT_DIAMETER, height: CONFLICT_DIAMETER,
       label: 'data(name)', 'text-valign': 'bottom', 'text-margin-y': 8,
       'font-family': 'Golos Text, sans-serif', 'font-size': 13,
+      'text-wrap': 'wrap', 'text-max-width': 95,
       color: '#edf2f5', 'background-color': '#263a44', 'border-color': 'data(color)', 'border-width': 3,
       'border-style': 'data(border)', 'background-image': 'data(photo)', 'background-fit': 'cover',
       'text-background-color': '#111820', 'text-background-opacity': 0.85, 'text-background-padding': 3

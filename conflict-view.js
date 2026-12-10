@@ -54,7 +54,7 @@ export function renderPersonDetail(root, data, state, report = null) {
   const side = ['a', 'b'].find(key => state.sides[key].personIds.includes(person.id));
   node.innerHTML = `<header class="conflict-detail-heading"><h3>${escapeHtml(person.name)}</h3><button type="button" data-conflict-close-person aria-label="Закрыть карточку">×</button></header>
     <p class="conflict-detail-label">${side ? `Уже на стороне ${side === 'a' ? 'А' : 'Б'}` : escapeHtml(report?.label || 'Кандидат')}</p>
-    ${report ? `<ul>${report.lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul><p class="conflict-help">${escapeHtml(report.conclusion)}</p>` : ''}
+    ${report ? `<ul>${report.lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>${side ? '' : `<p class="conflict-help">${escapeHtml(report.conclusion)}</p>`}` : ''}
     <div class="conflict-person-actions"><button type="button" data-conflict-assign="a" ${side === 'a' ? 'disabled' : ''}>${side ? 'Перенести' : 'Добавить'} к А</button><button type="button" data-conflict-assign="b" ${side === 'b' ? 'disabled' : ''}>${side ? 'Перенести' : 'Добавить'} к Б</button>${side ? '<button type="button" data-conflict-remove>Исключить из конфликта</button>' : ''}</div>`;
 }
 

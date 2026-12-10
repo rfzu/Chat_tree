@@ -1,4 +1,5 @@
 export const CONFLICT_DIAMETER = 54;
+const PERSON_FOOTPRINT = 100;
 
 export function cloudOutline(bounds) {
   const points = [];
@@ -32,14 +33,14 @@ export function arrangeConflict(snapshot, relation, arrangeProximity) {
   const sources = { a: snapshot.sides.a.people, b: snapshot.sides.b.people, candidates: snapshot.candidates.map(item => item.person) };
   const layouts = {};
   for (const [key, people] of Object.entries(sources)) {
-    const layout = arrangeProximity(people, relation, () => CONFLICT_DIAMETER);
+    const layout = arrangeProximity(people, relation, () => PERSON_FOOTPRINT);
     const content = measure(layout, people);
     layouts[key] = { layout, content, width: Math.max(440, content.width + 220), height: Math.max(280, content.height + 240) };
   }
   const starts = {
     a: { x: 0, y: 0 },
     b: { x: layouts.a.width + 180, y: 0 },
-    candidates: { x: 0, y: Math.max(layouts.a.height, layouts.b.height) + 200 }
+    candidates: { x: 0, y: Math.max(layouts.a.height, layouts.b.height) + 140 }
   };
   for (const key of Object.keys(sources)) {
     const { layout, content, width, height } = layouts[key];
