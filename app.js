@@ -116,6 +116,7 @@
   var selectionGraphCache = {};
   var catalogTab = "events";
   var catalogTraitQuery = "";
+  var lastProfileId = null;
   var catalogTraitCategory = "all";
   var catalogTraitCategories = [
     { id: "all", label: "Все" },
@@ -453,6 +454,8 @@
   }
 
   function applyLayout() {
+    var mode = document.getElementById("layout-mode");
+    document.querySelector("[data-layout-label]").textContent = mode.selectedOptions[0].textContent;
     if (document.getElementById("layout-mode").value === "default") { saved = readPositions(); arrange(); }
     paintEdges();
     network.setMetrics(function (id) { return metricWeight(byId[id]); });
@@ -486,6 +489,7 @@
     document.getElementById("planner-screen").hidden = name !== "planner";
     document.getElementById("analysis-screen").hidden = name !== "analysis";
     document.getElementById("conflict-screen").hidden = name !== "conflict";
+    document.body.classList.toggle("map-active", name === "map");
     document.body.classList.toggle("planner-active", name === "planner");
     document.body.classList.toggle("analysis-active", name === "analysis");
     document.body.classList.toggle("conflict-active", name === "conflict");
@@ -905,9 +909,11 @@
     var card = document.getElementById("card");
     selectedOnly.disabled = !selectedId;
     var active = card.contains(document.activeElement) ? document.activeElement : null;
-    var activeAttr = active && ["data-tab", "data-catalog-tab", "data-expand-panel"].find(function (attr) { return active.hasAttribute(attr); });
+    var activeAttr = active && ["data-tab", "data-catalog-tab", "data-expand-panel", "data-workspace-panel"].find(function (attr) { return active.hasAttribute(attr); });
     var activeValue = activeAttr && active.getAttribute(activeAttr);
     card.replaceChildren();
+    if (view.type === "person") lastProfileId = view.id;
+    if (view.type === "catalog" || view.type === "person") paintWorkspaceTabs(card);
     if (view.type === "trait") paintTrait(card, traitById[view.id]);
     else if (view.type === "event") paintEvent(card, eventById[view.id]);
     else if (view.type === "bond") paintBondPerk(card, bondPerkById[view.id]);
@@ -925,6 +931,23 @@
         replacement.focus({ preventScroll: true });
       }
     }
+  }
+
+  function paintWorkspaceTabs(card) {
+    var tabs = document.createElement("div");
+    tabs.className = "workspace-panel-switch";
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "Панель карты");
+    [["person", "Участник"], ["catalog", "Каталог"]].forEach(function (item) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = item[1];
+      button.dataset.workspacePanel = item[0];
+      button.setAttribute("aria-pressed", String(view.type === item[0]));
+      button.disabled = item[0] === "person" && !lastProfileId;
+      tabs.appendChild(button);
+    });
+    card.appendChild(tabs);
   }
 
   function syncGroupHighlight() {
@@ -1579,6 +1602,12 @@
     }
     if (event.target.closest("[data-close]")) {
       closePanel();
+      return;
+    }
+    var workspacePanel = event.target.closest("[data-workspace-panel]");
+    if (workspacePanel) {
+      if (workspacePanel.dataset.workspacePanel === "catalog") showCatalog();
+      else if (lastProfileId) choose(lastProfileId, false);
       return;
     }
     if (event.target.closest("[data-catalog]")) {

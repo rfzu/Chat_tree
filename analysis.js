@@ -197,7 +197,7 @@ function mount({ root, data, relation, contributions }) {
   let pinch = null;
   let suppressClick = false;
   const pointers = new Map();
-  aside.innerHTML = `<h2>События</h2><div class="rel-list analysis-event-list" data-analysis-events role="group" aria-label="События"></div>`;
+  aside.innerHTML = `<h2>События</h2><input class="analysis-event-search" type="search" placeholder="Найти событие…" aria-label="Найти событие" autocomplete="off"><p data-analysis-empty hidden>События не найдены.</p><div class="rel-list analysis-event-list" data-analysis-events role="group" aria-label="События"></div>`;
   const list = aside.querySelector("[data-analysis-events]");
   list.innerHTML = events.map(item => eventChoice(item, item.id === eventId, traitsById)).join("");
   if (window.TraitIcons) {
@@ -207,6 +207,33 @@ function mount({ root, data, relation, contributions }) {
       slot.replaceWith(icon);
     });
   }
+  const eventSearch = aside.querySelector(".analysis-event-search");
+  const noEvents = aside.querySelector("[data-analysis-empty]");
+  function filterEvents() {
+    const query = eventSearch.value.trim().toLocaleLowerCase("ru");
+    let count = 0;
+    list.querySelectorAll("[data-analysis-event]").forEach(button => {
+      const title = button.querySelector("b").textContent.toLocaleLowerCase("ru");
+      button.hidden = !title.includes(query);
+      if (!button.hidden) count++;
+    });
+    noEvents.hidden = count > 0;
+  }
+  const desktop = matchMedia("(min-width: 801px)");
+  const inspectHome = document.createComment("Mobile position for the event inspector");
+  inspect.before(inspectHome);
+  function onAnalysisResize() {
+    if (desktop.matches) {
+      aside.prepend(inspect);
+    } else {
+      inspectHome.after(inspect);
+      eventSearch.value = "";
+      filterEvents();
+    }
+  }
+  eventSearch.addEventListener("input", filterEvents);
+  desktop.addEventListener("change", onAnalysisResize);
+  onAnalysisResize();
   function baseScale() {
     const box = scene.getBoundingClientRect();
     return Math.min(box.width / 1040, box.height / 780) || 1;
@@ -378,6 +405,9 @@ function mount({ root, data, relation, contributions }) {
   observer.observe(scene);
   const instance = { update, fit: apply, destroy() {
     observer.disconnect();
+    eventSearch.removeEventListener("input", filterEvents);
+    desktop.removeEventListener("change", onAnalysisResize);
+    inspectHome.replaceWith(inspect);
     aside.removeEventListener("click", onAsideClick);
     scene.removeEventListener("click", onSceneClick);
     inspect.removeEventListener("click", onInspectClick);

@@ -29,11 +29,11 @@ export function createPlannerView(root, { data, onAction }) {
   const separate = root.querySelector('[data-planner-separate]');
   const reportSlot = root.querySelector('[data-planner-report]');
   const reportHeading = plannerElement('div', 'planner-report-heading');
-  reportHeading.append(plannerElement('h2', '', 'Описание тусы'));
+  reportHeading.append(plannerElement('h2', '', 'Отчёт'));
   const reportBody = plannerElement('div', 'planner-report-body');
   reportSlot.append(reportHeading, reportBody);
   let latestReport = '';
-  const copy = plannerElement('button', 'planner-action', 'Скопировать текст'); copy.type = 'button';
+  const copy = plannerElement('button', 'planner-action', 'Скопировать'); copy.type = 'button';
   const copyStatus = plannerElement('p', 'planner-helper'); copyStatus.setAttribute('role', 'status');
   const fallback = plannerElement('textarea', 'planner-copy-fallback');
   fallback.readOnly = true; fallback.hidden = true;

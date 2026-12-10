@@ -1,6 +1,8 @@
 const peopleNav = document.getElementById('character-people');
 const searchInput = document.getElementById('character-search');
 const menuToggle = document.querySelector('.character-menu-toggle');
+const mobileMenu = matchMedia("(max-width:760px)");
+const menu = document.getElementById("character-menu");
 const menuBackdrop = document.querySelector('.character-menu-backdrop');
 const profileNode = document.getElementById('character-profile');
 const contentNode = document.querySelector('.character-content');
@@ -122,12 +124,21 @@ function renderPeople(query) {
     link.append(mark, element('span', person.name));
     peopleNav.append(link);
   }
-  peopleNav.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+  const current = peopleNav.querySelector('[aria-current="page"]');
+  if (current && !menu.inert) {
+    const list = peopleNav.getBoundingClientRect();
+    const row = current.getBoundingClientRect();
+    if (row.top < list.top) peopleNav.scrollTop += row.top - list.top;
+    else if (row.bottom > list.bottom) peopleNav.scrollTop += row.bottom - list.bottom;
+  }
 }
 
 function closeMenu() {
   document.body.classList.remove('character-menu-open');
+  const focusWasInMenu = menu.contains(document.activeElement);
   menuToggle.setAttribute('aria-expanded', 'false');
+  menu.inert = mobileMenu.matches;
+  if (focusWasInMenu && mobileMenu.matches) menuToggle.focus({ preventScroll: true });
 }
 
 async function selectPerson(person, { push = true } = {}) {
@@ -162,9 +173,12 @@ async function initCharacter() {
   menuToggle.addEventListener('click', () => {
     const open = document.body.classList.toggle('character-menu-open');
     menuToggle.setAttribute('aria-expanded', String(open));
-    if (open) searchInput.focus();
+    menu.inert = !open;
+    if (open) searchInput.focus({ preventScroll: true });
   });
   menuBackdrop.addEventListener('click', closeMenu);
+  mobileMenu.addEventListener('change', closeMenu);
+  closeMenu();
   window.addEventListener('popstate', () => {
     const id = new URLSearchParams(location.search).get('id');
     selectPerson(people.find(item => item.id === id) || null, { push: false });

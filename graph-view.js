@@ -61,8 +61,8 @@ function create(container, people, nodeOptions, relationFn) {
         "text-rotation": "autorotate", "arrow-scale": 0.7
       }}
       ,{ selector: "edge.euler-edge", style: { "opacity": 0.08, "label": "" }},
-      { selector: "edge.proximity-edge", style: { "opacity": 0.15, "label": "" }},
-      { selector: "edge.mobile-proximity-edge", style: { "opacity": 0.12, "label": "", "arrow-scale": 0.5 }},
+      { selector: "edge.proximity-edge", style: { "opacity": 0.075, "label": "" }},
+      { selector: "edge.mobile-proximity-edge", style: { "opacity": 0.055, "label": "", "arrow-scale": 0.5 }},
       { selector: "edge.mobile-proximity-edge.between-sectors", style: { "opacity": 0.025 }}
     ]
   });
