@@ -37,6 +37,26 @@ export function renderPositionActions(root, trait) {
     ? `<div class="conflict-position-actions"><b>${escapeHtml(trait.label)}</b><div><button type="button" data-conflict-position-side="a">Позиция А</button><button type="button" data-conflict-position-side="b">Позиция Б</button></div></div>` : '';
 }
 
+export function renderPeopleSearch(root, data, state, query) {
+  const needle = query.trim().toLocaleLowerCase('ru');
+  const people = needle ? data.people.filter(person => person.name.toLocaleLowerCase('ru').includes(needle)) : [];
+  root.querySelector('[data-conflict-person-results]').innerHTML = people.map(person => {
+    const side = ['a', 'b'].find(key => state.sides[key].personIds.includes(person.id));
+    return `<button type="button" data-conflict-person="${escapeHtml(person.id)}">${escapeHtml(person.name)}${side ? ` · ${side === 'a' ? 'А' : 'Б'}` : ''}</button>`;
+  }).join('') || (needle ? '<span class="conflict-help">Никого не найдено</span>' : '');
+}
+
+export function renderPersonDetail(root, data, state, report = null) {
+  const person = data.people.find(item => item.id === state.inspectedId);
+  const node = root.querySelector('[data-conflict-detail]');
+  if (!person) { node.innerHTML = '<p class="conflict-help">Выберите человека на карте или найдите по имени.</p>'; return; }
+  const side = ['a', 'b'].find(key => state.sides[key].personIds.includes(person.id));
+  node.innerHTML = `<header class="conflict-detail-heading"><h3>${escapeHtml(person.name)}</h3><button type="button" data-conflict-close-person aria-label="Закрыть карточку">×</button></header>
+    <p class="conflict-detail-label">${side ? `Уже на стороне ${side === 'a' ? 'А' : 'Б'}` : escapeHtml(report?.label || 'Кандидат')}</p>
+    ${report ? `<ul>${report.lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul><p class="conflict-help">${escapeHtml(report.conclusion)}</p>` : ''}
+    <div class="conflict-person-actions"><button type="button" data-conflict-assign="a" ${side === 'a' ? 'disabled' : ''}>${side ? 'Перенести' : 'Добавить'} к А</button><button type="button" data-conflict-assign="b" ${side === 'b' ? 'disabled' : ''}>${side ? 'Перенести' : 'Добавить'} к Б</button>${side ? '<button type="button" data-conflict-remove>Исключить из конфликта</button>' : ''}</div>`;
+}
+
 export function renderPerks(root, data, state, query = '') {
   const perks = root.querySelector('[data-conflict-perks]');
   const needle = query.trim().toLocaleLowerCase('ru');

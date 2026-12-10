@@ -1,5 +1,5 @@
-import { createConflictView, renderPerks, renderRosters, renderPositionActions } from './conflict-view.js';
-import { createConflictState, setPosition } from './conflict-model.mjs';
+import { createConflictView, renderPerks, renderRosters, renderPositionActions, renderPeopleSearch, renderPersonDetail } from './conflict-view.js';
+import { createConflictState, setPosition, assignPerson, removePerson } from './conflict-model.mjs';
 
 const instances = new WeakMap();
 let active = null;
@@ -10,14 +10,25 @@ function mount({ root, data, relation }) {
   let state = createConflictState();
   let selectedTrait = null;
   const search = root.querySelector('[data-conflict-perk-search]');
+  const peopleSearch = root.querySelector('[data-conflict-person-search]');
+  function searchPeople() { renderPeopleSearch(root, data, state, peopleSearch.value); }
+  peopleSearch.addEventListener('input', searchPeople);
   function searchPerks() { renderPerks(root, data, state, search.value); }
   search.addEventListener('input', searchPerks);
   searchPerks();
   function update() {
     searchPerks();
     renderRosters(root, data, state);
+    renderPersonDetail(root, data, state);
+    searchPeople();
   }
   function onClick(event) {
+    const personButton = event.target.closest('[data-conflict-person]');
+    if (personButton) { state = { ...state, inspectedId: personButton.dataset.conflictPerson }; peopleSearch.value = ''; update(); }
+    const personSide = event.target.closest('[data-conflict-assign]');
+    if (personSide && state.inspectedId) { state = assignPerson(state, state.inspectedId, personSide.dataset.conflictAssign); update(); }
+    if (event.target.closest('[data-conflict-remove]') && state.inspectedId) { state = removePerson(state, state.inspectedId); update(); }
+    if (event.target.closest('[data-conflict-close-person]')) { state = { ...state, inspectedId: null }; update(); }
     const select = event.target.closest('[data-conflict-select-trait]');
     if (select) {
       selectedTrait = data.traits.find(trait => trait.id === select.dataset.conflictSelectTrait);
@@ -35,7 +46,7 @@ function mount({ root, data, relation }) {
   update();
   const instance = {
     fit() {},
-    destroy() { root.removeEventListener('click', onClick); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
+    destroy() { root.removeEventListener('click', onClick); peopleSearch.removeEventListener('input', searchPeople); search.removeEventListener('input', searchPerks); instances.delete(root); if (active === instance) active = null; }
   };
   instances.set(root, instance);
   active = instance;
