@@ -39,6 +39,13 @@ function renderCharacter(person, data, profile) {
   hero.append(portrait, intro);
 
   const voice = element('section', '', 'character-voice');
+  voice.append(element('h2', 'Стиль общения'));
+  if (profile?.observations?.length) {
+    const list = element('ul', '', 'character-observations');
+    for (const observation of profile.observations) list.append(element('li', observation));
+    voice.append(list);
+  }
+  if (profile?.chat) voice.append(element('p', 'Наблюдения относятся к этой переписке.', 'character-muted'));
   voice.append(element('h2', 'Реплики из чата'));
   if (profile?.chat) {
     const { messages, start, end, topics } = profile.chat;
@@ -60,6 +67,7 @@ function renderCharacter(person, data, profile) {
 
   const details = element('section', '', 'character-details');
   details.append(element('h2', 'Особенности'));
+  if (profile?.catalogSummary) details.append(element('p', profile.catalogSummary, 'character-muted'));
   if (!traits.length) details.append(element('p', 'Особенности пока не добавлены.', 'character-muted'));
   for (const trait of traits) {
     const row = element('div', '', 'character-trait');

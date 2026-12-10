@@ -31,3 +31,6 @@ main.character-content { display:block; width:min(100%,1160px); margin:auto; pad
   .character-hero,.character-columns { grid-template-columns:1fr; gap:16px; }
   .character-portrait { width:min(52vw,220px); }
 }
+
+.character-observations { padding-left:20px; line-height:1.55; }
+.character-observations li + li { margin-top:6px; }
