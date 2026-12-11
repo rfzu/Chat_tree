@@ -158,7 +158,7 @@ async function selectPerson(person, { push = true } = {}) {
 }
 
 async function initCharacter() {
-  catalog = await readJson('data.json?v=20261211-gamer');
+  catalog = await readJson('data.json?v=20261211-gamer-mark');
   people = [...catalog.people].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   const wanted = new URLSearchParams(location.search).get('id');
   const person = (wanted && people.find(item => item.id === wanted)) || (!wanted && people[0]) || null;

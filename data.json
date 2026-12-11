@@ -342,7 +342,8 @@
         "boxer",
         "fencer",
         "anime",
-        "slav-core"
+        "slav-core",
+        "gamer"
       ],
       "events": [
         "gothic-brawl",
@@ -1709,7 +1710,7 @@
     {
       "id": "gamer",
       "label": "геймер",
-      "text": "Геймеры оценивают друг друга на +1."
+      "text": "Играет в игры."
     }
   ],
   "traitRules": [
@@ -1932,12 +1933,6 @@
       "to": "anime",
       "score": 1,
       "reason": "аниме"
-    },
-    {
-      "from": "gamer",
-      "to": "gamer",
-      "score": 1,
-      "reason": "геймеры"
     },
     {
       "from": "bdsm",
