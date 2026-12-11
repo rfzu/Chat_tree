@@ -124,7 +124,7 @@
       "offline-goth sd raver cabbage kabinka slav-core slav-founder slav-expelled grim-founder grim-party rot-founder kozlobar dungeon-master gamer").split(" ")) },
     { id: "daily", label: "Быт", ids: new Set(("fisher gym gym-boss stalker climber bulk snow boxer fencer photographer cook dacha sber " +
       "alcoholic sober airfryer unemployed astrologer astronomer psychologist scooter driver unwashed perfumer belyashi hiker").split(" ")) },
-    { id: "views", label: "Взгляды", ids: new Set("fem patriarch censorship liberal patriot orthodox satanist anarchist philosopher".split(" ")) },
+    { id: "views", label: "Взгляды", ids: new Set("fem patriarch censorship liberal patriot orthodox satanist anarchist philosopher mens-state".split(" ")) },
     { id: "other", label: "Другое" }
   ];
   var catalogTraitCategoryById = new Map();

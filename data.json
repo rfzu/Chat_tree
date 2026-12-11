@@ -1227,7 +1227,8 @@
         "man",
         "goth",
         "shiz",
-        "piter"
+        "piter",
+        "mens-state"
       ],
       "events": [
         "petersburg-goth-invasion"
@@ -1260,7 +1261,8 @@
         "goth",
         "shiz",
         "piter",
-        "philosopher"
+        "philosopher",
+        "mens-state"
       ],
       "events": [
         "petersburg-goth-invasion"
@@ -1711,6 +1713,11 @@
       "id": "gamer",
       "label": "геймер",
       "text": "Играет в игры."
+    },
+    {
+      "id": "mens-state",
+      "label": "Мужское Государство",
+      "text": "Вас окружают одни радфемки и злые лесбухи, которые не хотят с вами быть и плачут на быстрых свиданиях. Съели сабвей и не поехали к вам домой. Выгнали из чата. Не хотят рожать. Зачем же природа поместила грудь и вагину на таких злых людей?! -1 к женщинам"
     }
   ],
   "traitRules": [
@@ -1719,6 +1726,12 @@
       "to": "girl",
       "score": 1,
       "reason": "ловелас"
+    },
+    {
+      "from": "mens-state",
+      "to": "girl",
+      "score": -1,
+      "reason": "Мужское Государство"
     },
     {
       "from": "girl",
