@@ -1,6 +1,7 @@
 import { createRelations } from './relations.mjs';
 import { mountMap } from './map-controller.mjs?v=20261212-gestures';
 import { arrangeWorkspace } from './workspace.js';
+import * as investigation from './investigation.mjs';
 import { mountNavigation } from './navigation.mjs';
 
 function loadError(error) {
@@ -23,7 +24,7 @@ fetch("data.json", { cache: "no-cache" }).then(function (response) {
 function boot(data) {
   const model = createRelations(data);
   const map = mountMap(data, model);
-  const screens = { planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
+  const screens = { investigation, planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
   const mounted = new Set();
   mountNavigation((name, root) => {
     map.closeSearch();
