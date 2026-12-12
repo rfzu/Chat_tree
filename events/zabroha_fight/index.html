@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Бои на заброшке — Słowiańy</title>
   <link rel="icon" type="image/png" href="../../images/slowiany-logo.png">
   <meta property="og:type" content="article">
@@ -11,7 +11,8 @@
   <meta property="og:description" content="Воеслав, Тех и Мент напились абсента и поехали на заброшку, после чего устроили бойцовский клуб на парковке. Все обрели кучу синяков, но, как ни странно, всем участникам это очень понравилось, и они о">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/zabroha-fight.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/zabroha_fight/">
-  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
+  <link rel="stylesheet" href="../../styles.css?v=20261212-refactor">
+  <link rel="stylesheet" href="../../styles/events.css?v=20261212-refactor">
   <script src="../share.js" defer></script>
   <script src="../../trait-icons.js" defer></script>
   <script>
@@ -23,13 +24,16 @@
   </script>
 </head>
 <body>
+  <header class="story-top">
+    <a class="story-brand" href="../../"><img src="../../images/slowiany-logo.png" alt=""> Słowiańy</a>
+    <a href="../../#map">К карте</a>
+  </header>
   <article class="event-page">
-    <a href="../../">Карта Słowiańy</a>
     <h1>Бои на заброшке</h1>
     <img class="event-cover" src="../../images/events/zabroha-fight.png" alt="Рисованная сцена дружеского спарринга Мента, Теха и Воеслава на парковке заброшенного здания">
     <p>Воеслав, Тех и Мент напились абсента и поехали на заброшку, после чего устроили бойцовский клуб на парковке. Все обрели кучу синяков, но, как ни странно, всем участникам это очень понравилось, и они оценивают друг друга на +1.</p>
     <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="boxer"><span>боксер</span></span><span class="chip" data-trait="alcoholic"><span>алкоголик</span></span><span class="chip" data-trait="aspid"><span>ASPID</span></span></div></section>
-    <h2>Участники</h2><p>Мент, ТЕХ, Воеслав</p>
+    <h2>Участники</h2><ul class="event-people"><li><a href="../../character.html?id=1">Мент</a></li><li><a href="../../character.html?id=4">ТЕХ</a></li><li><a href="../../character.html?id=59">Воеслав</a></li></ul>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>
   </article>

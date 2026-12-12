@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Неглубокая Могила — Słowiańy</title>
   <link rel="icon" type="image/png" href="../../images/slowiany-logo.png">
   <meta property="og:type" content="article">
@@ -11,7 +11,8 @@
   <meta property="og:description" content="Было очень весело: Тех выпил больше всех и радовал друзей своими перформансами, Миша Здоровяк и Вика Китай Город нарисовали классный грим, Воеслав пытался подружиться с СВД (безуспешно), Мальвина пила">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/shallow-grave.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/shallow-grave/">
-  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
+  <link rel="stylesheet" href="../../styles.css?v=20261212-refactor">
+  <link rel="stylesheet" href="../../styles/events.css?v=20261212-refactor">
   <script src="../share.js" defer></script>
   <script src="../../trait-icons.js" defer></script>
   <script>
@@ -23,13 +24,16 @@
   </script>
 </head>
 <body>
+  <header class="story-top">
+    <a class="story-brand" href="../../"><img src="../../images/slowiany-logo.png" alt=""> Słowiańy</a>
+    <a href="../../#map">К карте</a>
+  </header>
   <article class="event-page">
-    <a href="../../">Карта Słowiańy</a>
     <h1>Неглубокая Могила</h1>
     <img class="event-cover" src="../../images/events/shallow-grave.png" alt="Компания на готическом фестивале: грим, танцы и сломанный походный стул">
     <p>Было очень весело: Тех выпил больше всех и радовал друзей своими перформансами, Миша Здоровяк и Вика Китай Город нарисовали классный грим, Воеслав пытался подружиться с СВД (безуспешно), Мальвина пила пиво с Техом, Киселев отлучался на концерт для своих подданных, Налари показывала сиськи, Эмерлих соблазняла Мента, и только Игорь грустил над сломанным стулом и упавшим Илюшей. Илюша благодарен Вике Китай Город на +1: та носила его пьяного. Кожин недоволен Илюшей на −1: тот насрал рядом с его палаткой.</p>
     <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="hiker"><span>походник</span></span><span class="chip" data-trait="metal"><span>металлист</span></span><span class="chip" data-trait="aspid"><span>ASPID</span></span></div></section>
-    <h2>Участники</h2><p>Мент, Вика Китай Город, ТЕХ, Андрей Киселев, Налари, Вася Шишкин Колос, Дионис Кожин, СВД, Игорь Шаповалов, A.M. Вова, Владислав Андреев Джиза, Миша Здоровяк Дискотека, Станислав Прокофьев, Илюша, Бабка Сапья, Anna Saturn, Мальвина, Григорий Сухарев, Воеслав, Вика Гречанка</p>
+    <h2>Участники</h2><ul class="event-people"><li><a href="../../character.html?id=1">Мент</a></li><li><a href="../../character.html?id=2">Вика Китай Город</a></li><li><a href="../../character.html?id=4">ТЕХ</a></li><li><a href="../../character.html?id=5">Андрей Киселев</a></li><li><a href="../../character.html?id=7">Налари</a></li><li><a href="../../character.html?id=8">Вася Шишкин Колос</a></li><li><a href="../../character.html?id=10">Дионис Кожин</a></li><li><a href="../../character.html?id=17">СВД</a></li><li><a href="../../character.html?id=18">Игорь Шаповалов</a></li><li><a href="../../character.html?id=21">A.M. Вова</a></li><li><a href="../../character.html?id=28">Владислав Андреев Джиза</a></li><li><a href="../../character.html?id=35">Миша Здоровяк Дискотека</a></li><li><a href="../../character.html?id=36">Станислав Прокофьев</a></li><li><a href="../../character.html?id=37">Илюша</a></li><li><a href="../../character.html?id=38">Бабка Сапья</a></li><li><a href="../../character.html?id=46">Anna Saturn</a></li><li><a href="../../character.html?id=47">Мальвина</a></li><li><a href="../../character.html?id=55">Григорий Сухарев</a></li><li><a href="../../character.html?id=59">Воеслав</a></li><li><a href="../../character.html?id=60">Вика Гречанка</a></li></ul>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>
   </article>

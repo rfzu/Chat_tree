@@ -1,7 +1,7 @@
 const peopleNav = document.getElementById('character-people');
 const searchInput = document.getElementById('character-search');
 const menuToggle = document.querySelector('.character-menu-toggle');
-const mobileMenu = matchMedia("(max-width:760px)");
+const mobileMenu = matchMedia("(max-width:800px)");
 const menu = document.getElementById("character-menu");
 const menuBackdrop = document.querySelector('.character-menu-backdrop');
 const profileNode = document.getElementById('character-profile');
@@ -9,6 +9,7 @@ const contentNode = document.querySelector('.character-content');
 let people = [];
 let catalog = null;
 let currentId = '';
+let request;
 
 function element(tag, text, className) {
   const item = document.createElement(tag);
@@ -17,8 +18,8 @@ function element(tag, text, className) {
   return item;
 }
 
-async function readJson(url) {
-  const response = await fetch(url);
+async function readJson(url, signal) {
+  const response = await fetch(url, { signal, cache: 'no-cache' });
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
 }
@@ -60,7 +61,7 @@ function renderCharacter(person, data, profile) {
     description.append(element('p', profile.style.label, 'character-style-label'));
     if (profile.style.text) description.append(element('p', profile.style.text, 'character-style-text'));
   }
-  if (profile?.chat?.topics.length) {
+  if (profile?.chat?.topics?.length) {
     description.append(element('h2', 'Темы'));
     const tags = element('div', '', 'character-chips');
     for (const topic of profile.chat.topics) tags.append(element('span', topic));
@@ -90,7 +91,7 @@ function renderCharacter(person, data, profile) {
 
   const quotes = element('section', '', 'character-voice');
   quotes.append(element('h2', 'Реплики'));
-  if (profile?.chat?.quotes.length) {
+  if (profile?.chat?.quotes?.length) {
     for (const quote of profile.chat.quotes) quotes.append(element('blockquote', quote.text));
   } else {
     quotes.append(element('p', 'Реплик пока нет.', 'character-muted'));
@@ -117,6 +118,7 @@ function renderPeople(query) {
     if (person.photo && person.photo !== 'none') {
       const img = element('img');
       img.alt = '';
+      img.loading = 'lazy';
       img.addEventListener('error', () => img.remove());
       img.src = person.photo;
       mark.append(img);
@@ -135,6 +137,7 @@ function renderPeople(query) {
 
 function closeMenu() {
   document.body.classList.remove('character-menu-open');
+  contentNode.inert = false;
   const focusWasInMenu = menu.contains(document.activeElement);
   menuToggle.setAttribute('aria-expanded', 'false');
   menu.inert = mobileMenu.matches;
@@ -142,23 +145,38 @@ function closeMenu() {
 }
 
 async function selectPerson(person, { push = true } = {}) {
+  request?.abort();
+  request = new AbortController();
+  const { signal } = request;
+  closeMenu();
   currentId = person?.id || '';
   renderPeople(searchInput.value);
   if (!person) {
+    profileNode.removeAttribute('aria-busy');
     profileNode.replaceChildren(element('p', 'Участник не найден. Выберите имя в списке.'));
     return;
   }
   if (push) history.pushState(null, '', '?id=' + encodeURIComponent(person.id));
-  let profile;
-  try { profile = await readJson('characters/' + encodeURIComponent(person.id) + '.json?v=evil-exes'); }
-  catch (error) { if (error.message !== '404') throw error; }
-  renderCharacter(person, catalog, profile);
+  profileNode.setAttribute('aria-busy', 'true');
+  try {
+    let profile;
+    try {
+      profile = await readJson('characters/' + encodeURIComponent(person.id) + '.json', signal);
+    } catch (error) {
+      if (error.message !== '404') throw error;
+    }
+    if (!signal.aborted) renderCharacter(person, catalog, profile);
+  } catch (error) {
+    if (!signal.aborted) profileNode.replaceChildren(element('p', 'Не удалось загрузить карточку. Выберите участника ещё раз.'));
+  } finally {
+    if (!signal.aborted) profileNode.removeAttribute('aria-busy');
+  }
+  if (signal.aborted) return;
   contentNode.scrollTop = 0;
-  closeMenu();
 }
 
 async function initCharacter() {
-  catalog = await readJson('data.json?v=20261212-mens-state');
+  catalog = await readJson('data.json');
   people = [...catalog.people].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   const wanted = new URLSearchParams(location.search).get('id');
   const person = (wanted && people.find(item => item.id === wanted)) || (!wanted && people[0]) || null;
@@ -166,15 +184,21 @@ async function initCharacter() {
   searchInput.addEventListener('input', () => renderPeople(searchInput.value));
   peopleNav.addEventListener('click', event => {
     const link = event.target.closest('a[data-id]');
-    if (!link) return;
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     selectPerson(people.find(item => item.id === link.dataset.id));
   });
   menuToggle.addEventListener('click', () => {
-    const open = document.body.classList.toggle('character-menu-open');
-    menuToggle.setAttribute('aria-expanded', String(open));
-    menu.inert = !open;
-    if (open) searchInput.focus({ preventScroll: true });
+    if (!menu.inert) return closeMenu();
+    document.body.classList.add('character-menu-open');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    menu.inert = false;
+    contentNode.inert = true;
+    searchInput.focus({ preventScroll: true });
+  });
+  document.getElementById('character-menu-close').addEventListener('click', closeMenu);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mobileMenu.matches && !menu.inert) closeMenu();
   });
   menuBackdrop.addEventListener('click', closeMenu);
   mobileMenu.addEventListener('change', closeMenu);

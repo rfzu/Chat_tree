@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_BASE = "https://rfzu.github.io/Chat_tree/"
 
 
+def profile_link(person, name):
+    if not person.get("id"):
+        return name
+    person_id = quote(str(person["id"]), safe="")
+    return f'<a href="../../character.html?id={person_id}">{name}</a>'
+
 
 def load_timeline(event_id):
     materials = ROOT / "materials" / "events" / event_id
@@ -21,7 +27,7 @@ def load_timeline(event_id):
 
 def participant_markup(participant, people):
     person = people.get(str(participant.get("personId")), {})
-    name = escape(participant["name"])
+    name = profile_link(person, escape(participant["name"]))
     action = escape(participant["action"])
     if person.get("photo"):
         portrait = f'<img src="../../{quote(person["photo"])}" alt="" loading="lazy">'
@@ -127,8 +133,7 @@ def render_story(event, data, timeline, chronology, illustration, traits_html=""
             cast.setdefault(participant["personId"], participant)
     portraits = "".join(participant_markup(p, people) for p in cast.values())
     title = escape(event["label"])
-    return f"""  <header class="story-top"><a class="story-brand" href="../../">Słowiańy</a><a href="../../">К карте</a></header>
-  <article class="event-page event-page--story">
+    return f"""  <article class="event-page event-page--story">
     <p class="story-breadcrumb">События / {title}</p>
     <h1>{title}</h1>
     <p class="story-subtitle">{escape(timeline.get('subtitle', ''))}</p>
@@ -178,10 +183,14 @@ def build(data):
     });
   </script>
 """ if traits_html else ""
-        names = [escape(p["name"]) for p in data["people"] if event_id in p.get("events", [])]
+        names = [
+            profile_link(p, escape(p["name"])) for p in data["people"] if event_id in p.get("events", [])
+        ]
         participants = ""
         if names:
-            participants = "<h2>Участники</h2><p>" + ", ".join(names) + "</p>"
+            participants = '<h2>Участники</h2><ul class="event-people">' + "".join(
+                f"<li>{name}</li>" for name in names
+            ) + "</ul>"
         timeline_data = load_timeline(event_id)
         timeline = render_timeline(event_id, data, timeline_data)
         story = timeline_data is not None and timeline_data.get("presentation") == "story"
@@ -189,7 +198,7 @@ def build(data):
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{title} — Słowiańy</title>
   <link rel="icon" type="image/png" href="../../images/slowiany-logo.png">
   <meta property="og:type" content="article">
@@ -198,12 +207,16 @@ def build(data):
   <meta property="og:description" content="{preview}">
   <meta property="og:image" content="{PUBLIC_BASE}{image}">
   <meta property="og:url" content="{PUBLIC_BASE}events/{event_id}/">
-  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
+  <link rel="stylesheet" href="../../styles.css?v=20261212-refactor">
+  <link rel="stylesheet" href="../../styles/events.css?v=20261212-refactor">
   <script src="../share.js" defer></script>
 {('  <script src="../../event-gallery.js?v=20261209-gallery" defer></script>' + chr(10)) if gallery else ''}{trait_script}</head>
 <body>
+  <header class="story-top">
+    <a class="story-brand" href="../../"><img src="../../images/slowiany-logo.png" alt=""> Słowiańy</a>
+    <a href="../../#map">К карте</a>
+  </header>
   <article class="event-page">
-    <a href="../../">Карта Słowiańy</a>
     <h1>{title}</h1>
     {illustration}
     <p>{description}</p>

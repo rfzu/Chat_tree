@@ -41,6 +41,11 @@ class EventPageTests(unittest.TestCase):
                 self.assertIn('<link rel="icon" type="image/png" href="../../images/slowiany-logo.png">', html)
                 self.assertTrue((folder / "../../images/slowiany-logo.png").resolve().is_file())
 
+    def test_profile_link_escapes_id_and_handles_unknown_participants(self):
+        link = pages.profile_link({"id": "a/b&c"}, "Имя")
+        self.assertIn('href="../../character.html?id=a%2Fb%26c"', link)
+        self.assertEqual(pages.profile_link({}, "Имя"), "Имя")
+
     def test_movie_gallery_keeps_old_cover_and_both_images_exist(self):
         data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
         event = next(e for e in data["events"] if e["id"] == "sober-movie-night")

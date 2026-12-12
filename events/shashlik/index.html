@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Жопохватские шашлыки — Słowiańy</title>
   <link rel="icon" type="image/png" href="../../images/slowiany-logo.png">
   <meta property="og:type" content="article">
@@ -11,7 +11,8 @@
   <meta property="og:description" content="Обычные шашлыки в Лосинке на которых ничего не произошло, но по какой-то причине Игоря после них незаслуженно называли Жопохватом, а Вика Сказка была раздражена и недовольна. Вика думала что пришла в ">
   <meta property="og:image" content="https://rfzu.github.io/Chat_tree/images/events/shashlik.png">
   <meta property="og:url" content="https://rfzu.github.io/Chat_tree/events/shashlik/">
-  <link rel="stylesheet" href="../../styles.css?v=20261210-event-traits">
+  <link rel="stylesheet" href="../../styles.css?v=20261212-refactor">
+  <link rel="stylesheet" href="../../styles/events.css?v=20261212-refactor">
   <script src="../share.js" defer></script>
   <script src="../../trait-icons.js" defer></script>
   <script>
@@ -23,13 +24,16 @@
   </script>
 </head>
 <body>
+  <header class="story-top">
+    <a class="story-brand" href="../../"><img src="../../images/slowiany-logo.png" alt=""> Słowiańy</a>
+    <a href="../../#map">К карте</a>
+  </header>
   <article class="event-page">
-    <a href="../../">Карта Słowiańy</a>
     <h1>Жопохватские шашлыки</h1>
     <img class="event-cover" src="../../images/events/shashlik.png" alt="Рисованная сцена шашлыков в Лосинке: Тех, Колос, Игорь, Вика Сказка и Миша у мангала">
     <p>Обычные шашлыки в Лосинке на которых ничего не произошло, но по какой-то причине Игоря после них незаслуженно называли Жопохватом, а Вика Сказка была раздражена и недовольна. Вика думала что пришла в культурное общество, но Миша шутил про попы, Игорь пердел, а Тех ржал как сумасшедший и лишь Колос задумчиво поглаживал бороду, ел мясо и смотрел на маленьких веселых людей.</p>
     <section class="event-traits" aria-label="Особенности"><h2>Особенности</h2><div class="chips"><span class="chip" data-trait="cook"><span>повар</span></span></div></section>
-    <h2>Участники</h2><p>ТЕХ, Вася Шишкин Колос, Olga, Игорь Шаповалов, Гоша, Вика Сказка, Миша Здоровяк Дискотека</p>
+    <h2>Участники</h2><ul class="event-people"><li><a href="../../character.html?id=4">ТЕХ</a></li><li><a href="../../character.html?id=8">Вася Шишкин Колос</a></li><li><a href="../../character.html?id=12">Olga</a></li><li><a href="../../character.html?id=18">Игорь Шаповалов</a></li><li><a href="../../character.html?id=19">Гоша</a></li><li><a href="../../character.html?id=33">Вика Сказка</a></li><li><a href="../../character.html?id=35">Миша Здоровяк Дискотека</a></li></ul>
     <button class="ghost" type="button" id="share-event" hidden>Скопировать ссылку</button>
     <span id="share-status" role="status"></span>
   </article>

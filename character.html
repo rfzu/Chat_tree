@@ -2,29 +2,32 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Карточка персонажа · Słowiańy</title>
   <link rel="icon" href="images/slowiany-logo.png">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="character.css?v=workspace">
+  <link rel="stylesheet" href="styles.css?v=20261212-refactor">
+  <link rel="stylesheet" href="character.css?v=20261212-refactor">
   <script src="trait-icons.js?v=20261211-gamer" defer></script>
-  <script src="character.js?v=20261212-mens-state" defer></script>
+  <script src="character.js?v=20261212-refactor" defer></script>
 </head>
 <body class="character-page">
   <header class="character-top">
     <a class="character-brand" href="./#map"><img src="images/slowiany-logo.png" alt=""> Słowiańy</a>
     <nav aria-label="Разделы"><a href="./#map">Карта</a><a href="./#analysis">Анализ</a><a href="./#planner">Планировщик</a><a href="./#conflict">Конфликт</a></nav>
+    <button class="character-menu-toggle" type="button" aria-expanded="false" aria-controls="character-menu">Участники</button>
   </header>
   <div class="character-body">
     <main class="character-content">
-      <button class="character-menu-toggle" type="button" aria-expanded="false" aria-controls="character-menu">Участники</button>
       <article id="character-profile"><p role="status">Загружаем карточку…</p></article>
     </main>
-    <button class="character-menu-backdrop" type="button" hidden aria-label="Закрыть список"></button>
+    <button class="character-menu-backdrop" type="button" tabindex="-1" aria-label="Закрыть список"></button>
     <aside class="character-menu" id="character-menu">
       <div class="character-menu-head">
-        <a href="./#map">← К карте</a>
+        <div class="character-menu-actions">
+          <a href="./#map">К карте</a>
+          <button type="button" class="ghost" id="character-menu-close">Закрыть</button>
+        </div>
         <label>Найти<input id="character-search" type="search" placeholder="Имя" autocomplete="off"></label>
       </div>
       <nav id="character-people" aria-label="Участники"><p class="character-muted">Загрузка…</p></nav>
