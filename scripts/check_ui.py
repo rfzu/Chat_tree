@@ -28,7 +28,7 @@ def check_guest_panel(page):
 def check_layout(page):
     for width, height in SIZES:
         page.set_viewport_size({"width": width, "height": height})
-        for screen in ("map", "analysis", "planner", "conflict"):
+        for screen in ("map", "analysis", "planner", "conflict", "investigation"):
             tab = page.locator(f"#{screen}-tab")
             tab.click()
             expect(tab).to_have_attribute("aria-selected", "true")
@@ -37,6 +37,9 @@ def check_layout(page):
             assert 0 <= bounds["y"] <= height - 40, (width, height, screen, bounds)
             if width <= 800:
                 assert bounds["y"] >= height - 65, bounds
+            if screen == "investigation":
+                expect(page.locator(".case-board")).to_be_visible()
+                expect(page.locator(".case-board svg path")).to_have_count(2)
             if screen == "planner" and width > 800:
                 check_guest_panel(page)
                 toggle = page.locator(".planner-report-toggle")
@@ -138,6 +141,54 @@ def check_tools(page):
     expect(page.locator(".conflict-rosters [data-conflict-person]")).to_have_count(0)
 
 
+def check_investigation(page, url):
+    page.set_viewport_size({"width": 375, "height": 812})
+    page.locator("#analysis-tab").click()
+    expect(page.locator(".case-start")).to_have_count(0)
+    page.locator(".analysis-picker").click()
+    page.locator(".analysis-event-search").fill("")
+    page.locator('[data-analysis-event="sober-movie-night"]').click()
+    page.locator(".case-start").click()
+    expect(page).to_have_url(url + "#investigation/sober-movie-night")
+    reveal = page.locator("[data-reveal]")
+    expect(reveal).to_be_disabled()
+    expect(page.locator(".case-outcome")).to_have_count(0)
+    page.locator(".case-paper summary").first.click()
+    expect(page.locator(".case-paper details").first).to_have_attribute("open", "")
+    first, second = page.locator(".case-question").first, page.locator(".case-question").last
+    first.locator("button").first.press("Enter")
+    expect(reveal).to_be_disabled()
+    second.locator("button").last.click()
+    reveal.click()
+    expect(page.locator(".case-intro h1")).to_contain_text("2 из 2")
+    expect(page.locator(".case-outcome a").first).to_have_attribute("href", "events/sober-movie-night/#new-year")
+    page.locator(".case-related a").first.click()
+    expect(page.locator("[data-fact=presence]")).to_be_visible()
+    page.go_back()
+    expect(page.locator("[data-restart]")).to_be_visible()
+    page.locator("[data-level=expert]").click()
+    for card in (first, second):
+        card.locator("[data-field=choice]").first.click()
+        card.locator("select").select_option("rule")
+    expect(page.locator(".case-board path[stroke-dasharray]")).to_have_count(0)
+    expect(reveal).to_be_disabled()
+    first.locator('[data-value="90"]').click()
+    page.reload()
+    expect(first.locator('[data-value="90"]')).to_have_attribute("aria-pressed", "true")
+    expect(reveal).to_be_disabled()
+    second.locator('[data-value="70"]').click()
+    reveal.click()
+    expect(page.locator(".case-intro")).to_contain_text("Оценка вероятностей")
+    page.locator("[data-restart]").click()
+    expect(reveal).to_be_disabled()
+    page.locator("[data-level=basic]").click()
+    expect(page.locator("[data-restart]")).to_be_visible()
+    page.locator("[data-case]").select_option("technotatu")
+    expect(page.locator("[data-fact=deposit]")).to_be_visible()
+    page.locator("#investigation-tab").press("ArrowRight")
+    expect(page.locator("#map-screen")).to_be_visible()
+
+
 def check_pages(page, url, touch):
     page.set_viewport_size({"width": 320, "height": 568})
     page.goto(url + "events/sober-movie-night/")
@@ -168,6 +219,7 @@ def run(engine, url):
     try:
         page = browser.new_page(viewport={"width": 375, "height": 812}, has_touch=True, reduced_motion="reduce")
         page.set_default_timeout(6000)
+        page.set_default_navigation_timeout(30000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
@@ -184,6 +236,7 @@ def run(engine, url):
         check_tools(page)
         expect(page.locator(".map-zoom, .graph-zoom, [data-zoom], #graph-reset")).to_have_count(0)
         check_layout(page)
+        check_investigation(page, url)
         check_pages(page, url, engine.name == "chromium")
         assert not errors, errors
         print(f"{engine.name}: OK, {len(SIZES)} viewport sizes")

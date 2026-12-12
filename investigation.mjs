@@ -102,6 +102,10 @@ export function fit() { redraw?.(); }
 export function mount({ root, data }) {
   let item = cases[0];
   let level = 'basic';
+  const levelKey = 'govtree-investigation-level';
+  try {
+    if (sessionStorage.getItem(levelKey) === 'expert') level = 'expert';
+  } catch { /* Start on the basic level if session storage is blocked. */ }
   let steps;
   let game;
   let request;
@@ -214,7 +218,10 @@ export function mount({ root, data }) {
     const button = event.target.closest('button');
     if (!button) return;
     const { level, field, value } = button.dataset;
-    if (level) setLevel(level);
+    if (level) {
+      setLevel(level);
+      try { sessionStorage.setItem(levelKey, level); } catch { /* In-memory selection still works. */ }
+    }
     if (field) {
       game.update(Number(button.closest('article').dataset.question), { [field]: Number(value) });
       sync();
