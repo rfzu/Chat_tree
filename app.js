@@ -1,3 +1,5 @@
+import { createRelations, clamp, hasEvent, hasTrait } from './relations.mjs';
+
 (function () {
   var imageViewer = document.getElementById("image-viewer");
   var viewerPhoto = document.getElementById("image-viewer-photo");
@@ -66,20 +68,12 @@
   function boot(data) {
   if (!window.StageOneGraph) throw new Error("Graph library unavailable");
   var people = data.people;
-  var byId = {};
-  var traitById = {};
-  var eventById = {};
-  var bondPerkById = {};
+  const { byId, traitById, eventById, bondPerkById, contributions, relation } = createRelations(data);
   var palette = ["#2f8f86", "#3d7ec4", "#7b68d6", "#c4843a", "#3f8f6b", "#8a5cab", "#4d7cae", "#b85c6a"];
   people.forEach(function (person, index) {
-    byId[person.id] = person;
     person.initials = initials(person.name);
     person.color = palette[index % palette.length];
   });
-  data.traits.forEach(function (trait) { traitById[trait.id] = trait; });
-  (data.events || []).forEach(function (item) { eventById[item.id] = item; });
-  data.bondPerks.forEach(function (perk) { bondPerkById[perk.id] = perk; });
-
   var layoutQuery = window.matchMedia("(max-width: 800px)");
 
   function positionsKey() {
@@ -93,7 +87,6 @@
 
   var saved = readPositions();
 
-  var relationCache = {};
   StageOneGraph.analyse(people, relation);
 
   arrange();
@@ -548,94 +541,6 @@
     document.getElementById("card").scrollTop = 0;
   }
 
-  function hasTrait(person, traitId) {
-    return person.traits.indexOf(traitId) !== -1;
-  }
-
-  function hasEvent(person, eventId) {
-    return (person.events || []).indexOf(eventId) !== -1;
-  }
-
-  function visibleTraits(person) {
-    return person.traits.slice();
-  }
-
-  function contributions(fromId, toId, scope) {
-    if (fromId === toId) return [];
-    var list = [];
-    var viewer = byId[fromId];
-    var subject = byId[toId];
-    if (!scope || scope.type === "trait") applyRules(data.traitRules, hasTrait, "trait");
-    if (!scope || scope.type === "event") applyRules(data.eventRules || [], hasEvent, "event");
-    data.pairs.forEach(function (pair) {
-      if ((!scope || pair[scope.type] === scope.id) && pair.from === fromId && pair.to === toId) list.push({ score: pair.score, reason: pair.reason, kind: "pair" });
-    });
-    data.bonds.forEach(function (bond) {
-      if (scope) return;
-      var match = (bond.a === fromId && bond.b === toId) || (bond.b === fromId && bond.a === toId);
-      if (!match) return;
-      list.push({ score: bondPerkById[bond.perkId].score, reason: bondPerkById[bond.perkId].label, kind: "bond" });
-    });
-    (data.notes || []).forEach(function (note) {
-      if (scope && note[scope.type] !== scope.id) return;
-      var directed = note.from && note.to;
-      var match = directed ? note.from === fromId && note.to === toId : (note.a === fromId && note.b === toId) || (note.b === fromId && note.a === toId);
-      if (!match || !note.score) return;
-      list.push({ score: note.score, reason: note.text, kind: "pair" });
-    });
-    return list;
-
-    function applyRules(rules, has, kind) {
-      rules.forEach(function (rule) {
-        if (scope) {
-          var involved = [rule.from, rule.to].concat(rule.fromAlso || [], rule.fromAlsoLacks || [], rule.alsoHas || [], rule.alsoLacks || []);
-          var trait = scope.type === "trait" && traitById[scope.id];
-          var named = trait && rule.toWord && trait.label.toLowerCase().indexOf(String(rule.toWord).toLowerCase()) !== -1;
-          if (involved.indexOf(scope.id) === -1 && !named) return;
-        }
-        if (rule.fromAll) {
-          if (!has(subject, rule.to)) return;
-          list.push({ score: rule.score, reason: rule.reason, kind: kind });
-          return;
-        }
-        var viewerHas = has(viewer, rule.from);
-        if (rule.fromLacks ? viewerHas : !viewerHas) return;
-        var fromAlso = rule.fromAlso ? [].concat(rule.fromAlso) : [];
-        if (fromAlso.some(function (id) { return !has(viewer, id); })) return;
-        var fromAlsoLacks = rule.fromAlsoLacks ? [].concat(rule.fromAlsoLacks) : [];
-        if (fromAlsoLacks.some(function (id) { return has(viewer, id); })) return;
-        if (rule.toWord) {
-          var word = String(rule.toWord).toLowerCase();
-          var named = (subject.traits || []).some(function (id) {
-            var label = traitById[id] && traitById[id].label;
-            return label && label.toLowerCase().indexOf(word) !== -1;
-          });
-          if (!named) return;
-          list.push({ score: rule.score, reason: rule.reason, kind: kind });
-          return;
-        }
-        if (!rule.toAll) {
-          var subjectHas = has(subject, rule.to);
-          if (rule.lacks ? subjectHas : !subjectHas) return;
-          if (rule.alsoHas && !has(subject, rule.alsoHas)) return;
-          var lacks = rule.alsoLacks ? [].concat(rule.alsoLacks) : [];
-          if (lacks.some(function (id) { return has(subject, id); })) return;
-        }
-        list.push({ score: rule.score, reason: rule.reason, kind: kind });
-      });
-    }
-  }
-
-  function relation(fromId, toId) {
-    var key = fromId + ">" + toId;
-    if (relationCache[key]) return relationCache[key];
-    var parts = contributions(fromId, toId);
-    var raw = parts.reduce(function (sum, part) { return sum + part.score; }, 0);
-    return relationCache[key] = { parts: parts, raw: raw, level: parts.length ? clamp(raw) : 0 };
-  }
-
-  function clamp(value) { return Math.max(-5, Math.min(5, value)); }
-
   function metricWeight(person) {
     return rankWeight(person) + Math.sqrt(person.degree);
   }
@@ -661,7 +566,7 @@
   }
 
   function rankWeight(person) {
-    var traits = visibleTraits(person).reduce(function (sum, id) {
+    var traits = person.traits.reduce(function (sum, id) {
       var trait = traitById[id];
       var label = trait && trait.label ? trait.label.toLowerCase() : "";
       if (label === "король готов" || label.indexOf("основатель") !== -1) return sum + 7;
@@ -1082,7 +987,7 @@
     traits.appendChild(traitTitle);
     var chips = document.createElement("div");
     chips.className = "chips";
-    var shownTraits = visibleTraits(person);
+    var shownTraits = person.traits;
     if (!shownTraits.length) addText(chips, "Пока не добавлены", "empty");
     shownTraits.forEach(function (traitId) {
       chips.appendChild(chip(traitById[traitId].label, { "data-trait": traitId }));

@@ -15,7 +15,7 @@
 2. Складываются в **сырой** балл `raw`.
 3. Обрезаются в диапазон **−5 … +5** — это `level` на стрелке и в карточке.
 
-Логика — в `contributions()` и `relation()` в `app.js`.
+Логика — в `contributions()` и `relation()` в `relations.mjs`.
 
 ## Кластеризация в режиме «Близость»
 
@@ -100,7 +100,7 @@
 
 У человека `fromId` есть перк `metal`, у `toId` тоже `metal` → к сумме +1 с причиной «металлисты».
 
-Дополнительные поля (см. `applyRules` в `app.js`):
+Дополнительные поля (см. `applyRules` в `relations.mjs`):
 
 | Поле | Смысл |
 | --- | --- |
@@ -211,7 +211,7 @@ flowchart LR
     PR[pairs]
     BD[bonds]
   end
-  subgraph calc [app.js]
+  subgraph calc [relations.mjs]
     C[contributions A to B]
     S[sum and clamp -5..+5]
   end
@@ -266,4 +266,4 @@ flowchart LR
 
 ---
 
-Источник правды для поведения страницы — **`app.js`** (функции `contributions`, `relation`, `paintEdges`). Если описание в этом файле и код разошлись, верьте коду.
+Источник правды для поведения страницы — **`relations.mjs`** (расчёт) и **`app.js`** (отрисовка `paintEdges`). Если описание в этом файле и код разошлись, верьте коду.

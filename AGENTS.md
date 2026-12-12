@@ -9,7 +9,7 @@
 - Правки через CLI проверяют данные перед записью; повторное добавление ничего не меняет.
 - Люди ссылаются на перки и события по строковым ID. Оценки `pairs` направленные;
   `bonds` симметричные. Несколько разных причин для одной пары допустимы.
-- Формула отношений: `contributions`, `applyRules`, `relation`, `clamp` в `app.js`.
+- Формула отношений: `contributions`, `applyRules`, `relation`, `clamp` в `relations.mjs`.
   Итог считается в браузере и ограничивается диапазоном −5…+5. Детали — `GRAPH.md`.
 - Интерфейс — `app.js`, `index.html`, `styles.css`; граф — `graph-view.js`,
   `euler-layout.js`, `proximity-layout.js`; иконки — `trait-icons.js`.
