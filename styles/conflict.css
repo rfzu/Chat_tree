@@ -1,3 +1,4 @@
+.conflict-perks-jump { display:none; }
 .conflict-screen { flex:1; display:grid; grid-template-columns:minmax(0,1fr) 330px; min-height:0; overflow:hidden; }
 .conflict-screen[hidden] { display:none; }
 .conflict-main { display:flex; flex-direction:column; min-width:0; min-height:0; padding:16px 16px 8px; }
@@ -67,14 +68,33 @@
 @media(max-width:800px) {
   .conflict-screen { display:block; overflow:auto; }
   .conflict-main { padding:16px; }
-  .conflict-stage { flex:none; height:65vh; min-height:340px; }
+  .conflict-stage { flex:none; height:clamp(260px,83vw,460px); min-height:0; }
+  .conflict-main .conflict-rosters { gap:8px; margin-bottom:10px; }
+  .conflict-rosters .conflict-roster { padding:8px; }
+  .conflict-roster > button { width:100%; margin:0; padding-inline:4px; }
+  .conflict-roster-people:not(:has(button)) { display:none; }
+  .conflict-roster-people button { max-width:100%; overflow-wrap:anywhere; }
+  .conflict-toolbar { align-items:end; gap:8px; }
+  .conflict-toolbar label { min-width:0; }
+  .conflict-toolbar .conflict-perks-jump { flex:none; display:block; font-size:14px; min-height:44px; }
+  .conflict-screen input[type=search] { font-size:16px; height:44px; }
+  .conflict-detail:not(:has(.conflict-detail-heading)) { display:none; }
+  .conflict-detail { margin-top:12px; padding-top:10px; }
+  .conflict-detail-heading h3 { overflow-wrap:anywhere; }
+  .conflict-person-actions { gap:5px; }
+  .conflict-person-actions button { padding:6px; }
+  .conflict-screen .conflict-perk-list { min-height:0; max-height:44dvh; }
+  .conflict-screen .conflict-recommendations { gap:6px; }
+  .conflict-recommendation-list button { max-width:100%; overflow-wrap:anywhere; }
+  .conflict-position-chip { overflow-wrap:anywhere; }
+  .conflict-status:empty { display:none; }
   .conflict-controls { border-left:0; border-top:1px solid var(--border); padding:20px 16px; }
   .conflict-perk-list { max-height:280px; }
   .conflict-controls { display:grid; grid-template-columns:minmax(0,1fr); }
   .conflict-detail { scroll-margin-top:20px; }
   .conflict-toolbar label { width:100%; }
   .conflict-heading h1 { font-size:26px; }
-  .conflict-screen button { min-height:36px; }
+  .conflict-screen button { min-height:44px; }
 }
 .conflict-screen { width:min(100%,1280px); margin-inline:auto; grid-template-columns:minmax(0,1fr) minmax(245px,27%); }
 .conflict-position-label { flex-wrap:wrap; }

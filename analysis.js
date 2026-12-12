@@ -1,3 +1,4 @@
+import { addZoomControls } from './graph-zoom.mjs';
 import { analysisEvents, buildEventAnalysis, explainEventPerson } from "./analysis-model.mjs";
 
 const instances = new WeakMap();
@@ -198,6 +199,12 @@ function mount({ root, data, relation, contributions }) {
   let suppressClick = false;
   const pointers = new Map();
   aside.innerHTML = `<h2>События</h2><input class="analysis-event-search" type="search" placeholder="Найти событие…" aria-label="Найти событие" autocomplete="off"><p data-analysis-empty hidden>События не найдены.</p><div class="rel-list analysis-event-list" data-analysis-events role="group" aria-label="События"></div>`;
+  const picker = document.createElement("button");
+  picker.type = "button";
+  picker.className = "analysis-picker";
+  picker.setAttribute("aria-controls", "analysis-options");
+  aside.id = "analysis-options";
+  aside.before(picker);
   const list = aside.querySelector("[data-analysis-events]");
   list.innerHTML = events.map(item => eventChoice(item, item.id === eventId, traitsById)).join("");
   if (window.TraitIcons) {
@@ -222,7 +229,24 @@ function mount({ root, data, relation, contributions }) {
   const desktop = matchMedia("(min-width: 801px)");
   const inspectHome = document.createComment("Mobile position for the event inspector");
   inspect.before(inspectHome);
+  function showOptions(open) {
+    picker.hidden = desktop.matches;
+    picker.textContent = open ? "Закрыть список" : "Выбрать событие";
+    picker.setAttribute("aria-expanded", String(open));
+    aside.hidden = !desktop.matches && !open;
+    if (open) eventSearch.focus();
+  }
+  function toggleOptions() { showOptions(aside.hidden); }
+  function onOptionsKey(event) {
+    if (event.key === "Escape" && !desktop.matches && !aside.hidden) {
+      showOptions(false);
+      picker.focus();
+    }
+  }
+  picker.addEventListener("click", toggleOptions);
+  aside.addEventListener("keydown", onOptionsKey);
   function onAnalysisResize() {
+    showOptions(false);
     if (desktop.matches) {
       aside.prepend(inspect);
     } else {
@@ -265,11 +289,16 @@ function mount({ root, data, relation, contributions }) {
     apply();
   }
   function resetZoom() {
-    userZoom = 1;
+    userZoom = desktop.matches ? 1 : 1.25;
     panX = 0;
     panY = 0;
     apply();
   }
+  const zoomControls = addZoomControls(scene.parentElement, factor => {
+    const box = scene.getBoundingClientRect();
+    zoomAt(factor, box.left + box.width / 2, box.top + box.height / 2);
+  }, resetZoom);
+
   function update(nextId = eventId) {
     const eventChanged = nextId !== eventId || !model;
     eventId = nextId;
@@ -297,7 +326,13 @@ function mount({ root, data, relation, contributions }) {
   }
   function onAsideClick(event) {
     const button = event.target.closest("[data-analysis-event]");
-    if (button) update(button.getAttribute("data-analysis-event"));
+    if (!button) return;
+    if (!desktop.matches) {
+      showOptions(false);
+      picker.focus({ preventScroll: true });
+      root.scrollTop = 0;
+    }
+    update(button.getAttribute("data-analysis-event"));
   }
   function personFromPoint(event) {
     const direct = event.target.closest && event.target.closest("[data-analysis-person]");
@@ -405,6 +440,10 @@ function mount({ root, data, relation, contributions }) {
   observer.observe(scene);
   const instance = { update, fit: apply, destroy() {
     observer.disconnect();
+    picker.remove();
+    zoomControls.remove();
+    aside.hidden = false;
+    aside.removeEventListener("keydown", onOptionsKey);
     eventSearch.removeEventListener("input", filterEvents);
     desktop.removeEventListener("change", onAnalysisResize);
     inspectHome.replaceWith(inspect);

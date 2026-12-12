@@ -1,3 +1,4 @@
+.planner-jumps, .planner-back { display:none; }
 .planner-screen { flex:1; display:grid; grid-template-columns:minmax(0, 1fr) clamp(320px, 29vw, 420px); grid-template-rows:minmax(0, 1fr); min-width:0; min-height:0; overflow:hidden; }
 .planner-main { min-width:0; min-height:0; padding:24px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--border) var(--bg); }
 .planner-main > h1 { margin:0 0 16px; font-size:clamp(25px, 3vw, 34px); letter-spacing:-.7px; }
@@ -53,7 +54,29 @@
 .planner-report-block--unknown h3, .planner-report-block--separate h3 { color:var(--muted); }
 .planner-copy-fallback { width:100%; min-height:200px; padding:12px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px; }
 @media (max-width:800px) {
-  .planner-scene { height:480px; }
+  .planner-scene { height:clamp(330px,106vw,530px); scroll-margin-top:12px; }
+  .planner-controls .planner-field { margin-bottom:14px; }
+  .planner-field legend { margin-bottom:7px; }
+  .planner-type-choice { min-height:44px; padding-inline:12px; }
+  .planner-range { min-height:36px; }
+  .planner-tolerance-caption { margin:0; }
+  .planner-search { height:44px; }
+  .planner-selected:empty { display:none; }
+  .planner-person-row { font-size:14px; }
+  .planner-person-row input { width:18px; height:18px; }
+  .planner-search-results { max-height:clamp(132px,24dvh,220px); margin-top:6px; }
+  .planner-helper { font-size:13px; }
+  .planner-main > h1 { font-size:22px; }
+  .planner-screen[data-planner-ready=false] .planner-main,
+  .planner-screen[data-planner-ready=false] .planner-jumps,
+  [data-planner-detail]:not(:has(.planner-detail-head)) { display:none; }
+  .planner-screen .planner-jumps, .planner-screen .planner-back { display:flex; gap:8px; }
+  .planner-jumps .planner-action, .planner-back .planner-action { flex:1; min-height:44px; color:var(--workspace-accent); font-size:14px; }
+  .planner-jumps .planner-action:first-child { background:#254439; border-color:var(--friend); }
+  .planner-report { scroll-margin-top:12px; }
+  .planner-back { margin-block:20px; }
+  .planner-selected-chip button { width:36px; height:36px; }
+  .planner-search-results:focus-within { outline:1px solid var(--border); }
   .planner-report-heading { align-items:flex-start; flex-wrap:wrap; gap:8px; }
   .planner-report h2 { margin-bottom:8px; }
   .planner-search { font-size:16px; }

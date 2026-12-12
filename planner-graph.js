@@ -1,3 +1,4 @@
+import { addCanvasZoom } from './graph-zoom.mjs';
 import cytoscape from 'cytoscape';
 import { PLANNER_COLORS } from './planner-layout.mjs';
 import { plannerFallbackPhoto } from './planner-portrait.mjs';
@@ -26,7 +27,7 @@ export function createPlannerGraph({ container, data, onInspect }) {
       width: 64, height: 64, 'background-color': '#3e5863', 'background-image': 'data(photo)',
       'background-fit': 'cover', 'border-color': 'data(color)', 'border-width': 'data(border)',
       'border-style': 'data(lineStyle)',
-      label: 'data(label)', color: '#edf2f5', 'font-size': 20, 'font-family': 'Golos Text, sans-serif',
+      label: 'data(label)', color: '#edf2f5', 'font-size': 20, 'font-family': 'Segoe UI, system-ui, sans-serif',
       'text-wrap': 'wrap', 'text-max-width': 118, 'text-valign': 'bottom', 'text-margin-y': 8,
       'text-background-color': '#111820', 'text-background-opacity': 0.9, 'text-background-padding': 3
     }}, { selector: 'node.planner-inspected', style: { 'border-color': '#ffffff', 'border-width': 6 } }] });
@@ -60,6 +61,7 @@ export function createPlannerGraph({ container, data, onInspect }) {
     });
     syncRings();
   }
+  const controls = addCanvasZoom(container, cy, () => resize());
   let observedWidth = 0;
   function resize(fit = true) {
     if (!container.clientWidth || !container.clientHeight || !lastLayout) return;
@@ -105,6 +107,6 @@ export function createPlannerGraph({ container, data, onInspect }) {
       if (key !== layoutKey) { layoutKey = key; resize(); }
     },
     resize,
-    destroy() { observer.disconnect(); cy.destroy(); canvas.remove(); overlay.remove(); }
+    destroy() { controls.remove(); observer.disconnect(); cy.destroy(); canvas.remove(); overlay.remove(); }
   };
 }

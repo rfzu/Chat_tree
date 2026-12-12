@@ -119,6 +119,32 @@ body { min-height:0; }
 }
 @media (max-width:800px) {
   .planner-screen, .analysis-screen { display:flex; flex-direction:column; overflow:auto; overscroll-behavior:contain; }
-  .planner-controls, .analysis-controls { order:-1; flex:none; overflow:visible; padding:20px 16px; border-left:0; border-bottom:1px solid var(--border); }
+  .planner-controls { order:-1; }
+  .planner-controls, .analysis-controls { flex:none; overflow:visible; padding:20px 16px; border-left:0; border-bottom:1px solid var(--border); }
   .planner-main, .analysis-main { flex:none; overflow:visible; padding:20px 16px; }
+}
+
+.graph-zoom {
+  display:flex;
+  position:absolute;
+  right:6px;
+  bottom:6px;
+  z-index:5;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--panel);
+}
+.graph-zoom button, .conflict-screen .graph-zoom button {
+  width:44px;
+  height:44px;
+  background:transparent;
+  border:0;
+  font-size:21px;
+  cursor:pointer;
+  padding:0;
+}
+.graph-zoom button:hover { color:var(--workspace-accent); }
+.planner-screen[data-planner-ready=false] .graph-zoom { display:none; }
+@media (min-width:801px) {
+  .graph-zoom { flex-direction:column; }
 }

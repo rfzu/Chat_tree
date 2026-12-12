@@ -1,3 +1,4 @@
+import { addCanvasZoom } from './graph-zoom.mjs';
 import cytoscape from 'cytoscape';
 import { arrangeConflict, CONFLICT_DIAMETER, isEmptyConflict, undecidedCandidates } from './conflict-layout.mjs';
 import { buildProximityTies } from './proximity-clustering.mjs';
@@ -15,7 +16,7 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     style: [{ selector: 'node', style: {
       width: CONFLICT_DIAMETER, height: CONFLICT_DIAMETER,
       label: 'data(name)', 'text-valign': 'bottom', 'text-margin-y': 8,
-      'font-family': 'Golos Text, sans-serif', 'font-size': 13,
+      'font-family': 'Segoe UI, system-ui, sans-serif', 'font-size': 13,
       'text-wrap': 'wrap', 'text-max-width': 95,
       color: '#edf2f5', 'background-color': '#263a44', 'border-color': 'data(color)',
       'border-width': 'data(borderWidth)', 'background-image': 'data(photo)', 'background-fit': 'cover',
@@ -156,6 +157,7 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
     fittedCamera = { zoom: cy.zoom(), ...cy.pan() };
     first = false;
   }
+  const controls = addCanvasZoom(container.parentElement, cy, fit);
   function reveal() {
     if (!container.clientWidth) return;
     cy.resize();
@@ -181,6 +183,7 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
       resizeObserver.disconnect();
       cancelAnimationFrame(resizeFrame);
       cancelDrag();
+      controls.remove();
       cy.destroy();
       overlay.replaceChildren();
     }

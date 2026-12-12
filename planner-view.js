@@ -91,6 +91,24 @@ export function createPlannerView(root, { data, onAction }) {
   mustField.append(plannerElement('p', 'planner-helper', 'Можно выбрать нескольких. Рекомендации учитывают каждого.'));
   root.querySelector('[data-planner-must]').append(mustField);
   let currentState;
+  const jumps = plannerElement('div', 'planner-jumps');
+  function jump(label, target, parent) {
+    const button = plannerElement('button', 'planner-action', label);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+    }, { signal: controller.signal });
+    parent.append(button);
+  }
+  jump('К кругам', scene, jumps);
+  jump('К отчёту', reportSlot, jumps);
+  mustField.after(jumps);
+  const back = plannerElement('div', 'planner-back');
+  jump('Изменить состав', mustField, back);
+  reportSlot.append(back);
+
   let renderedQuery = null;
   function renderSearch(state) {
     const query = search.value.trim().toLocaleLowerCase('ru');
@@ -136,6 +154,7 @@ export function createPlannerView(root, { data, onAction }) {
       copy.disabled = !snapshot.ready;
       copyStatus.textContent = '';
       fallback.hidden = true;
+      const inspected = state.inspectedId && state.inspectedId !== currentState?.inspectedId;
       currentState = state;
       empty.hidden = snapshot.ready;
       root.dataset.plannerReady = String(snapshot.ready);
@@ -155,6 +174,9 @@ export function createPlannerView(root, { data, onAction }) {
         selected.append(chip);
       });
       detail.replaceChildren();
+      if (inspected && matchMedia('(max-width:800px)').matches) {
+        requestAnimationFrame(() => { if (!root.hidden) detail.scrollIntoView({ block: 'nearest' }); });
+      }
       separate.hidden = !snapshot.ready;
       separate.replaceChildren();
       if (snapshot.ready) {
@@ -212,6 +234,8 @@ export function createPlannerView(root, { data, onAction }) {
       typeField.remove();
       toleranceField.remove();
       mustField.remove();
+      jumps.remove();
+      back.remove();
       detail.replaceChildren();
       separate.replaceChildren();
       reportSlot.replaceChildren();

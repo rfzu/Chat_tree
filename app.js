@@ -1,5 +1,6 @@
 import { createRelations } from './relations.mjs';
 import { mountMap } from './map-controller.mjs';
+import { arrangeWorkspace } from './workspace.js';
 import { mountNavigation } from './navigation.mjs';
 
 function loadError(error) {
@@ -30,6 +31,7 @@ function boot(data) {
     const screen = screens[name];
     if (!mounted.has(name)) {
       screen.mount({ root, data, relation: model.relation, contributions: model.contributions });
+      arrangeWorkspace(name, root);
       mounted.add(name);
     }
     requestAnimationFrame(() => { if (!root.hidden) screen.fit?.(); });
