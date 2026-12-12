@@ -17,6 +17,14 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_guest_panel(page):
+    results = page.locator(".planner-search-results")
+    expect(results).to_be_visible()
+    bounds = results.bounding_box()
+    assert abs(page.viewport_size["height"] - bounds["y"] - bounds["height"]) <= 24, bounds
+    assert results.evaluate("el => el.scrollHeight > el.clientHeight")
+
+
 def check_layout(page):
     for width, height in SIZES:
         page.set_viewport_size({"width": width, "height": height})
@@ -29,6 +37,13 @@ def check_layout(page):
             assert 0 <= bounds["y"] <= height - 40, (width, height, screen, bounds)
             if width <= 800:
                 assert bounds["y"] >= height - 65, bounds
+            if screen == "planner" and width > 800:
+                check_guest_panel(page)
+                toggle = page.locator(".planner-report-toggle")
+                toggle.click()
+                expect(page.locator("[data-planner-report]")).to_be_in_viewport()
+                toggle.click()
+                expect(page.locator("[data-planner-person]").first).to_be_checked()
             overflow = page.evaluate("""() => [...document.querySelectorAll(
                 'body, .top, .screen-nav, [role=tabpanel]:not([hidden]), .planner-controls, .analysis-main, .conflict-main'
               )].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.className)""")
@@ -104,6 +119,9 @@ def check_tools(page):
     page.locator(".graph-zoom:visible button").last.click()
 
     page.locator("#planner-tab").click()
+    page.set_viewport_size({"width": 1366, "height": 860})
+    check_guest_panel(page)
+    page.set_viewport_size({"width": 375, "height": 812})
     page.locator("[data-planner-person]").first.check()
     page.locator(".planner-jumps button").first.click()
     page.locator(".graph-zoom:visible button").first.click()

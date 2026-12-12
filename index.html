@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css?v=20261212-refactor">
   <link rel="stylesheet" href="styles/map.css?v=20261212-covers">
   <link rel="stylesheet" href="styles/analysis.css?v=20261212-covers">
-  <link rel="stylesheet" href="styles/planner.css?v=20261212-refactor">
+  <link rel="stylesheet" href="styles/planner.css?v=20261212-guests">
   <link rel="stylesheet" href="styles/conflict.css?v=20261212-refactor">
   <link rel="stylesheet" href="workspace.css?v=20261212-refactor">
 </head>
@@ -119,11 +119,12 @@
     </div>
     <aside class="planner-controls" aria-label="Настройки тусы">
       <h2>Настройки тусы</h2>
+      <button type="button" class="planner-action planner-report-toggle" aria-controls="planner-report-panel" aria-expanded="false" hidden>Отчёт</button>
       <div data-planner-type></div>
       <div data-planner-tolerance></div>
       <div data-planner-must></div>
       <section data-planner-detail></section>
-      <div data-desktop-planner-report></div>
+      <div id="planner-report-panel" data-desktop-planner-report></div>
     </aside>
   </section>
   <section id="conflict-screen" class="conflict-screen" role="tabpanel" aria-labelledby="conflict-tab" hidden>
@@ -142,7 +143,7 @@
   <script src="trait-icons.js?v=20261211-gamer"></script>
   <script src="event-gallery.js?v=20261209-gallery"></script>
   <script src="graph-view.bundle.js?v=20261212-refactor"></script>
-  <script src="planner.bundle.js?v=20261212-refactor"></script>
+  <script src="planner.bundle.js?v=20261212-guests"></script>
   <script src="analysis.bundle.js?v=20261212-refactor"></script>
   <script src="conflict.bundle.js?v=20261210-conflict-recommend&amp;ui=2"></script>
   <script type="module" src="app.js?v=20261212-refactor"></script>

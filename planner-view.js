@@ -28,6 +28,14 @@ export function createPlannerView(root, { data, onAction }) {
   const detail = root.querySelector('[data-planner-detail]');
   const separate = root.querySelector('[data-planner-separate]');
   const reportSlot = root.querySelector('[data-planner-report]');
+  const reportToggle = root.querySelector('.planner-report-toggle');
+  function showReport(open) {
+    reportToggle.setAttribute('aria-expanded', String(open));
+    reportToggle.textContent = open ? 'К списку гостей' : 'Отчёт';
+  }
+  reportToggle.addEventListener('click', () => {
+    showReport(reportToggle.getAttribute('aria-expanded') !== 'true');
+  }, { signal: controller.signal });
   const reportHeading = plannerElement('div', 'planner-report-heading');
   reportHeading.append(plannerElement('h2', '', 'Отчёт'));
   const reportBody = plannerElement('div', 'planner-report-body');
@@ -209,6 +217,8 @@ export function createPlannerView(root, { data, onAction }) {
         }
       } else detail.append(plannerElement('p', 'planner-helper', 'Нажмите на человека в круге, чтобы увидеть рекомендации.'));
       reportSlot.hidden = !snapshot.ready;
+      reportToggle.hidden = !snapshot.ready;
+      if (!snapshot.ready || inspected) showReport(false);
       reportBody.replaceChildren();
       reportBody.append(plannerElement('h3', 'planner-report-title', report.title));
       report.blocks.forEach(block => {
@@ -239,6 +249,8 @@ export function createPlannerView(root, { data, onAction }) {
       detail.replaceChildren();
       separate.replaceChildren();
       reportSlot.replaceChildren();
+      showReport(false);
+      reportToggle.hidden = true;
       delete root.dataset.plannerReady;
     }
   };
