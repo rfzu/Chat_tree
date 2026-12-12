@@ -1,0 +1,182 @@
+"""Run local browser smoke tests with Python Playwright, without a running server."""
+
+import argparse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+SIZES = [(320, 568), (375, 812), (740, 360), (800, 1024), (801, 720), (1024, 768), (1366, 860)]
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check_layout(page):
+    for width, height in SIZES:
+        page.set_viewport_size({"width": width, "height": height})
+        for screen in ("map", "analysis", "planner", "conflict"):
+            tab = page.locator(f"#{screen}-tab")
+            tab.click()
+            expect(tab).to_have_attribute("aria-selected", "true")
+            expect(page.locator(f"#{screen}-screen")).to_be_visible()
+            bounds = tab.bounding_box()
+            assert 0 <= bounds["y"] <= height - 40, (width, height, screen, bounds)
+            if width <= 800:
+                assert bounds["y"] >= height - 65, bounds
+            overflow = page.evaluate("""() => [...document.querySelectorAll(
+                'body, .top, .screen-nav, [role=tabpanel]:not([hidden]), .planner-controls, .analysis-main, .conflict-main'
+              )].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id || el.className)""")
+            assert not overflow, (width, screen, overflow)
+
+
+def swipe(page, x, y, dx, dy):
+    session = page.context.new_cdp_session(page)
+    try:
+        for i in range(11):
+            session.send("Input.dispatchTouchEvent", {
+                "type": "touchMove" if i else "touchStart",
+                "touchPoints": [{"x": x + dx * i / 10, "y": y + dy * i / 10}],
+            })
+        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    finally:
+        session.detach()
+
+
+def check_map(page):
+    page.locator("#people-search").fill("мент")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    expect(page.locator("#card .profile-head")).to_be_visible()
+    page.locator("[data-tab=in]").click()
+    page.locator("#card [data-trait]").first.click()
+    page.locator("#card [data-back]").click()
+    page.locator("#card [data-close]").click()
+    page.locator("#catalog-open").click()
+    search = page.locator(".catalog-trait-search input")
+    search.fill("кинопоказ")
+    page.locator("#card .catalog-row").first.click()
+    page.locator("[data-open-image]").click()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator(".image-viewer-controls [role=status]")).to_have_text("2 / 2")
+    page.keyboard.press("Escape")
+    page.locator("#card [data-back]").click()
+    expect(search).to_have_value("кинопоказ")
+    page.locator("#card [data-close]").click()
+    page.locator("#map-filters").click()
+    page.locator("[data-filter=friend]").click()
+    page.keyboard.press("Escape")
+    for mode in ("communities", "default", "ego", "proximity"):
+        page.locator("#layout-toggle").click()
+        page.locator("#layout-mode").select_option(mode)
+        if page.locator("#card [data-close]").is_visible():
+            page.locator("#card [data-close]").click()
+    page.locator("[data-zoom]").first.click()
+    page.locator("#graph-reset").click()
+    page.locator("#map-tab").focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#analysis-screen")).to_be_visible()
+    page.go_back()
+    expect(page.locator("#map-screen")).to_be_visible()
+    page.go_forward()
+    expect(page.locator("#analysis-screen")).to_be_visible()
+
+
+def check_tools(page):
+    page.locator(".analysis-picker").click()
+    page.locator(".analysis-event-search").fill("сказка")
+    page.locator("[data-analysis-event]:visible").first.click()
+    expect(page.locator("[data-analysis-title]")).to_contain_text("Сказка")
+    page.locator(".graph-zoom:visible button").first.click()
+    page.locator(".graph-zoom:visible button").last.click()
+
+    page.locator("#planner-tab").click()
+    page.locator("[data-planner-person]").first.check()
+    page.locator(".planner-jumps button").first.click()
+    page.locator(".graph-zoom:visible button").first.click()
+    page.locator(".planner-jumps button").last.click()
+    expect(page.locator("[data-planner-report]")).to_be_in_viewport()
+    page.locator(".planner-back button").click()
+
+    page.locator("#conflict-tab").click()
+    page.locator("[data-conflict-add-side=a]").click()
+    page.locator("[data-conflict-person-search]").fill("мент")
+    page.locator("[data-conflict-person-results] button").first.click()
+    expect(page.locator(".conflict-side-a [data-conflict-person]")).to_have_count(1)
+    page.locator(".conflict-perks-jump").click()
+    page.locator("[data-conflict-perk-search]").fill("геймер")
+    page.locator("[data-conflict-select-trait]").first.click()
+    page.locator("[data-conflict-position-side=b]").click()
+    expect(page.locator(".conflict-side-b .conflict-position-chip")).to_have_count(1)
+    page.locator("[data-conflict-reset]").click()
+    expect(page.locator(".conflict-rosters [data-conflict-person]")).to_have_count(0)
+
+
+def check_pages(page, url, touch):
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(url + "events/sober-movie-night/")
+    if touch:
+        frame = page.locator(".event-gallery-frame")
+        expect(frame).to_be_visible()
+        box = frame.bounding_box()
+        swipe(page, box["x"] + box["width"] * .85, box["y"] + box["height"] / 2, -180, 0)
+    else:
+        page.locator(".event-gallery-controls button").last.click()
+    expect(page.locator(".event-gallery-controls [role=status]")).to_have_text("2 / 2")
+    page.goto(url + "events/technotatu/")
+    page.locator(".timeline-people a").first.click()
+    expect(page.locator("#character-profile h1")).to_be_visible()
+    toggle = page.locator(".character-menu-toggle")
+    toggle.click()
+    page.locator("#character-search").fill("мент")
+    page.keyboard.press("Escape")
+    expect(toggle).to_be_focused()
+    toggle.click()
+    page.locator('.character-person[data-id="1"]').click()
+    expect(page.locator("#character-profile h1")).to_have_text("Мент")
+    assert page.locator(".character-content").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+
+
+def run(engine, url):
+    browser = engine.launch(timeout=30000)
+    try:
+        page = browser.new_page(viewport={"width": 375, "height": 812}, has_touch=True, reduced_motion="reduce")
+        page.set_default_timeout(6000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+        page.goto(url)
+        expect(page.locator("#load-state")).to_be_hidden()
+        if engine.name == "chromium":
+            overlay = page.locator(".proximity-overlay")
+            before = overlay.evaluate("el => el.style.transform")
+            swipe(page, 160, 570, 0, -250)
+            page.wait_for_function(
+                "before => document.querySelector('.proximity-overlay').style.transform !== before", arg=before
+            )
+        check_map(page)
+        check_tools(page)
+        check_layout(page)
+        check_pages(page, url, engine.name == "chromium")
+        assert not errors, errors
+        print(f"{engine.name}: OK, {len(SIZES)} viewport sizes")
+    finally:
+        browser.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--browser", choices=["chromium", "firefox", "webkit"], default="chromium")
+    args = parser.parse_args()
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=ROOT)) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as pw:
+                run(getattr(pw, args.browser), f"http://127.0.0.1:{server.server_port}/")
+        finally:
+            server.shutdown()

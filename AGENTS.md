@@ -11,8 +11,12 @@
   `bonds` симметричные. Несколько разных причин для одной пары допустимы.
 - Формула отношений: `contributions`, `applyRules`, `relation`, `clamp` в `relations.mjs`.
   Итог считается в браузере и ограничивается диапазоном −5…+5. Детали — `GRAPH.md`.
-- Интерфейс — `app.js`, `index.html`, `styles.css`; граф — `graph-view.js`,
-  `euler-layout.js`, `proximity-layout.js`; иконки — `trait-icons.js`.
+- Запуск — `app.js`, навигация — `navigation.mjs`, адаптивные панели — `workspace.js`.
+- Карта — `map-controller.mjs`, карточки — `map-cards.mjs`, каталог — `map-catalog.mjs`,
+  подписи — `relation-labels.mjs`, поиск — `people-search.mjs`.
+- Разметка — `index.html`, общие стили — `styles.css`, `workspace.css`, разделы — `styles/`.
+- Граф — `graph-view.js`, `euler-layout.js`, `proximity-layout.js`, `pyramid-layout.mjs`.
+  Кнопки масштаба дополнительных режимов — `graph-zoom.mjs`, иконки — `trait-icons.js`.
 - После изменения модулей графа выполняй `npm run build`; bundle вручную не редактируй.
 - Мобильные сектора «Близости» — `mobile-proximity-layout.mjs`;
   проверка: `node --test scripts/test_proximity_mobile.mjs`.
@@ -29,6 +33,8 @@
   `python scripts/build_event_pages.py`: `events/<id>/index.html` генерируются.
 - После правок данных запускай `python scripts/data_tool.py validate`.
   После правок CLI — `python -m unittest discover -s scripts -p "test_*.py"`.
-- UI проверяй по затронутому сценарию; локальный сервер: `npm start`.
+- Общая проверка моделей, генератора и данных — `npm test`.
+- UI проверяй по затронутому сценарию через `npm start` или `npm run test:ui`
+  (Python Playwright и Chromium, дополнительные движки описаны в `README.md`).
 - `.evil_ex-sync/` — отдельная копия проекта; не включай в обычный поиск и правки.
 - Сохраняй посторонние изменения. В ответе кратко сообщай результат и проверки.

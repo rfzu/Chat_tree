@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "scripts": {
     "build": "esbuild graph-view.js planner.js analysis.js conflict.js --bundle --minify --outdir=. --out-extension:.js=.bundle.js",
+    "test": "node --test \"scripts/test_*.mjs\" && python -m unittest discover -s scripts -p \"test_*.py\" && python scripts/data_tool.py validate",
+    "test:ui": "python scripts/check_ui.py",
     "start": "python -m http.server 8765 --bind 127.0.0.1"
   },
   "repository": {
