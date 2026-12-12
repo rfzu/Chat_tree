@@ -48,6 +48,12 @@ def swipe(page, x, y, dx, dy):
         session.detach()
 
 
+def check_cover(page, panel):
+    image = page.locator(panel + " .catalog-event-thumb").first
+    expect(image).to_be_visible()
+    assert image.bounding_box()["width"] >= page.locator(panel).bounding_box()["width"] * 0.85
+
+
 def check_map(page):
     page.locator("#people-search").fill("мент")
     page.keyboard.press("ArrowDown")
@@ -59,6 +65,7 @@ def check_map(page):
     page.locator("#card [data-close]").click()
     page.locator("#catalog-open").click()
     search = page.locator(".catalog-trait-search input")
+    check_cover(page, "#card")
     search.fill("кинопоказ")
     page.locator("#card .catalog-row").first.click()
     page.locator("[data-open-image]").click()
@@ -89,6 +96,7 @@ def check_map(page):
 
 def check_tools(page):
     page.locator(".analysis-picker").click()
+    check_cover(page, ".analysis-controls")
     page.locator(".analysis-event-search").fill("сказка")
     page.locator("[data-analysis-event]:visible").first.click()
     expect(page.locator("[data-analysis-title]")).to_contain_text("Сказка")
