@@ -25,16 +25,18 @@ function boot(data) {
   const model = createRelations(data);
   const map = mountMap(data, model);
   const screens = { investigation, planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
-  const mounted = new Set();
-  mountNavigation((name, root) => {
+  const mounted = new Map();
+  mountNavigation((name, root, detail) => {
     map.closeSearch();
     if (name === 'map') return requestAnimationFrame(map.refit);
     const screen = screens[name];
     if (!mounted.has(name)) {
-      screen.mount({ root, data, relation: model.relation, contributions: model.contributions });
+      const options = { root, data, relation: model.relation, contributions: model.contributions };
+      if (name === 'analysis') options.findCase = investigation.findCase;
+      mounted.set(name, screen.mount(options));
       arrangeWorkspace(name, root);
-      mounted.add(name);
     }
+    mounted.get(name)?.onRoute?.(detail);
     requestAnimationFrame(() => { if (!root.hidden) screen.fit?.(); });
   });
 }

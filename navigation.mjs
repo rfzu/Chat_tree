@@ -5,8 +5,12 @@ export function mountNavigation(onChange) {
   const skip = document.querySelector('.workspace-skip');
   let current = -1;
 
-  function activate(index) {
-    if (index === current) return;
+  const lastDetail = new Map();
+  let currentDetail = '';
+  function activate(index, detail = '') {
+    if (index === current && detail === currentDetail) return;
+    currentDetail = detail;
+    lastDetail.set(index, detail);
     current = index;
     tabs.forEach((tab, i) => {
       const active = i === current;
@@ -18,17 +22,22 @@ export function mountNavigation(onChange) {
     const panel = panels[current];
     panel.tabIndex = -1;
     skip.href = '#' + panel.id;
-    onChange(tabs[current].dataset.screen, panel);
+    onChange(tabs[current].dataset.screen, panel, detail);
   }
 
   function fromHash() {
-    activate(Math.max(0, tabs.findIndex(tab => tab.hash === location.hash)));
+    const match = /^#investigation\/([a-z0-9-]+)$/.exec(location.hash);
+    const hash = match ? '#investigation' : location.hash;
+    activate(Math.max(0, tabs.findIndex(tab => tab.hash === hash)), match?.[1]);
   }
 
   function open(index) {
+    if (index === current) return;
     const tab = tabs[index];
-    if (location.hash !== tab.hash) history.pushState(null, '', tab.hash);
-    activate(index);
+    const detail = lastDetail.get(index);
+    const hash = detail ? tab.hash + '/' + detail : tab.hash;
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    activate(index, detail);
   }
 
   skip.addEventListener('click', event => {

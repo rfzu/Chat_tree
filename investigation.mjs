@@ -1,6 +1,18 @@
 import { cases, levels, findCase } from './investigation-cases.mjs';
 import { confidenceLevels, createInvestigation, readTimeline } from './investigation-model.mjs';
 
+export { findCase };
+
+function relatedCases(item, data) {
+  const links = cases.filter(other => other !== item).map(other => {
+    const names = item.cast.filter(id => other.cast.includes(id))
+      .map(id => data.people.find(person => person.id === id).name);
+    if (!names.length) return '';
+    return `<li><a href="#investigation/${other.id}">${escape(other.title)}</a> · ${escape(names.join(', '))}</li>`;
+  }).join('');
+  return links ? `<section class="case-related"><h2>Другие дела со знакомыми лицами</h2><ul>${links}</ul></section>` : '';
+}
+
 function escape(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -153,7 +165,8 @@ export function mount({ root, data }) {
       <div>${result ? '' : '<span data-progress role="status"></span><small>Пунктир — пример связи. Сплошная нить — ваша улика.</small>'}
       <p data-save-warning hidden>Сохранение недоступно. Ответы останутся до перезагрузки страницы.</p></div>
       ${result ? '<button data-restart>Пройти заново</button>' : '<button data-reveal disabled>Открыть продолжение</button>'}
-    </footer>`;
+    </footer>
+    ${result ? relatedCases(item, data) : ""}`;
     const board = find('.case-board');
     redraw = () => drawThreads(board, game.answers, !game.revealed);
     for (const node of [board, ...board.querySelectorAll('article')]) observer.observe(node);
@@ -191,7 +204,7 @@ export function mount({ root, data }) {
   }
 
   root.addEventListener('change', ({ target }) => {
-    if (target.matches('[data-case]')) loadCase(findCase(target.value));
+    if (target.matches('[data-case]')) location.hash = 'investigation/' + target.value;
     if (target.matches('.case-question select')) {
       game.update(Number(target.closest('article').dataset.question), { clue: target.value || null });
       sync();
@@ -211,5 +224,10 @@ export function mount({ root, data }) {
     if (button.matches('[data-restart]')) { game.reset(); render(true); }
   });
   setLevel(level);
-  loadCase(item);
+  return {
+    onRoute(id) {
+      const next = findCase(id) || cases[0];
+      if (!steps || item !== next) loadCase(next);
+    }
+  };
 }

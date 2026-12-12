@@ -220,3 +220,20 @@
   .case-evidence { gap:14px; }
   .case-evidence .case-paper { padding-block:11px 9px; }
 }
+
+.case-start {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:0 14px;
+  color:var(--workspace-accent);
+  background:#253f40;
+  border-radius:8px;
+  font-weight:600;
+  text-decoration:none;
+}
+.case-start:hover { background:#305357; }
+.case-related { padding-top:18px; border-top:1px solid var(--border); margin-top:24px; }
+.case-related h2 { font-size:18px; margin:0 0 8px; }
+.case-related ul { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:0 30px; }
+.case-related a { display:inline-block; padding:10px 0; color:var(--workspace-accent); text-underline-offset:3px; }
