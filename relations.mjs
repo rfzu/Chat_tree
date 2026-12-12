@@ -94,5 +94,5 @@ export function createRelations(data) {
     return cache.get(key);
   }
 
-  return { byId, traitById, eventById, bondPerkById, contributions, relation };
+  return { byId, traitById, eventById, bondPerkById, contributions, relation, rulesFor };
 }

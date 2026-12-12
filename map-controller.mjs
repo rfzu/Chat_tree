@@ -1,3 +1,5 @@
+import { createCards } from './map-cards.mjs';
+import { signed } from './relation-labels.mjs';
 import { createPyramid } from './pyramid-layout.mjs';
 import { createCatalog } from './map-catalog.mjs';
 import { clamp, hasEvent, hasTrait } from './relations.mjs';
@@ -48,6 +50,11 @@ export function mountMap(data, model) {
   var view = { type: "empty" };
   var lastHighlightKey = "";
   var selectionGraphCache = {};
+  const { paintPerson, paintEvent, paintTrait, paintBondPerk, paintEmpty, closeButton, ownerRow } =
+    createCards(data, model, passes, () => {
+      if (returnView?.type === "event") return "К событию";
+      return detailFrom === "catalog" ? "К списку" : "К человеку";
+    });
   const { paintCatalog, syncCatalogExpand, setTab } = createCatalog(data, model, layoutQuery, closeButton);
   let lastProfileId = null;
   let catalogOrigin = null;
@@ -312,7 +319,6 @@ export function mountMap(data, model) {
     layoutToggle.focus();
   });
   applyLayout();
-  loadPhotos();
   document.getElementById("load-state").hidden = true;
   document.querySelectorAll(".pill[data-filter]").forEach(function (item) { item.setAttribute("aria-pressed", item.classList.contains("on") ? "true" : "false"); });
 
@@ -361,12 +367,6 @@ export function mountMap(data, model) {
       opacity: group ? (highlighted ? 1 : 0.18) : (communities || !selectedId || selected) ? 1 : 0.55,
       hidden: !!(popularOnly && popularOnly.checked && !strongCount(person) && !highlighted)
     };
-  }
-
-  function kindOf(level) {
-    if (level >= 3) return "friend";
-    if (level > 0) return "like";
-    return "conflict";
   }
 
   function passes(level) {
@@ -521,7 +521,7 @@ export function mountMap(data, model) {
     if (view.type === "trait") paintTrait(card, traitById[view.id]);
     else if (view.type === "event") paintEvent(card, eventById[view.id]);
     else if (view.type === "bond") paintBondPerk(card, bondPerkById[view.id]);
-    else if (view.type === "person") paintPerson(card, byId[view.id]);
+    else if (view.type === "person") paintPerson(card, byId[view.id], relationTab);
     else if (view.type === "catalog") paintCatalog(card);
     else paintEmpty(card);
     if (lastProfileId && (view.type === "catalog" || view.type === "person")) {
@@ -626,396 +626,6 @@ export function mountMap(data, model) {
     paint();
   }
 
-  function paintEmpty(card) {
-    var top = document.createElement("div");
-    top.className = "panel-top sheet-only";
-    top.textContent = "КАРТОЧКА";
-    var close = document.createElement("button");
-    close.type = "button";
-    close.className = "icon-btn";
-    close.setAttribute("data-dismiss", "1");
-    close.setAttribute("aria-label", "Свернуть карточку");
-    close.textContent = "×";
-    top.appendChild(close);
-    card.appendChild(top);
-    var box = document.createElement("div");
-    box.className = "empty-panel";
-    box.textContent = "Выберите человека на карте, чтобы увидеть профиль и оценки.";
-    card.appendChild(box);
-  }
-
-  function paintPerson(card, person) {
-    var top = document.createElement("div");
-    top.className = "panel-top";
-    top.appendChild(document.createTextNode("Участник"));
-    var actions = document.createElement("div");
-    actions.className = "panel-actions";
-    var expand = document.createElement("button");
-    expand.type = "button";
-    expand.className = "icon-btn expand-panel";
-    expand.setAttribute("data-expand-panel", "1");
-    expand.setAttribute("aria-expanded", document.body.classList.contains("panel-expanded") ? "true" : "false");
-    expand.setAttribute("aria-label", "Развернуть или свернуть карточку");
-    expand.textContent = "↕";
-    actions.appendChild(expand);
-    actions.appendChild(closeButton());
-    top.appendChild(actions);
-    card.appendChild(top);
-
-    var head = document.createElement("div");
-    head.className = "profile-head";
-    var avatar = document.createElement("div");
-    avatar.className = "avatar";
-    paintFace(avatar, person, false);
-    var titles = document.createElement("div");
-    var name = document.createElement("h2");
-    name.textContent = person.name;
-    titles.appendChild(name);
-    if (person.aliases && person.aliases.length) {
-      var meta = document.createElement("p");
-      meta.className = "muted";
-      meta.textContent = person.aliases.join(", ");
-      titles.appendChild(meta);
-    }
-    head.appendChild(avatar);
-    head.appendChild(titles);
-    card.appendChild(head);
-    var fullProfile = document.createElement("a");
-    fullProfile.className = "character-profile-link";
-    fullProfile.textContent = "Полная карточка";
-    fullProfile.href = "character.html?id=" + encodeURIComponent(person.id);
-    card.appendChild(fullProfile);
-
-
-    var traits = document.createElement("div");
-    traits.className = "block";
-    var traitTitle = document.createElement("h3");
-    traitTitle.textContent = "Особенности";
-    traits.appendChild(traitTitle);
-    var chips = document.createElement("div");
-    chips.className = "chips";
-    var shownTraits = person.traits;
-    if (!shownTraits.length) addText(chips, "Пока не добавлены", "empty");
-    shownTraits.forEach(function (traitId) {
-      chips.appendChild(chip(traitById[traitId].label, { "data-trait": traitId }));
-    });
-    traits.appendChild(chips);
-    card.appendChild(traits);
-
-    var events = document.createElement("div");
-    events.className = "block";
-    var eventTitle = document.createElement("h3");
-    eventTitle.textContent = "События";
-    events.appendChild(eventTitle);
-    var eventChips = document.createElement("div");
-    eventChips.className = "chips";
-    var shownEvents = person.events || [];
-    if (!shownEvents.length) addText(eventChips, "Пока не добавлены", "empty");
-    shownEvents.forEach(function (eventId) {
-      eventChips.appendChild(chip(eventById[eventId].label, { "data-event": eventId }));
-    });
-    events.appendChild(eventChips);
-    card.appendChild(events);
-
-    var bonds = data.bonds.filter(function (bond) { return bond.a === person.id || bond.b === person.id; });
-    var notes = (data.notes || []).filter(function (note) { return note.a === person.id || note.b === person.id || note.person === person.id; });
-    if (bonds.length || notes.length) {
-      var bondBlock = document.createElement("div");
-      bondBlock.className = "block";
-      var bondTitle = document.createElement("h3");
-      bondTitle.textContent = "Отношения";
-      bondBlock.appendChild(bondTitle);
-      bonds.forEach(function (bond) {
-        var otherId = bond.a === person.id ? bond.b : bond.a;
-        var row = document.createElement("p");
-        row.appendChild(personButton(otherId));
-        row.appendChild(document.createTextNode(" — "));
-        var button = document.createElement("button");
-        button.type = "button";
-        button.className = "link";
-        button.setAttribute("data-bond", bond.perkId);
-        button.textContent = bondPerkById[bond.perkId].label;
-        row.appendChild(button);
-        bondBlock.appendChild(row);
-      });
-      notes.forEach(function (note) {
-        var otherId = note.other || (note.a === person.id ? note.b : note.a);
-        var row = document.createElement("p");
-        row.appendChild(personButton(otherId));
-        row.appendChild(document.createTextNode(" — " + note.text));
-        bondBlock.appendChild(row);
-      });
-      card.appendChild(bondBlock);
-    }
-
-    var tabs = document.createElement("div");
-    tabs.className = "tabs";
-    tabs.appendChild(tabButton("Его отношение", "out"));
-    tabs.appendChild(tabButton("Отношение к нему", "in"));
-    card.appendChild(tabs);
-    var list = document.createElement("div");
-    list.className = "rel-list";
-    paintRelations(list, person, relationTab === "out");
-    card.appendChild(list);
-  }
-
-  function tabButton(text, id) {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.textContent = text;
-    button.setAttribute("data-tab", id);
-    button.setAttribute("aria-pressed", relationTab === id ? "true" : "false");
-    if (relationTab === id) button.className = "on";
-    return button;
-  }
-
-  function paintRelations(card, person, outward) {
-    var rows = [];
-    people.forEach(function (other) {
-      if (other.id === person.id) return;
-      var rel = outward ? relation(person.id, other.id) : relation(other.id, person.id);
-      if (!passes(rel.level)) return;
-      rows.push({ other: other, rel: rel });
-    });
-    rows.sort(function (a, b) { return Math.abs(b.rel.level) - Math.abs(a.rel.level) || a.other.name.localeCompare(b.other.name, "ru"); });
-    if (!rows.length) {
-      addText(card, "В этом фильтре оценок нет.", "empty");
-      return;
-    }
-    rows.forEach(function (row) {
-      var button = document.createElement("button");
-      button.type = "button";
-      button.className = "rel";
-      button.setAttribute("data-person", row.other.id);
-      var mini = document.createElement("span");
-      mini.className = "mini";
-      paintFace(mini, row.other, true);
-      var text = document.createElement("span");
-      var name = document.createElement("b");
-      name.textContent = row.other.name;
-      var kind = document.createElement("span");
-      kind.className = "kind";
-      kind.textContent = kindLabel(row.rel.level);
-      var reasons = document.createElement("small");
-      reasons.textContent = row.rel.parts.map(function (part) { return part.reason + " " + signed(part.score); }).join(" · ");
-      text.appendChild(name);
-      text.appendChild(kind);
-      text.appendChild(reasons);
-      var score = document.createElement("span");
-      score.className = "score " + kindOf(row.rel.level);
-      score.textContent = signed(row.rel.level);
-      button.appendChild(mini);
-      button.appendChild(text);
-      button.appendChild(score);
-      card.appendChild(button);
-    });
-  }
-
-  function paintTrait(card, trait) {
-    card.appendChild(panelHeader("ОСОБЕННОСТЬ"));
-    card.appendChild(backButton());
-    var title = document.createElement("div");
-    title.className = "trait-heading";
-    title.appendChild(TraitIcons.create(trait.id));
-    var heading = document.createElement("h2");
-    heading.textContent = trait.label;
-    title.appendChild(heading);
-    card.appendChild(title);
-    addText(card, trait.text);
-    addHeading(card, "Как влияет");
-    var rules = data.traitRules.filter(function (rule) {
-      var fromAlso = rule.fromAlso ? [].concat(rule.fromAlso) : [];
-      var fromAlsoLacks = rule.fromAlsoLacks ? [].concat(rule.fromAlsoLacks) : [];
-      var word = rule.toWord && trait.label && trait.label.toLowerCase().indexOf(String(rule.toWord).toLowerCase()) !== -1;
-      return rule.from === trait.id || rule.to === trait.id || fromAlso.indexOf(trait.id) !== -1 || fromAlsoLacks.indexOf(trait.id) !== -1 || rule.toAll && rule.from === trait.id || rule.fromAll && rule.to === trait.id || word;
-    });
-    var linked = data.pairs.filter(function (pair) { return pair.trait === trait.id; });
-    var told = {};
-    if (!rules.length && !linked.length) addText(card, "На репутацию черта пока не влияет.", "empty");
-    rules.forEach(function (rule) { addText(card, ruleSentence(trait, rule)); });
-    linked.forEach(function (pair) {
-      var forward = pair.from + ">" + pair.to;
-      if (told[forward]) return;
-      var back = linked.some(function (other) {
-        return other.from === pair.to && other.to === pair.from && other.score === pair.score;
-      });
-      if (back) told[pair.to + ">" + pair.from] = true;
-      told[forward] = true;
-      var sentence = back
-        ? byId[pair.from].name + " и " + byId[pair.to].name + " оценивают друг друга на " + signed(pair.score) + "."
-        : byId[pair.from].name + " оценивает " + byId[pair.to].name + " на " + signed(pair.score) + ".";
-      addText(card, sentence);
-    });
-    paintOwners(card, people.filter(function (person) { return hasTrait(person, trait.id); }));
-  }
-
-  function paintEvent(card, item) {
-    card.appendChild(panelHeader("СОБЫТИЕ"));
-    card.appendChild(backButton());
-    addHeading(card, item.label);
-    var permalink = document.createElement("a");
-    permalink.className = "event-permalink";
-    permalink.href = "events/" + encodeURIComponent(item.id) + "/";
-    permalink.textContent = "Открыть страницу события";
-    card.appendChild(permalink);
-    if (window.EventGallery.images(item).length) {
-      var figure = window.EventGallery.create(window.EventGallery.images(item), item.label, item.id);
-      figure.classList.add("event-illustration");
-      card.appendChild(figure);
-    }
-    var eventTraits = item.traits || [];
-    if (eventTraits.length) {
-      var traitBlock = document.createElement("div");
-      traitBlock.className = "block";
-      var traitTitle = document.createElement("h3");
-      traitTitle.textContent = "Особенности";
-      traitBlock.appendChild(traitTitle);
-      var traitChips = document.createElement("div");
-      traitChips.className = "chips";
-      eventTraits.forEach(function (traitId) {
-        if (traitById[traitId]) traitChips.appendChild(chip(traitById[traitId].label, { "data-trait": traitId }));
-      });
-      traitBlock.appendChild(traitChips);
-      card.appendChild(traitBlock);
-    }
-    addText(card, item.text);
-    addHeading(card, "Как влияет");
-    var rules = (data.eventRules || []).filter(function (rule) {
-      var fromAlso = rule.fromAlso ? [].concat(rule.fromAlso) : [];
-      return rule.from === item.id || rule.to === item.id || fromAlso.indexOf(item.id) !== -1 || rule.toAll && rule.from === item.id;
-    });
-    var linked = data.pairs.filter(function (pair) { return pair.event === item.id; });
-    var told = {};
-    if (!rules.length && !linked.length) addText(card, "На репутацию событие пока не влияет.", "empty");
-    rules.forEach(function (rule) { addText(card, ruleSentence(item, rule)); });
-    linked.forEach(function (pair) {
-      var forward = pair.from + ">" + pair.to;
-      if (told[forward]) return;
-      var back = linked.some(function (other) {
-        return other.from === pair.to && other.to === pair.from && other.score === pair.score;
-      });
-      if (back) told[pair.to + ">" + pair.from] = true;
-      told[forward] = true;
-      var sentence = back
-        ? byId[pair.from].name + " и " + byId[pair.to].name + " оценивают друг друга на " + signed(pair.score) + "."
-        : byId[pair.from].name + " оценивает " + byId[pair.to].name + " на " + signed(pair.score) + ".";
-      addText(card, sentence);
-    });
-    paintOwners(card, people.filter(function (person) { return hasEvent(person, item.id); }));
-  }
-
-  function paintBondPerk(card, perk) {
-    card.appendChild(backButton());
-    addHeading(card, perk.label);
-    addText(card, perk.text);
-    addHeading(card, "Как влияет");
-    addText(card, "В обе стороны " + signed(perk.score) + ".");
-    addHeading(card, "Пары");
-    data.bonds.filter(function (bond) { return bond.perkId === perk.id; }).forEach(function (bond) {
-      var row = document.createElement("p");
-      row.appendChild(personButton(bond.a));
-      row.appendChild(document.createTextNode(" и "));
-      row.appendChild(personButton(bond.b));
-      card.appendChild(row);
-    });
-  }
-
-  function panelHeader(label) {
-    var top = document.createElement("div");
-    top.className = "panel-top";
-    top.appendChild(document.createTextNode(label.charAt(0) + label.slice(1).toLocaleLowerCase("ru")));
-    var actions = document.createElement("div");
-    actions.className = "panel-actions";
-    actions.appendChild(closeButton());
-    top.appendChild(actions);
-    return top;
-  }
-
-  function closeButton() {
-    var close = document.createElement("button");
-    close.type = "button";
-    close.className = "icon-btn";
-    close.setAttribute("data-close", "1");
-    close.setAttribute("aria-label", "Закрыть");
-    close.textContent = "×";
-    return close;
-  }
-
-  function paintOwners(card, owners) {
-    addHeading(card, "У кого есть");
-    if (!owners.length) {
-      addText(card, "Ни у кого.", "empty");
-      return;
-    }
-    var list = document.createElement("div");
-    list.className = "rel-list";
-    owners.forEach(function (person) { list.appendChild(ownerRow(person)); });
-    card.appendChild(list);
-  }
-
-  function ownerRow(person) {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "rel";
-    button.setAttribute("data-person", person.id);
-    var mini = document.createElement("span");
-    mini.className = "mini";
-    paintFace(mini, person, true);
-    var text = document.createElement("span");
-    var name = document.createElement("b");
-    name.textContent = person.name;
-    text.appendChild(name);
-    button.appendChild(mini);
-    button.appendChild(text);
-    return button;
-  }
-
-  function backButton() {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "link back";
-    button.setAttribute("data-back", "1");
-    button.textContent = returnView && returnView.type === "event" ? "К событию" : detailFrom === "catalog" ? "К списку" : "К человеку";
-    return button;
-  }
-
-  function traitLabel(id) {
-    if (traitById[id]) return traitById[id].label;
-    if (eventById[id]) return eventById[id].label;
-    return id;
-  }
-
-  function ruleSentence(trait, rule) {
-    var otherId = rule.from === trait.id ? rule.to : rule.from;
-    var other = traitLabel(otherId);
-    if (rule.toAll) return "Оценивает каждого другого человека на " + signed(rule.score) + ".";
-    if (rule.fromAll) return "Каждый оценивает носителя этой черты на " + signed(rule.score) + ". Обратно это само не идёт.";
-    if (rule.toWord) {
-      if (rule.from === trait.id) return "Оценивает каждого основателя на " + signed(rule.score) + ". Обратно это само не идёт.";
-      return "Носитель черты «" + traitLabel(rule.from) + "» оценивает носителя этой черты на " + signed(rule.score) + ". Обратно это само не идёт.";
-    }
-    if (rule.fromAlso) {
-      var viewers = [rule.from].concat([].concat(rule.fromAlso));
-      var viewerText = viewers.map(function (id) { return "«" + traitLabel(id) + "»"; }).join(" и ");
-      var target = rule.to === trait.id ? "носителя этой черты" : "носителя черты «" + traitLabel(rule.to) + "»";
-      return "Носитель черт " + viewerText + " оценивает " + target + " на " + signed(rule.score) + ".";
-    }
-    if (rule.fromAlsoLacks) {
-      var missing = [].concat(rule.fromAlsoLacks).map(function (id) { return "«" + traitLabel(id) + "»"; }).join(" и ");
-      var lackedTarget = rule.to === trait.id ? "носителя этой черты" : "носителя черты «" + traitLabel(rule.to) + "»";
-      return "Носитель черты «" + traitLabel(rule.from) + "», у которого нет " + missing + ", оценивает " + lackedTarget + " на " + signed(rule.score) + ".";
-    }
-    if (rule.from === rule.to) return "Носители оценивают друг друга на " + signed(rule.score) + ".";
-    if (rule.fromLacks) return "Тот, у кого нет черты «" + traitLabel(rule.from) + "», оценивает носителя черты «" + traitLabel(rule.to) + "» на " + signed(rule.score) + ".";
-    if (rule.lacks) return "Носитель черты «" + traitLabel(rule.from) + "» оценивает того, у кого нет черты «" + other + "», на " + signed(rule.score) + ".";
-    var conditions = [];
-    if (rule.alsoHas) conditions.push("есть " + [].concat(rule.alsoHas).map(function (id) { return "«" + traitLabel(id) + "»"; }).join(" и "));
-    if (rule.alsoLacks) conditions.push("нет " + [].concat(rule.alsoLacks).map(function (id) { return "«" + traitLabel(id) + "»"; }).join(" и "));
-    var extra = conditions.length ? ", если у него " + conditions.join(" и ") + "," : "";
-    if (rule.from === trait.id) return "Оценивает носителя черты «" + other + "»" + extra + " на " + signed(rule.score) + ".";
-    return "Носитель черты «" + traitLabel(rule.from) + "» оценивает носителя этой черты" + extra + " на " + signed(rule.score) + ".";
-  }
-
   function onCardClick(event) {
     if (event.target.closest("[data-collapse-catalog]")) {
       setCatalogCollapsed(true);
@@ -1051,10 +661,6 @@ export function mountMap(data, model) {
     if (workspacePanel) {
       if (workspacePanel.dataset.workspacePanel === "catalog") showCatalog();
       else if (lastProfileId) choose(lastProfileId, false);
-      return;
-    }
-    if (event.target.closest("[data-catalog]")) {
-      showCatalog();
       return;
     }
     var catalogTabButton = event.target.closest("[data-catalog-tab]");
@@ -1103,97 +709,11 @@ export function mountMap(data, model) {
     }
   }
 
-  function personButton(id) {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "link";
-    button.setAttribute("data-person", id);
-    button.textContent = byId[id].name;
-    return button;
-  }
-
-  function chip(text, attrs) {
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "chip";
-    Object.keys(attrs).forEach(function (key) { button.setAttribute(key, attrs[key]); });
-    if (attrs["data-trait"]) button.appendChild(TraitIcons.create(attrs["data-trait"]));
-    var label = document.createElement("span");
-    label.textContent = text;
-    button.appendChild(label);
-    return button;
-  }
-
-  function addHeading(parent, text) {
-    var heading = document.createElement("h2");
-    heading.textContent = text;
-    heading.style.padding = "16px 18px 0";
-    parent.appendChild(heading);
-  }
-
-  function addText(parent, text, className) {
-    var row = document.createElement("p");
-    if (className) row.className = className;
-    row.style.padding = "0 18px";
-    row.textContent = text;
-    parent.appendChild(row);
-  }
-
-  function paintFace(el, person, useColor) {
-    if (person.photo) {
-      el.textContent = "";
-      el.style.backgroundImage = "url(\"" + person.photo + "\")";
-      el.style.backgroundSize = "cover";
-      el.style.backgroundPosition = "center";
-      return;
-    }
-    if (useColor) el.style.background = person.color;
-    el.textContent = person.initials;
-  }
-
-  function loadPhotos() {
-    people.forEach(function (person) {
-      if (!person.photo) return;
-      var image = new Image();
-      image.onload = function () {
-        person._image = image;
-        network.redraw();
-      };
-      image.src = person.photo;
-    });
-  }
-
   function initials(name) {
     var clean = name.replace(/[^\p{L}\p{N}\s]/gu, " ").trim();
     var parts = clean.split(/\s+/).filter(Boolean);
     if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
     return (parts[0] || name).slice(0, 2).toUpperCase();
-  }
-
-  function shortName(name) {
-    return name.length > 18 ? name.slice(0, 16) + "…" : name;
-  }
-
-  function kindLabel(level) {
-    var named = scaleName(level);
-    if (named) return named.charAt(0).toUpperCase() + named.slice(1);
-    if (level > 0) return "Симпатия";
-    return "Неприязнь";
-  }
-
-  function signed(value) {
-    if (value > 0) return "+" + String(value);
-    return String(value).replace("-", "−");
-  }
-
-  function scaleName(value) {
-    if (value === 5) return "любовь";
-    if (value === 4 || value === 3) return "дружба";
-    if (value === 0) return "нейтралитет";
-    if (value === -1 || value === -2) return "неприязнь";
-    if (value === -3 || value === -4) return "конфликт";
-    if (value === -5) return "враги";
-    return "";
   }
 
   return { refit, closeSearch };

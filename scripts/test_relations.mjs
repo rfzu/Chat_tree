@@ -1,3 +1,4 @@
+import { ruleSentence } from '../relation-labels.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRelations } from '../relations.mjs';
@@ -38,4 +39,11 @@ test('scopes include relevant rules and explicit pairs without unrelated bonds',
   assert.deepEqual(reasons('trait', 'y'), ['word', 'rule']);
   assert.deepEqual(reasons('event', 'party'), ['one']);
   assert.deepEqual(reasons('trait', 'x'), ['word', 'rule', 'two']);
+});
+
+test('a condition in a rule is not confused with its actual target', () => {
+  const rule = { from: 'x', to: 'y', alsoHas: 'z', alsoLacks: 'w', score: -2 };
+  const labels = { x: { label: 'X' }, y: { label: 'Y' }, z: { label: 'Z' }, w: { label: 'W' } };
+  assert.equal(ruleSentence(rule, 'trait', labels),
+    'Человек с чертой «X» оценивает человека с чертами «Y» и «Z» и без черты «W» на −2.');
 });
