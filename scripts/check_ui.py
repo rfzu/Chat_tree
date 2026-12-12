@@ -98,8 +98,6 @@ def check_map(page):
         page.locator("#layout-mode").select_option(mode)
         if page.locator("#card [data-close]").is_visible():
             page.locator("#card [data-close]").click()
-    page.locator("[data-zoom]").first.click()
-    page.locator("#graph-reset").click()
     page.locator("#map-tab").focus()
     page.keyboard.press("ArrowRight")
     expect(page.locator("#analysis-screen")).to_be_visible()
@@ -115,8 +113,6 @@ def check_tools(page):
     page.locator(".analysis-event-search").fill("сказка")
     page.locator("[data-analysis-event]:visible").first.click()
     expect(page.locator("[data-analysis-title]")).to_contain_text("Сказка")
-    page.locator(".graph-zoom:visible button").first.click()
-    page.locator(".graph-zoom:visible button").last.click()
 
     page.locator("#planner-tab").click()
     page.set_viewport_size({"width": 1366, "height": 860})
@@ -124,7 +120,6 @@ def check_tools(page):
     page.set_viewport_size({"width": 375, "height": 812})
     page.locator("[data-planner-person]").first.check()
     page.locator(".planner-jumps button").first.click()
-    page.locator(".graph-zoom:visible button").first.click()
     page.locator(".planner-jumps button").last.click()
     expect(page.locator("[data-planner-report]")).to_be_in_viewport()
     page.locator(".planner-back button").click()
@@ -187,6 +182,7 @@ def run(engine, url):
             )
         check_map(page)
         check_tools(page)
+        expect(page.locator(".map-zoom, .graph-zoom, [data-zoom], #graph-reset")).to_have_count(0)
         check_layout(page)
         check_pages(page, url, engine.name == "chromium")
         assert not errors, errors

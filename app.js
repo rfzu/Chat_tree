@@ -1,5 +1,5 @@
 import { createRelations } from './relations.mjs';
-import { mountMap } from './map-controller.mjs';
+import { mountMap } from './map-controller.mjs?v=20261212-gestures';
 import { arrangeWorkspace } from './workspace.js';
 import { mountNavigation } from './navigation.mjs';
 

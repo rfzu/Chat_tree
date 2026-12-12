@@ -1,4 +1,3 @@
-import { addZoomControls } from './graph-zoom.mjs';
 import { analysisEvents, buildEventAnalysis, explainEventPerson } from "./analysis-model.mjs";
 
 const instances = new WeakMap();
@@ -294,11 +293,6 @@ function mount({ root, data, relation, contributions }) {
     panY = 0;
     apply();
   }
-  const zoomControls = addZoomControls(scene.parentElement, factor => {
-    const box = scene.getBoundingClientRect();
-    zoomAt(factor, box.left + box.width / 2, box.top + box.height / 2);
-  }, resetZoom);
-
   function update(nextId = eventId) {
     const eventChanged = nextId !== eventId || !model;
     eventId = nextId;
@@ -441,7 +435,6 @@ function mount({ root, data, relation, contributions }) {
   const instance = { update, fit: apply, destroy() {
     observer.disconnect();
     picker.remove();
-    zoomControls.remove();
     aside.hidden = false;
     aside.removeEventListener("keydown", onOptionsKey);
     eventSearch.removeEventListener("input", filterEvents);

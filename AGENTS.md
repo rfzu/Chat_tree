@@ -16,7 +16,7 @@
   подписи — `relation-labels.mjs`, поиск — `people-search.mjs`.
 - Разметка — `index.html`, общие стили — `styles.css`, `workspace.css`, разделы — `styles/`.
 - Граф — `graph-view.js`, `euler-layout.js`, `proximity-layout.js`, `pyramid-layout.mjs`.
-  Кнопки масштаба дополнительных режимов — `graph-zoom.mjs`, иконки — `trait-icons.js`.
+  Иконки — `trait-icons.js`.
 - После изменения модулей графа выполняй `npm run build`; bundle вручную не редактируй.
 - Мобильные сектора «Близости» — `mobile-proximity-layout.mjs`;
   проверка: `node --test scripts/test_proximity_mobile.mjs`.

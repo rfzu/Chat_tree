@@ -359,7 +359,6 @@ function create(container, people, nodeOptions, relationFn) {
     fit: fitView,
     redraw() { cy.resize(); },
     getScale() { return cy.zoom(); },
-    moveTo(options) { cy.zoom({ level: options.scale, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }); },
     selectNodes(ids) { selected = ids[0]; cy.elements().unselect(); cy.getElementById(selected).select(); if (mode === "ego") layout(mode, selected); if (mode === "communities" || mode === "proximity") { cy.edges().removeStyle("opacity"); cy.getElementById(selected).connectedEdges().style("opacity", 0.7); } scheduleProximityRegions(); },
     unselectAll() { selected = null; cy.elements().unselect(); cy.nodes().removeStyle("display"); cy.edges().removeStyle("opacity"); scheduleProximityRegions(); },
     focus(id, options) { if (mode !== "ego") cy.zoom(options.scale); centerOnNode(id, options.offsetY, options.offsetX); },

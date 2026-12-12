@@ -120,12 +120,15 @@ export function mountMap(data, model) {
   });
   var layoutToggle = document.getElementById("layout-toggle");
   var layoutMenu = document.getElementById("layout-menu");
+  const clearPositions = document.getElementById("clear-positions");
   function setLayoutOpen(open) {
     layoutMenu.hidden = !open;
     layoutToggle.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) {
       setFiltersOpen(false);
-      document.getElementById("layout-mode").focus();
+      const mode = document.getElementById("layout-mode");
+      clearPositions.hidden = mode.value !== "default" || !Object.keys(readPositions() || {}).length;
+      mode.focus();
     }
   }
   layoutToggle.addEventListener("click", function () { setLayoutOpen(layoutMenu.hidden); });
@@ -229,25 +232,11 @@ export function mountMap(data, model) {
   var graphResizeObserver = new ResizeObserver(scheduleGraphResize);
   graphResizeObserver.observe(graphElement);
 
-  function resetGraphToInitial() {
-    try {
-      localStorage.removeItem("govtree-positions-v8");
-      localStorage.removeItem("govtree-positions-mobile-v6");
-    } catch (error) {}
-    saved = {};
-    arrange(saved, layoutQuery.matches);
-    var mode = document.getElementById("layout-mode").value;
-    network.setMetrics(function (id) { return metricWeight(byId[id]); });
-    network.layout(mode, selectedId);
-    paintSelection();
-    refit();
-  }
-
-  document.getElementById("graph-reset").addEventListener("click", resetGraphToInitial);
-  document.querySelectorAll("[data-zoom]").forEach(button => {
-    button.addEventListener("click", () => network.moveTo({
-      scale: Math.max(0.08, Math.min(3, network.getScale() * Number(button.dataset.zoom)))
-    }));
+  clearPositions.addEventListener("click", () => {
+    try { localStorage.removeItem(positionsKey()); } catch {}
+    applyLayout();
+    setLayoutOpen(false);
+    layoutToggle.focus();
   });
 
   function syncPageZoom() {

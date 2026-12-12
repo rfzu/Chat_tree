@@ -1,4 +1,3 @@
-import { addCanvasZoom } from './graph-zoom.mjs';
 import cytoscape from 'cytoscape';
 import { PLANNER_COLORS } from './planner-layout.mjs';
 import { plannerFallbackPhoto } from './planner-portrait.mjs';
@@ -61,7 +60,6 @@ export function createPlannerGraph({ container, data, onInspect }) {
     });
     syncRings();
   }
-  const controls = addCanvasZoom(container, cy, () => resize());
   let observedWidth = 0;
   function resize(fit = true) {
     if (!container.clientWidth || !container.clientHeight || !lastLayout) return;
@@ -107,6 +105,6 @@ export function createPlannerGraph({ container, data, onInspect }) {
       if (key !== layoutKey) { layoutKey = key; resize(); }
     },
     resize,
-    destroy() { controls.remove(); observer.disconnect(); cy.destroy(); canvas.remove(); overlay.remove(); }
+    destroy() { observer.disconnect(); cy.destroy(); canvas.remove(); overlay.remove(); }
   };
 }
