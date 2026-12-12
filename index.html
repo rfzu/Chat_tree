@@ -33,9 +33,7 @@
       <input id="people-search" type="search" placeholder="Найти человека…" autocomplete="off" aria-controls="search-results" aria-expanded="false">
       <div id="search-results" class="search-results" hidden></div>
     </div>
-    <button type="button" class="ghost" id="panel-toggle" aria-expanded="false" aria-controls="card">Карточка</button>
   </header>
-  <button type="button" class="panel-scrim" id="panel-scrim" hidden aria-label="Закрыть карточку"></button>
   <main id="map-screen" tabindex="-1" role="tabpanel" aria-labelledby="map-tab">
     <section class="map">
       <div class="map-tools">
@@ -54,7 +52,9 @@
             <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M4 5h16l-6.2 7.2V19l-3.6 1.6v-8.4L4 5z"/>
           </svg><span>Связи</span>
         </button>
-        <button type="button" class="ghost graph-reset" id="graph-reset" aria-label="Сбросить карту">Сбросить</button>
+        <button type="button" class="ghost graph-reset" id="graph-reset" aria-label="Сбросить карту" title="Сбросить карту">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>Сбросить</span>
+        </button>
         <button type="button" class="ghost catalog-open" id="catalog-open" aria-label="Особенности и события">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 7h12M8 12h12M8 17h12"/>
@@ -63,6 +63,10 @@
             <circle cx="4" cy="17" r="1.2" fill="currentColor"/>
           </svg><span>Каталог</span>
         </button>
+      </div>
+      <div class="map-zoom" role="group" aria-label="Масштаб карты">
+        <button type="button" data-zoom="1.25" aria-label="Приблизить">+</button>
+        <button type="button" data-zoom="0.8" aria-label="Отдалить">−</button>
       </div>
       <div class="pills" id="pills" role="group" aria-label="Фильтры связей">
         <button type="button" class="pill on" data-filter="all">Все связи</button>
@@ -137,7 +141,7 @@
   </dialog>
   <script src="trait-icons.js?v=20261211-gamer"></script>
   <script src="event-gallery.js?v=20261209-gallery"></script>
-  <script src="graph-view.bundle.js?v=20261210-workspace"></script>
+  <script src="graph-view.bundle.js?v=20261212-refactor"></script>
   <script src="planner.bundle.js?v=20261210-workspace"></script>
   <script src="analysis.bundle.js?v=20261210-workspace"></script>
   <script src="conflict.bundle.js?v=20261210-conflict-recommend"></script>

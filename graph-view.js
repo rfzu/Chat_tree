@@ -48,7 +48,7 @@ function create(container, people, nodeOptions, relationFn) {
         "width": 46, "height": 46, "font-size": 13, "text-max-width": 120
       }},
       { selector: "node.mobile-proximity-person", style: {
-        "width": 64, "height": 64, "font-size": 20, "font-weight": 500,
+        "width": 64, "height": 64, "font-size": 21, "font-weight": 500,
         "text-wrap": "wrap", "text-max-width": 156, "text-margin-y": 8
       }},
       { selector: "edge", style: {
@@ -182,11 +182,11 @@ function create(container, people, nodeOptions, relationFn) {
       if (!keep.contains(node)) node.style("display", "none");
     });
   }
-  function centerOnNode(id) {
+  function centerOnNode(id, offsetY = 0, offsetX = 0) {
     const position = cy.getElementById(id).position();
     cy.pan({
-      x: cy.width() / 2 - position.x * cy.zoom(),
-      y: cy.height() / 2 - position.y * cy.zoom()
+      x: cy.width() / 2 + offsetX - position.x * cy.zoom(),
+      y: cy.height() / 2 + offsetY - position.y * cy.zoom()
     });
   }
   const egoTight = 0.7;
@@ -244,8 +244,8 @@ function create(container, people, nodeOptions, relationFn) {
     }
     if (mode === "proximity") {
       if (mobileQuery.matches) {
-        cy.zoom((cy.width() - 24) / mobileProximityWidth);
-        cy.pan({ x: (cy.width() - mobileProximityWidth * cy.zoom()) / 2, y: 52 });
+        cy.zoom(Math.min(0.95, (cy.width() - 16) / mobileProximityWidth));
+        cy.pan({ x: (cy.width() - mobileProximityWidth * cy.zoom()) / 2, y: 26 });
         if (selected) centerOnNode(selected);
       } else fitViewToWidth(visible, 24, 32, 52);
       return;
@@ -362,7 +362,7 @@ function create(container, people, nodeOptions, relationFn) {
     moveTo(options) { cy.zoom({ level: options.scale, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }); },
     selectNodes(ids) { selected = ids[0]; cy.elements().unselect(); cy.getElementById(selected).select(); if (mode === "ego") layout(mode, selected); if (mode === "communities" || mode === "proximity") { cy.edges().removeStyle("opacity"); cy.getElementById(selected).connectedEdges().style("opacity", 0.7); } scheduleProximityRegions(); },
     unselectAll() { selected = null; cy.elements().unselect(); cy.nodes().removeStyle("display"); cy.edges().removeStyle("opacity"); scheduleProximityRegions(); },
-    focus(id, options) { if (mode !== "ego") cy.zoom(options.scale); centerOnNode(id); },
+    focus(id, options) { if (mode !== "ego") cy.zoom(options.scale); centerOnNode(id, options.offsetY, options.offsetX); },
     layout,
     setMetrics(metric) { cy.nodes(":childless").forEach(n => n.data("metric", metric(n.id()))); }
   };
