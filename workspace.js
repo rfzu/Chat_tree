@@ -19,14 +19,4 @@
   }
   desktop.addEventListener('change', arrange);
   arrange();
-
-  const skip = document.querySelector('.workspace-skip');
-  skip.addEventListener('click', event => {
-    const active = document.querySelector('.screen-nav [aria-selected=true]');
-    const panel = document.getElementById(active.getAttribute('aria-controls'));
-    if (!panel) return;
-    event.preventDefault();
-    panel.tabIndex = -1;
-    panel.focus({ preventScroll: true });
-  });
 })();
