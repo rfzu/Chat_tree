@@ -6,8 +6,12 @@
   <meta name="theme-color" content="#111820">
   <title>Słowiańy</title>
   <link rel="icon" type="image/png" href="images/slowiany-logo.png">
-  <link rel="stylesheet" href="styles.css?v=20261210-grouped-reasons">
-  <link rel="stylesheet" href="workspace.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=20261212-refactor">
+  <link rel="stylesheet" href="styles/map.css?v=20261212-refactor">
+  <link rel="stylesheet" href="styles/analysis.css?v=20261212-refactor">
+  <link rel="stylesheet" href="styles/planner.css?v=20261212-refactor">
+  <link rel="stylesheet" href="styles/conflict.css?v=20261212-refactor">
+  <link rel="stylesheet" href="workspace.css?v=20261212-refactor">
 </head>
 <body class="map-active">
   <a class="workspace-skip" href="#map-screen">К содержимому</a>
@@ -25,6 +29,7 @@
     <p class="count" id="count"></p>
     <div class="people-search">
       <label class="sr-only" for="people-search">Найти участника</label>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
       <input id="people-search" type="search" placeholder="Найти человека…" autocomplete="off" aria-controls="search-results" aria-expanded="false">
       <div id="search-results" class="search-results" hidden></div>
     </div>
