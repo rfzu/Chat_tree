@@ -176,7 +176,7 @@ function renderCopy(copy, model, traitsById) {
   }
 }
 
-function mount({ root, data, relation, contributions, findCase }) {
+function mount({ root, data, relation, contributions }) {
   if (instances.has(root)) return instances.get(root);
   const scene = root.querySelector("[data-analysis-scene]");
   const aside = root.querySelector("[data-analysis-controls]");
@@ -306,13 +306,6 @@ function mount({ root, data, relation, contributions, findCase }) {
     });
     renderScene(scene, model, inspectedId);
     renderMeta(meta, model);
-    if (findCase?.(eventId)) {
-      const link = document.createElement('a');
-      link.className = 'case-start';
-      link.href = '#investigation/' + eventId;
-      link.textContent = 'Начать расследование';
-      meta.append(link);
-    }
     renderCopy(copy, model, traitsById);
     const names = new Map((data.people || []).map(person => [person.id, person.name]));
     const info = explainEventPerson({ personId: inspectedId, data, eventId, relation, contributions, model });

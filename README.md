@@ -1,6 +1,6 @@
 # Słowiańy
 
-Статическая карта сообщества с каталогом, анализом событий, планировщиком встреч, моделированием конфликта и расследованиями. Для запуска нужны Node.js, npm и Python 3. Проверено на Node.js 24 и Python 3.14.
+Статическая карта сообщества с каталогом, анализом событий, планировщиком встреч, моделированием конфликта и игрой. Для запуска нужны Node.js, npm и Python 3. Проверено на Node.js 24 и Python 3.14.
 
 ## Локальный запуск
 
@@ -21,7 +21,7 @@ npm start
 | Карта | `map-controller.mjs`, `graph-view.js`, модули раскладок |
 | Панель карты | `map-catalog.mjs`, `map-cards.mjs`, `people-search.mjs`, `image-viewer.mjs` |
 | Дополнительные режимы | `analysis.js`, `planner.js`, `conflict.js` и их модели |
-| [Расследование](INVESTIGATION.md) | `investigation.mjs`, `investigation-model.mjs`, `investigation-cases.mjs`, `styles/investigation.css` |
+| Игра | `game.mjs`, `game-model.mjs`, `game-stories.mjs`, `styles/game.css` |
 | Оформление | `styles.css` для общих элементов, `workspace.css` для оболочки, `styles/` для экранов |
 | Персонажи | `character.html?id=1`, `character.js`, `character.css`, `characters/<id>.json` |
 | События | `scripts/build_event_pages.py`, `event-gallery.js`, `events/share.js`, `materials/events/` |

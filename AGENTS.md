@@ -25,8 +25,6 @@
 - Планировщик: `planner.js`, `planner-model.mjs`, `planner-layout.mjs`,
   `planner-report.mjs`, `planner-view.js`, `planner-graph.js`, `planner-portrait.mjs`;
   проверка: `node --test scripts/test_planner.mjs`, затем `npm run build`.
-- Расследование — `investigation.mjs`, `investigation-model.mjs`, `investigation-cases.mjs`.
-  Формат дел — `INVESTIGATION.md`. Проверка — `node --test scripts/test_investigation.mjs`.
 - Фото — `photos/`, иллюстрации — `images/events/`; пути хранятся в JSON.
 - Галерея события — `event-gallery.js`; массив `images: [{src, alt}]` в событии,
   `image` остаётся обложкой. После изменения галереи пересобери страницы событий.

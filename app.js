@@ -2,8 +2,7 @@ import * as game from './game.mjs';
 import { createRelations } from './relations.mjs';
 import { mountMap } from './map-controller.mjs?v=20261212-gestures';
 import { arrangeWorkspace } from './workspace.js';
-import * as investigation from './investigation.mjs';
-import { mountNavigation } from './navigation.mjs';
+import { mountNavigation } from './navigation.mjs?v=20261214-tabs';
 
 function loadError(error) {
   console.error(error);
@@ -25,19 +24,18 @@ fetch("data.json", { cache: "no-cache" }).then(function (response) {
 function boot(data) {
   const model = createRelations(data);
   const map = mountMap(data, model);
-  const screens = { game, investigation, planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
-  const mounted = new Map();
-  mountNavigation((name, root, detail) => {
+  const screens = { game, planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
+  const mounted = new Set();
+  mountNavigation((name, root) => {
     map.closeSearch();
     if (name === 'map') return requestAnimationFrame(map.refit);
     const screen = screens[name];
     if (!mounted.has(name)) {
       const options = { root, data, relation: model.relation, contributions: model.contributions };
-      if (name === 'analysis') options.findCase = investigation.findCase;
-      mounted.set(name, screen.mount(options));
+      screen.mount(options);
+      mounted.add(name);
       arrangeWorkspace(name, root);
     }
-    mounted.get(name)?.onRoute?.(detail);
     requestAnimationFrame(() => { if (!root.hidden) screen.fit?.(); });
   });
 }
