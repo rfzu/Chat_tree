@@ -1,3 +1,4 @@
+import * as game from './game.mjs';
 import { createRelations } from './relations.mjs';
 import { mountMap } from './map-controller.mjs?v=20261212-gestures';
 import { arrangeWorkspace } from './workspace.js';
@@ -24,7 +25,7 @@ fetch("data.json", { cache: "no-cache" }).then(function (response) {
 function boot(data) {
   const model = createRelations(data);
   const map = mountMap(data, model);
-  const screens = { investigation, planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
+  const screens = { game, investigation, planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
   const mounted = new Map();
   mountNavigation((name, root, detail) => {
     map.closeSearch();

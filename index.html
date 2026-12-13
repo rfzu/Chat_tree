@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles/conflict.css?v=20261212-refactor">
   <link rel="stylesheet" href="workspace.css?v=20261212-gestures">
   <link rel="stylesheet" href="styles/investigation.css?v=1">
+  <link rel="stylesheet" href="styles/game.css">
 </head>
 <body class="map-active">
   <a class="workspace-skip" href="#map-screen">К содержимому</a>
@@ -26,6 +27,7 @@
       <a id="analysis-tab" role="tab" href="#analysis" data-screen="analysis" aria-controls="analysis-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-5m5 5V6m5 10V9"/></svg><span>Анализ</span></a>
       <a id="planner-tab" role="tab" aria-label="Планировщик" href="#planner" data-screen="planner" aria-controls="planner-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 4h2m3 0h2"/></svg><span class="nav-wide">Планировщик</span><span class="nav-short" aria-hidden="true">План</span></a>
       <a id="conflict-tab" role="tab" href="#conflict" data-screen="conflict" aria-controls="conflict-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span>Конфликт</span></a>
+      <a id="game-tab" role="tab" href="#game" data-screen="game" aria-controls="game-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 11H5zM5 21h14"/></svg><span>Игра</span></a>
       <a id="investigation-tab" role="tab" aria-label="Расследование" href="#investigation" data-screen="investigation" aria-controls="investigation-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6M7 10l3-3 3 2"/></svg><span class="nav-wide">Расследование</span><span class="nav-short" aria-hidden="true">Дела</span></a>
     </nav>
     <p class="count" id="count"></p>
@@ -123,6 +125,7 @@
       <div id="planner-report-panel" data-desktop-planner-report></div>
     </aside>
   </section>
+  <section id="game-screen" role="tabpanel" aria-labelledby="game-tab" hidden></section>
   <section id="investigation-screen" role="tabpanel" aria-labelledby="investigation-tab" hidden></section>
   <section id="conflict-screen" class="conflict-screen" role="tabpanel" aria-labelledby="conflict-tab" hidden>
     <main class="conflict-main"><h1>Конфликт</h1><div data-conflict-map></div></main>
@@ -143,6 +146,6 @@
   <script src="planner.bundle.js?v=20261212-gestures"></script>
   <script src="analysis.bundle.js?v=20261212-cases"></script>
   <script src="conflict.bundle.js?v=20261210-conflict-recommend&amp;ui=3"></script>
-  <script type="module" src="app.js?v=20261212-cases"></script>
+  <script type="module" src="app.js?v=20261214-game"></script>
 </body>
 </html>
