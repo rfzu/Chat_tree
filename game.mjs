@@ -40,7 +40,7 @@ export function mount({ root, data, relation }) {
   function stats(s) {
     return `<div class="g-stats">${[['Союзники','friends',s.friends.length],['Авторитет','power',s.power],
       ['Стресс','stress',s.stress],[heroes[s.id].item,'weird',s.weird]].map(([label,k,value]) =>
-      `<div><span>${label}</span> <b>${value} / ${limits[k]}</b><progress aria-label="${label}" value="${Math.min(value,limits[k])}" max="${limits[k]}"></progress></div>`).join('')}</div>`;
+      `<div><span>${label}</span> <b>${value >= limits[k] && k !== 'stress' ? value + ' ✓' : value + ' / ' + limits[k]}</b><progress aria-label="${label}" value="${Math.min(value,limits[k])}" max="${limits[k]}"></progress></div>`).join('')}</div>`;
   }
 
   function outcome(c, s) {
@@ -68,7 +68,7 @@ export function mount({ root, data, relation }) {
       </main>
       <aside><div class="g-player">${portrait(s.id)}<div><h2>${h.name}</h2><i>${h.goal}</i></div></div>
         ${stats(s)}
-        <details open><summary>Как победить</summary><p>${rules} Договориться можно при отношении от +2 после выбора. Три странных решения откроют особый финал.</p></details>
+        <details open><summary>Как победить</summary><p>${rules} Первый вариант даёт союзника, если отношение вырастет до +2 или выше. Три странных решения откроют особый финал.</p></details>
         ${s.friends.length ? '<h3>Вас поддерживают</h3>' + s.friends.map(id =>
           `<div class="g-ally">${portrait(id)}${escape(people[id].name)} <b>${score(s.links[id])}</b></div>`).join('') : ''}
         <button data-menu>Выбор героя</button>

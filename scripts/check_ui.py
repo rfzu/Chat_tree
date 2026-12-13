@@ -28,7 +28,7 @@ def check_guest_panel(page):
 def check_layout(page):
     for width, height in SIZES:
         page.set_viewport_size({"width": width, "height": height})
-        for screen in ("map", "analysis", "planner", "conflict", "investigation"):
+        for screen in ("map", "analysis", "planner", "conflict", "game", "investigation"):
             tab = page.locator(f"#{screen}-tab")
             tab.click()
             expect(tab).to_have_attribute("aria-selected", "true")
@@ -189,6 +189,30 @@ def check_investigation(page, url):
     expect(page.locator("#map-screen")).to_be_visible()
 
 
+def check_game(page, url):
+    page.goto(url + "#game")
+    game = page.locator("#game-screen")
+    for hero, width, answer, ending in [
+        ("2", 320, 0, "Ключи от всех квартир"),
+        ("35", 1366, 1, "Старший по подходам"),
+    ]:
+        page.set_viewport_size({"width": width, "height": 768})
+        game.locator(f'[data-hero="{hero}"]').click()
+        for turn in range(7):
+            expect(game.locator(".g-scene span")).to_have_text(f"Ход {turn + 1} из 7")
+            if turn == 2:
+                scene = game.locator(".g-story").inner_text()
+                page.reload()
+                expect(game.locator(".g-story")).to_be_visible()
+                assert scene == game.locator(".g-story").inner_text()
+            assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
+            game.locator(f'[data-move="{answer}"]').click()
+        expect(game.locator("h1")).to_have_text(ending)
+        expect(game.locator("li")).to_have_count(7)
+        assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
+        game.locator("[data-menu]").click()
+
+
 def check_pages(page, url, touch):
     page.set_viewport_size({"width": 320, "height": 568})
     page.goto(url + "events/sober-movie-night/")
@@ -237,6 +261,7 @@ def run(engine, url):
         expect(page.locator(".map-zoom, .graph-zoom, [data-zoom], #graph-reset")).to_have_count(0)
         check_layout(page)
         check_investigation(page, url)
+        check_game(page, url)
         check_pages(page, url, engine.name == "chromium")
         assert not errors, errors
         print(f"{engine.name}: OK, {len(SIZES)} viewport sizes")
