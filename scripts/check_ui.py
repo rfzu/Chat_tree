@@ -147,17 +147,18 @@ def check_game(page, url):
     ]:
         page.set_viewport_size({"width": width, "height": 768})
         game.locator(f'[data-hero="{hero}"]').click()
-        for turn in range(7):
-            expect(game.locator(".g-scene span")).to_have_text(f"Ход {turn + 1} из 7")
-            if turn == 2:
+        for turn in range(9):
+            expect(game.locator(".g-scene span")).to_have_text(f"Ход {turn + 1} из 9")
+            if turn in (2, 6):
                 scene = game.locator(".g-story").inner_text()
                 page.reload()
                 expect(game.locator(".g-story")).to_be_visible()
                 assert scene == game.locator(".g-story").inner_text()
+                expect(game.locator(".g-perk")).to_have_count(1 if turn == 2 else 2)
             assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
             game.locator(f'[data-move="{answer}"]').click()
         expect(game.locator("h1")).to_have_text(ending)
-        expect(game.locator("li")).to_have_count(7)
+        expect(game.locator("li")).to_have_count(9)
         assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
         game.locator("[data-menu]").click()
 

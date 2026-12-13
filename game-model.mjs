@@ -2,7 +2,13 @@ import { clamp } from './relations.mjs';
 import { heroes } from './game-stories.mjs';
 
 export const limits = { friends: 3, power: 8, stress: 8, weird: 3 };
-export const rounds = 7;
+export const rounds = 9;
+const effects = {
+  bond: 'Договориться даёт +3 к отношению вместо +2',
+  power: 'Приказ даёт +3 авторитета вместо +2',
+  joke: 'Странный выбор даёт +1 стресса вместо +2',
+  order: 'Приказы больше не повышают стресс'
+};
 
 const rumors = [
   ['Непрочитанные', '«Сейчас скину 87 голосовых. Там коротко». На экране появляется восемьдесят восьмое.',
@@ -36,7 +42,12 @@ function encounter(data, state, random) {
 function scene(data, state, random) {
   const hero = heroes[state.id];
   const step = state.log.length;
-  if (step === rounds - 1) {
+  const lesson = state.rounds === rounds && ({ 1: hero.lessons[0], 5: hero.lessons[1] })[step];
+  if (lesson) {
+    return { ...lesson, choices: lesson.choices.map(([label, name, effect]) =>
+      ({ label, perk: { name, effect, description: effects[effect] } })) };
+  }
+  if (step === state.rounds - 1) {
     return { title: 'Великий сход', event: hero.cover, text: hero.ballot, choices: [
       { label: 'Позвать союзников', route: 'friends' },
       { label: 'Потребовать корону', route: 'power' },
@@ -45,23 +56,25 @@ function scene(data, state, random) {
   }
   const fork = state.friends.length >= 2 ? 0 : 1;
   const fixed = [...hero.opening, null, hero.fork[fork], null, hero.last];
-  const [event, title, who, text, bond, order, joke] = fixed[step] ?? encounter(data, state, random);
+  const [event, title, who, text, bond, order, joke] = fixed[step - state.perks.length] ?? encounter(data, state, random);
+  const has = effect => state.perks.some(p => p.effect === effect);
   const before = state.links[who];
   return { event, title, who, text, before, choices: [
-    { label: bond, after: clamp(before + 2), stress: -1, power: 0, weird: 0 },
-    { label: order, after: clamp(before - 1), stress: 1, power: 2, weird: 0 },
-    { label: joke, after: before, stress: 2, power: 0, weird: 1 }
+    { label: bond, after: clamp(before + (has('bond') ? 3 : 2)), stress: -1, power: 0, weird: 0 },
+    { label: order, after: clamp(before - 1), stress: has('order') ? 0 : 1, power: has('power') ? 3 : 2, weird: 0 },
+    { label: joke, after: before, stress: has('joke') ? 1 : 2, power: 0, weird: 1 }
   ] };
 }
 
 // Запоминаем только зерно и номера ответов. Повторяем встречи после перезагрузки.
-export function play(data, relation, { id, seed, moves }) {
+export function play(data, relation, { id, seed, moves, legacy = false }) {
   if (!Object.hasOwn(heroes, id) || typeof id !== 'string' || !Number.isInteger(seed) ||
       !Array.isArray(moves) || moves.length > rounds) throw Error('Неверная партия');
   let n = seed;
   const random = () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296);
   const links = Object.fromEntries(data.people.map(p => [p.id, relation(p.id, id).level]));
-  const state = { id, links, log: [], friends: [], power: 0, stress: 0, weird: 0 };
+  const state = { id, links, log: [], friends: [], power: 0, stress: 0, weird: 0,
+    rounds: legacy ? 7 : rounds, perks: [] };
   for (let turn = 0; ; turn++) {
     const current = scene(data, state, random);
     if (turn === moves.length) return { ...state, current };
@@ -69,7 +82,9 @@ export function play(data, relation, { id, seed, moves }) {
     const choice = current.choices[index];
     if (!Number.isInteger(index) || !choice) throw Error('Неверный выбор');
     const { who } = current;
-    if (choice.route) {
+    if (choice.perk) {
+      state.perks.push(choice.perk);
+    } else if (choice.route) {
       const key = choice.route;
       const score = key === 'friends' ? state.friends.length : state[key];
       state.end = score >= limits[key] ? key : 'miss';

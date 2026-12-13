@@ -15,7 +15,11 @@ export function mount({ root, data, relation }) {
   let save, state, unavailable = false;
   try {
     save = JSON.parse(localStorage.getItem(key));
-    if (save) state = play(data, relation, save);
+    if (save) {
+      // В старых сохранениях нет двух ходов выбора перков.
+      save.legacy ??= true;
+      state = play(data, relation, save);
+    }
   } catch { save = null; }
 
   function show(content) {
@@ -29,7 +33,7 @@ export function mount({ root, data, relation }) {
 
   function menu() {
     show(`<div class="g-menu">${crown}<h1 tabindex="-1">Кому достанется корона?</h1>
-      <p>Выберите героя и возглавьте славян за семь ходов.</p>
+      <p>Выберите героя, получите два перка и возглавьте славян за ${rounds} ходов.</p>
       ${state ? '<button data-back>' + (state.end ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + heroes[state.id].name + '</button>' : ''}
       <div class="g-cast">${Object.entries(heroes).map(([id,h]) =>
         `<button data-hero="${id}"><img class="g-cover" src="${images[h.cover]}" alt="">
@@ -44,13 +48,14 @@ export function mount({ root, data, relation }) {
   }
 
   function outcome(c, s) {
+    if (c.perk) return '✦ ' + c.perk.name + ' · ' + c.perk.description;
     if (c.route) {
       if (c.route === 'weird') return '???';
       const count = c.route === 'friends' ? s.friends.length : s.power;
       return count >= limits[c.route] ? 'Поддержки хватает' : 'Не хватит поддержки';
     }
-    if (c.power) return 'Авторитет +2 · Стресс +1 · Отношение ' + score(c.after);
-    if (c.weird) return heroes[s.id].item + ' +1 · Стресс +2';
+    if (c.power) return 'Авторитет +' + c.power + ' · Стресс +' + c.stress + ' · Отношение ' + score(c.after);
+    if (c.weird) return heroes[s.id].item + ' +1 · Стресс +' + c.stress;
     return (c.after >= 2 ? 'Союзник +1' : 'Без союза') + ' · Отношение ' + score(c.after) + (s.stress ? ' · Стресс −1' : '');
   }
 
@@ -59,15 +64,17 @@ export function mount({ root, data, relation }) {
 
     show(`<div class="g-board">
       <main>
-        <div class="g-scene"><img src="${images[q.event]}" alt=""><span>Ход ${s.log.length + 1} из ${rounds}</span></div>
+        <div class="g-scene"><img src="${images[q.event]}" alt=""><span>Ход ${s.log.length + 1} из ${s.rounds}</span></div>
         <div class="g-story"><h1 tabindex="-1">${escape(q.title)}</h1>
         <p>${escape(q.text)}</p>
+        ${q.choices[0].perk ? '<h3>Выберите перк до конца партии</h3>' : ''}
         ${q.who ? `<div class="g-speaker">${portrait(q.who)} ${escape(people[q.who].name)} · отношение к вам ${score(q.before)}</div>` : ''}
         ${q.choices.map((c,i) => `<button data-move="${i}"><span>${escape(c.label)}</span><small>${outcome(c,s)}</small></button>`).join('')}
         </div>
       </main>
       <aside><div class="g-player">${portrait(s.id)}<div><h2>${h.name}</h2><i>${h.goal}</i></div></div>
         ${stats(s)}
+        ${s.perks.map(p => `<details class="g-perk" open><summary>✦ ${p.name}</summary><p>${p.description}</p></details>`).join('')}
         <details open><summary>Как победить</summary><p>${rules} Первый вариант даёт союзника, если отношение вырастет до +2 или выше. Три странных решения откроют особый финал.</p></details>
         ${s.friends.length ? '<h3>Вас поддерживают</h3>' + s.friends.map(id =>
           `<div class="g-ally">${portrait(id)}${escape(people[id].name)} <b>${score(s.links[id])}</b></div>`).join('') : ''}
@@ -83,7 +90,7 @@ export function mount({ root, data, relation }) {
         <h1 tabindex="-1">${title}</h1><p>${epilogue}</p></header>
         <h2>Жизненный путь · ${h.name}</h2>${stats(s)}
         <ol>${s.log.map(q => `<li><img src="${images[q.event]}" alt=""><div><h3>${escape(q.title)}</h3>
-          ${escape(q.choice.label)}<small>${q.who ? escape(people[q.who].name) + ' ' + score(q.before) + ' → ' + score(q.choice.after) +
+          ${escape(q.choice.label)}<small>${q.choice.perk ? outcome(q.choice, s) : q.who ? escape(people[q.who].name) + ' ' + score(q.before) + ' → ' + score(q.choice.after) +
             ' · Союзники ' + q.votes + ' · Авторитет ' + q.power + ' · Стресс ' + q.stress : endings[s.end]}</small></div></li>`).join('')}</ol>
         <button data-menu>Сыграть снова</button></main>`);
   }
@@ -100,7 +107,7 @@ export function mount({ root, data, relation }) {
     const { hero, move, menu: choose, back } = button.dataset;
     if (choose !== undefined) return menu();
     if (back !== undefined) return render();
-    if (hero) save = { id: hero, moves: [], seed: Math.floor(Math.random() * 2 ** 32) };
+    if (hero) save = { id: hero, legacy: false, moves: [], seed: Math.floor(Math.random() * 2 ** 32) };
     else if (move !== undefined) save.moves.push(Number(move));
     else return;
     state = play(data, relation, save);

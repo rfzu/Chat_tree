@@ -33,21 +33,37 @@ for (const id of Object.keys(heroes)) {
     assert.deepEqual(ends, new Set(['stress','friends','power','miss','weird']));
     assert.deepEqual(ends, new Set(Object.keys(heroes[id].ends)));
     assert.equal(JSON.stringify(data), original);
-    assert.equal(run([0,0,0,0,0,0,0]).end, 'friends');
-    assert.equal(run([1,1,1,1,1,1,1]).end, 'power');
-    assert.equal(run([2,2,2,0,0,0,2]).end, 'weird');
-    assert.equal(run([2,2,2,2]).end, 'stress');
-    assert.equal(run([0,0,0,0,0,0,1]).end, 'miss');
-    assert.notEqual(run([0,0,0]).current.title, run([1,1,1]).current.title);
+    assert.equal(run(Array(rounds).fill(0)).end, 'friends');
+    assert.equal(run(Array(rounds).fill(1)).end, 'power');
+    assert.equal(run([2,0,2,2,0,0,0,0,2]).end, 'weird');
+    assert.equal(run([2,0,2,2,2]).end, 'stress');
+    assert.equal(run([0,0,0,0,0,0,0,0,1]).end, 'miss');
+    assert.notEqual(run([0,0,0,0]).current.title, run([1,1,1,1]).current.title);
+  });
+  test(heroes[id].name + ' — перки и старые сохранения', () => {
+    const friendly = run([0,0,0,0,0,0]);
+    const boss = run([0,1,0,0,0,1]);
+    assert.deepEqual(friendly.perks.map(p => p.effect), ['bond','joke']);
+    assert.deepEqual(boss.perks.map(p => p.effect), ['power','order']);
+    assert.equal(friendly.current.choices[2].stress, 1);
+    assert.equal(boss.current.choices[1].stress, 0);
+    assert.equal(boss.current.choices[1].power, 3);
+    const ally = friendly.current;
+    assert.equal(ally.choices[0].after, Math.min(5, ally.before + 3));
+    assert.equal(run([0,1,1,1,1,1,0,0,1]).end, 'power');
+    assert.equal(run([0,0,1,1,1,1,0,0,1]).end, 'miss');
+    const old = play(data, relation, { id, seed: 42, moves: Array(7).fill(0), legacy: true });
+    assert.equal(old.end, 'friends');
+    assert.equal(old.perks.length, 0);
   });
   test(heroes[id].name + ' — генератор встреч и повтор партии', () => {
     const guests = new Set();
     for (let seed = 1; seed <= 120; seed++) {
-      const moves = [1,0,1,0];
+      const moves = [1,0,1,0,1,0];
       const state = run(moves, seed);
       assert.deepEqual(state, run(moves, seed));
-      assert.notEqual(state.log[2].who, state.current.who);
-      assert.notEqual(state.log[2].title, state.current.title);
+      assert.notEqual(state.log[3].who, state.current.who);
+      assert.notEqual(state.log[3].title, state.current.title);
       guests.add(state.current.who);
     }
     assert.ok(guests.size > 2);
