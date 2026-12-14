@@ -174,8 +174,10 @@ def check_game(page, url):
 def check_kings(page):
     game = page.locator("#game-screen")
     page.set_viewport_size({"width": 375, "height": 812})
+    game.locator("[data-sk-open] img").evaluate("img => img.decode()")
     game.locator("[data-sk-open]").click()
     expect(game.locator("[data-sk-hero]")).to_have_count(3)
+    game.locator("[data-sk-hero] img").evaluate_all("imgs => Promise.all(imgs.map(img => img.decode()))")
     expect(game.locator("h1")).to_have_text("Великий раскол славян")
     for hero in ("59", "7"):
         game.locator(f'[data-sk-hero="{hero}"]').click()
@@ -223,6 +225,7 @@ def check_kings(page):
         game.locator('[data-sk="motion-1"]').click()
         game.locator('[data-sk="resolve"]').click()
     expect(game.locator(".sk-log li")).to_have_count(6)
+    game.locator(".sk-epilogue").evaluate("img => img.decode()")
     game.locator(".sk-log summary").first.click()
     expect(game.locator(".sk-log li").first).to_contain_text("Попросить Лину сверить")
     assert game.evaluate("el => el.scrollWidth <= el.clientWidth")

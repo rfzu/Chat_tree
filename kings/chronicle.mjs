@@ -49,7 +49,7 @@ export function finale(s,{images,world,portrait}) {
   const vote=election(world,s);
   const ending=s.end==='elected' && s.independent ? 'sole' : s.end;
   const [heading,epilogue,alt]=path(s)[ending];
-  const art=alt ? `<img class="sk-epilogue" src="images/game/schism/${leaders[s.hero].art}-${ending}.jpg" alt="${alt}">` : '';
+  const art=`images/game/schism/${leaders[s.hero].art}-${ending}.jpg`;
   const body={
     lost:vote.forPlayer===vote.against ? 'Ничья на первом месте. Победить можно только с перевесом хотя бы в один голос.' :
       vote.ahead.length===1 ? 'Больше всех голосов получает '+names[vote.ahead[0]]+'.' :
@@ -58,8 +58,8 @@ export function finale(s,{images,world,portrait}) {
     stress:'На неделе №'+s.week+' стресс достиг предела. Вы выбываете из борьбы.'
   };
   return `<main class="g-end sk-end">
-    ${art}
-    <header>${art ? '' : `<img class="g-cover" src="${images[s.log.at(-1).image]}" alt="">${portrait(s.hero)}`}
+    <img class="sk-epilogue" src="${art}" width="1881" height="836" alt="${alt}">
+    <header>
       <small>${names[s.hero]} · ${titles[s.end]}${['elected','recognized'].includes(s.end)?' · '+title:''}</small>
       <h1 tabindex="-1">${heading}</h1><p>${epilogue}</p>${body[s.end]?`<p>${body[s.end]}</p>`:''}
     </header>

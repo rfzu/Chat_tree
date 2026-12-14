@@ -306,11 +306,10 @@ test('У каждого кандидата достижимы пять личн�
       assert.equal(s.independent,end==='sole');
       const html=renderSeason(s,{images,world:w,portrait:()=>''});
       assert.doesNotMatch(html,/undefined|NaN|Битва за пятницу/);
-      const artwork=html.match(/<img class="sk-epilogue" src="([^"]+)" alt="([^"]+)"/);
-      if (artwork) {
-        assert.equal(artwork[1],`images/game/schism/${leaders[id].art}-${end}.jpg`);
-        assert.equal(readFileSync(new URL('../'+artwork[1],import.meta.url)).readUInt16BE(),0xffd8);
-      }
+      const artwork=html.match(/<img class="sk-epilogue" src="([^"]+)"[^>]* alt="([^"]+)"/);
+      assert.ok(artwork,`Нет иллюстрации для ${id} · ${end}`);
+      assert.equal(artwork[1],`images/game/schism/${leaders[id].art}-${end}.jpg`);
+      assert.equal(readFileSync(new URL('../'+artwork[1],import.meta.url)).readUInt16BE(),0xffd8);
       assert.equal(html.match(/<li>/g).length,s.week);
       headings.add(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1]);
       if (['elected','recognized'].includes(s.end))
