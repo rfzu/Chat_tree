@@ -57,7 +57,8 @@ export function options(s,w) {
   list.push(...personalOptions(w,s),...politicalOptions(w,s,q));
   const estimate = outcome(s);
   const broken = debt(s)?.due===s.week;
-  const overdue = (broken ? ' Нарушение обещания, стресс +2.' : '') +
+  const split = estimate.kind==='cancel' && s.log.filter(e=>e.kind==='cancel').length===2;
+  const overdue = (split ? ' Третья отмена приведёт к расколу.' : '') + (broken ? ' Нарушение обещания, стресс +2.' : '') +
     (s.stress+(broken?2:0)>=stressLimit ? ' Предел стресса. Сезон закончится.' : '');
   list.push({id:'resolve',cost:'finish',label:s.week===weeks?'Подвести итоги раскола':'Завершить неделю',hint:{
     cancel:'Встреча сорвётся.', split:'Каждая сторона соберётся отдельно.', together:'Общая встреча.'

@@ -109,6 +109,12 @@ export function mount({ root, data, relation }) {
     if (choose !== undefined) return menu();
     if (back !== undefined) return render();
     if ('skOpen' in button.dataset) return show(selectHero(portrait, images));
+    if ('skJump' in button.dataset) {
+      const decisions = root.querySelector('.sk-decisions');
+      decisions.focus({ preventScroll:true });
+      decisions.scrollIntoView({ block:'start' });
+      return;
+    }
     if (button.dataset.skPanel) {
       panel = button.dataset.skPanel;
       return render();

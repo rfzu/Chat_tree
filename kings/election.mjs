@@ -3,8 +3,8 @@ import { candidates, names, rivals } from './stories.mjs';
 import { opinion, guests } from './social.mjs';
 
 export const titles = {
-  elected:'Выборы выиграны', recognized:'Совет трёх', lost:'Чужое имя в закрепе',
-  split:'Три приглашения', stress:'Выйти из сети'
+  elected:'Выборы выиграны', recognized:'Победа через совет', lost:'Выборы проиграны',
+  split:'Раскол', stress:'Поражение от стресса'
 };
 
 function voters(w,trait) {

@@ -10,11 +10,19 @@ import { createWorld, roster, socialOptions } from '../kings/social.mjs';
 const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url)));
 const original = JSON.stringify(data);
 const w = createWorld(data,createRelations(data).relation);
+const independent = {
+  '18':[['role-ally','pay','deal'],['role-host','pay','sponsor'],['declare','errand','motion-1'],
+    ['role-ally','pay','motion-1'],['errand','support','motion-2'],['errand','support','motion-2']],
+  '59':[['petition','errand'],['petition','errand']],
+  '7':[['recruit','errand'],['recruit','errand']]
+};
 const policies = {
   minimal: () => ['errand'],
   community: s => ['trust','unite','errand','accept',s.hero==='59'?'petition':'recruit'],
   campaign: s => s.week===1 ? ['pay','prepare','deal'] :
     ['errand',s.week%2 ? 'motion-2' : 'motion-1','support','ask'],
+  independent: s => independent[s.hero][s.week-1] ||
+    (s.week===3 ? ['declare','pay','prepare'] : ['errand','support','motion-1']),
   mixed: () => null
 };
 
@@ -61,6 +69,7 @@ for (const hero of Object.keys(leaders)) {
         if (report.kind==='cancel') row.canceled++;
         assert.ok(s.week<=weeks);
       }
+      if (mode==='independent') assert.ok(s.independent);
       row[s.end]++;
     }
     summary.push(row);
@@ -70,5 +79,6 @@ console.table(summary);
 assert.equal(JSON.stringify(data),original);
 assert.ok(summary.every(r=>!r.repeated && !r.empty));
 assert.ok(summary.filter(r=>r.mode==='minimal').every(r=>!r.elected && !r.recognized));
-assert.ok(summary.filter(r=>r.mode==='community').every(r=>r.recognized));
-assert.ok(summary.filter(r=>r.mode==='campaign').every(r=>r.elected));
+assert.ok(summary.filter(r=>r.mode==='community').every(r=>r.recognized===12));
+assert.ok(summary.filter(r=>r.mode==='campaign').every(r=>r.elected>0));
+assert.ok(summary.filter(r=>r.mode==='independent').every(r=>r.elected>0));

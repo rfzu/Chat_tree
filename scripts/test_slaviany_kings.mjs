@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRelations } from '../relations.mjs';
 import { createWorld, preference, invitation, connection, guests } from '../kings/social.mjs';
 import { candidates, rivals } from '../kings/stories.mjs';
+import { renderSeason } from '../kings/view.mjs';
 import { election, result } from '../kings/election.mjs';
 import { heard } from '../kings/memory.mjs';
 import { test } from 'node:test';
@@ -111,21 +112,23 @@ test('Одно место в совете, поручения и договор 
   assert.throws(()=>run(...talks,'accept'));
 });
 
-
-
 const season = (...weeks) => weeks.flatMap((week,i)=>[...(i ? ['next'] : []),...week,'resolve']);
 const errand = ['errand'];
 const personalMoves = {18:[[],[]],59:[['petition'],['petition']],7:[['recruit-63'],['recruit-4']]};
 const joint = id => [['unite','errand',...personalMoves[id][0]],['errand','accept',...personalMoves[id][1]],['trust'],errand,errand,errand];
 const endorsements = {18:[4,5,24,28,29,57],59:[4,5,28,29,35,57],7:[2,4,17,24,28,29]};
 
+function campaignFor(id) {
+  const votes=endorsements[id].map(i=>'support:'+i);
+  return [['pay','prepare','deal'],['errand',...votes.slice(0,2)],
+    ...votes.slice(2).map((a,i)=>['errand',a,i===3 || (id==='18' && i===2) ? 'motion-2':'motion-1'])];
+}
+
 test('Выборы, самостоятельный общий совет и поражение для каждого героя', () => {
   const snapshot = JSON.stringify(data);
   for (const id of candidates) {
     const play = weeks=>replay(w,id,17,season(...weeks));
-    const votes=endorsements[id].map(i=>'support:'+i);
-    const ballot=[['pay','prepare','deal'],['errand',...votes.slice(0,2)],
-      ...votes.slice(2).map((a,i)=>['errand',a,i===3 || (id==='18' && i===2) ? 'motion-2':'motion-1'])];
+    const ballot=campaignFor(id);
     const win = play(ballot);
     assert.equal(win.end,'elected');
     assert.equal(play(joint(id)).end,'recognized');
@@ -282,4 +285,32 @@ test('Личное сообщение зависит от героя и прош
   const c=run('errand','resolve','next');
   assert.equal(new Set([a,b,c].map(s=>s.message[1])).size,3);
   assert.deepEqual(b.log[0].message,run().message);
+});
+
+test('У каждого кандидата достижимы пять личных финалов с иллюстрированной летописью', () => {
+  const images=Object.fromEntries(data.events.map(e=>[e.id,e.image]));
+  const headings=new Set();
+  for (const id of candidates) {
+    const sole = id==='18' ?
+      [['role-ally','pay','deal'],['role-host','pay','sponsor'],['declare','errand','motion-1'],
+        ['role-ally','pay','motion-1'],['errand','support:4','motion-2'],['errand','support:5','motion-2']] :
+      [...personalMoves[id].map(a=>[...a,'errand']),['declare','pay','prepare'],
+        ...(id==='7'?[2,4,60]:[4,28,29]).map(i=>['errand','support:'+i,'motion-1'])];
+    const routes={
+      sole, recognized:joint(id), elected:campaignFor(id), lost:Array(6).fill(errand),
+      split:Array(6).fill([]), stress:Array(id==='7'?3:6).fill(['sponsor','errand'])
+    };
+    for (const [end,route] of Object.entries(routes)) {
+      const s=replay(w,id,17,season(...route));
+      assert.equal(s.end,end==='sole'?'elected':end);
+      assert.equal(s.independent,end==='sole');
+      const html=renderSeason(s,{images,world:w,portrait:()=>''});
+      assert.doesNotMatch(html,/undefined|NaN|Битва за пятницу/);
+      assert.equal(html.match(/<li>/g).length,s.week);
+      headings.add(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1]);
+      if (['elected','recognized'].includes(s.end))
+        assert.ok(html.includes(id==='7'?'Главная славянка':'Главный славянин'));
+    }
+  }
+  assert.equal(headings.size,18);
 });
