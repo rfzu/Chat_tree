@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRelations } from '../relations.mjs';
 import { play } from '../game-model.mjs';
-import { gothKing, acts, endings, paths, breakingPoint } from '../game-goths.mjs';
+import { gothKing, acts, endings, failedConcert, paths, breakingPoint } from '../game-goths.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url)));
 const original = JSON.stringify(data);
@@ -47,6 +47,8 @@ test('Совет, три клятвы, разные сцены и цена на�
   const { trust } = run('');
   for (const [member, [id]] of Object.entries(gothKing.council)) {
     assert.equal(trust[member], relation(id, '5').level);
+    const person = data.people.find(p => p.id === id);
+    assert.ok(person.traits.includes(gothKing.traits[member]));
   }
   for (const branches of [['0','1','2'], ['000','001','002'], ['0000','1000','2000']]) {
     assert.equal(new Set(branches.map(path => run(path).current.title)).size, 3);
@@ -78,4 +80,12 @@ test('У восьмого кресла есть своя история', () => 
   assert.throws(() => run('00010202'));
   assert.throws(() => run('11001202'));
   assert.throws(() => run('9'));
+});
+
+test('Причина ухода девушек соответствует решению игрока', () => {
+  for (const [path, reason] of [['00000001', /усилитель/], ['00020101', /репетиции/], ['00121101', /Ешка прямо сказала/]]) {
+    const state = run(path);
+    assert.equal(state.end, 'leave');
+    assert.match(failedConcert(state), reason);
+  }
 });

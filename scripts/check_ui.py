@@ -175,6 +175,11 @@ def check_goth_king(page):
         for turn, move in enumerate(path):
             expect(game.locator(".north-shot")).to_contain_text(f"Глава {turn + 1} из 8")
             assert game.locator(".g-chat li").count() >= 2
+            if turn == 0:
+                perks = game.locator("details").filter(has_text="Перки соратников")
+                perks.locator("summary").click()
+                for trait in ("Grim Party", "ASPID", "сталкер"):
+                    expect(perks).to_contain_text(trait)
             if turn == 5:
                 before = game.inner_text()
                 page.reload()

@@ -105,7 +105,7 @@ export function mount({ root, data, relation }) {
 
   function render() {
     if (!state) menu();
-    else if (state.id === '5') show(renderGoths(state, { portrait, score, crown }));
+    else if (state.id === '5') show(renderGoths(state, { portrait, score, crown, data, escape }));
     else if (state.end) finish(state);
     else chapter(state);
   }
