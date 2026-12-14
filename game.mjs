@@ -113,7 +113,7 @@ export function mount({ root, data, relation }) {
       return render();
     }
     if (button.dataset.skHero || 'skRestart' in button.dataset) {
-      state = startSeason(button.dataset.skHero || state.hero, Math.floor(Math.random() * 2 ** 32));
+      state = startSeason(world, button.dataset.skHero || state.hero, Math.floor(Math.random() * 2 ** 32));
       panel = 'plan';
       return render();
     }

@@ -2,6 +2,7 @@ import { assessPositions } from '../conflict-position.mjs';
 import { classifyTendency } from '../conflict-model.mjs';
 import { getTypeAffinity } from '../planner-model.mjs';
 import { clamp } from '../relations.mjs';
+import { objection } from './agenda.mjs';
 import { debt } from './memory.mjs';
 import { names } from './stories.mjs';
 
@@ -88,14 +89,15 @@ export function socialOptions(w,s,q,id) {
       'Теперь знаю, кому писать по поводу пятницы. Кидай адрес в личку.', contact));
   } else {
     const affinity = getTypeAffinity(w.people[id],q.type).score;
-    const willing = g.a.score + 1 + affinity >= Math.max(1,g.b.score);
-    const reason = g.a.level < 0 ? 'Сначала хочу понять, что у нас с прошлой ссорой.' :
-      'У меня уже есть вариант поинтереснее. Если за меня кто-то поручится, обсудим.';
+    const objectionText = objection(s,id);
+    const willing = !objectionText && g.a.score + 1 + affinity >= Math.max(1,g.b.score);
+    const reason = objectionText || (g.a.level < 0 ? 'Сначала хочу понять, что у нас с прошлой ссорой.' :
+      'У меня уже есть вариант поинтереснее. Если за меня кто-то поручится, обсудим.');
     if (!s.actions.some(x=>x.id==='ask:'+id)) result.push(make('ask','Написать лично',
       'Выяснить условие и получить +1 к отношению.', willing ? 'Пока планов нет. Пришли приглашение.' : reason,
       { changes: { ...s.changes, [id+'>'+s.hero]: (s.changes[id+'>'+s.hero] || 0) + 1 } }));
     if (!s.actions.some(x=>x.id==='invite:'+id)) result.push(make('invite','Позвать',
-      willing ? 'Согласится. Место будет за вами.' : 'Сейчас откажется. Можно сначала написать или поручиться.',
+      willing ? 'Согласится. Место будет за вами.' : 'Откажется. '+reason,
       willing ? 'Ладно, в пятницу я с вами. Записывай.' : reason,
       willing ? { confirmed: [...s.confirmed,id] } : {}));
   }

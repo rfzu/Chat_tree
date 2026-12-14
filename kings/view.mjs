@@ -1,3 +1,5 @@
+import { agenda } from './agenda.mjs';
+import { councilOptions } from './council.mjs';
 import { debt, heard } from './memory.mjs';
 import { roster, invitation, socialOptions } from './social.mjs';
 import { names, leaders } from './stories.mjs';
@@ -19,6 +21,7 @@ function guestList(w,s,q,portrait,choice) {
       const memory = heard(s,id).filter(m=>m.witnesses.includes(s.hero)).at(-1);
       return `<details class="sk-guest"><summary>${portrait(id)}<span>${names[id]}<small>${g.reason}</small></span></summary>
         <p>${g.known ? 'Знакомы лично' : g.past ? 'Были на общей встрече' : 'Можно представиться'} · ${g.info}</p>
+        <small>${agenda[id][0]} · ${agenda[id][1]}</small>
         ${memory ? `<small>Помнит · ${memory.text}</small>` : ''}${buttons.map(choice).join('')}</details>`;
     }).join('')}`;
 }
@@ -32,6 +35,8 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
         <small>Битва за пятницу · Итоги вечера</small><h1 tabindex="-1">${report.title}</h1>
         <p>${report.body}</p>
         ${report.missing.length ? `<small>Не хватило · ${report.missing.join(' · ')}</small>` : ''}
+        ${report.credit ? `<small>${report.credit}</small>` : ''}
+        ${report.treaty ? `<p>${report.treaty}</p>` : ''}
         ${report.news.map(m=>`<p>${m.text}</p>`).join('')}
         ${report.guests.length ? `<h3>С вами</h3><div class="sk-faces">${faces(report.guests)}</div>` : ''}
         ${report.others.length ? `<h3>В другой компании</h3><div class="sk-faces">${faces(report.others)}</div>` : ''}
@@ -47,8 +52,14 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
       <div class="g-story">
         <h1 tabindex="-1">${q.title}</h1>
         <nav class="sk-tabs"><button data-sk-panel="plan" aria-pressed="${panel==='plan'}">Вечер</button>
-          <button data-sk-panel="guests" aria-pressed="${panel==='guests'}">Гости · ${roster.length-1}</button></nav>
-        ${panel === 'guests' ? guestList(world,s,q,portrait,choice) : `<p>${q.text}</p>
+          <button data-sk-panel="guests" aria-pressed="${panel==='guests'}">Гости · ${roster.length-1}</button>
+          <button data-sk-panel="council" aria-pressed="${panel==='council'}">Совет</button></nav>
+        ${s.project?.status==='talk' ? `<p class="sk-debt">Объединить встречи · ${names[s.project.mediator]} ждёт до пятницы №${s.project.due}. Сначала закрепите площадку, затем в совете утвердите бюджет за 1 монету и 1 действие.</p>` : ''}
+        ${panel === 'guests' ? guestList(world,s,q,portrait,choice) :
+          panel === 'council' ? `<p>Поручение на вечер одно. Делегат разделит с вами признание и сможет выдвинуться на выборах.</p>
+            <p class="sk-reply">${s.notice}</p>
+            ${councilOptions(world,s,q).map(choice).join('') || '<p>Все задачи на эту неделю распределены.</p>'}` :
+          `<p>${q.text}</p>
         <ol class="g-chat">${q.chat.map(([id,line]) => `<li><b>${names[id]}</b>${line}</li>`).join('')}</ol>
         ${debt(s) ? `<p class="sk-debt">Обещание помочь с переездом · ${names[debt(s).to]} · неделя ${debt(s).due}</p>` : ''}
         ${s.actions.length ? `<p class="sk-reply" role="status">${escape(s.actions.at(-1).reply)}</p>` : ''}
@@ -59,6 +70,8 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
       <div class="sk-stats">${[['Действия',s.moves],['Поручение',s.task ? 0 : 1],['Касса',s.money],['Стресс',s.stress]].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div>
       <div class="sk-side"><h3>Условия вечера</h3><p>${q.goal}</p><small>${q.place} · ${q.otherPlace}</small>
         <div class="sk-check">${[[s.equipment,q.item],[s.keys,q.job],[s.deal,'Общий план']].map(([ok,label])=>`<div class="${ok?'yes':''}">${ok?'✓':'○'} ${label}</div>`).join('')}</div>
+        <p>${s.notice}</p>
+        ${s.delegate ? `<small>${s.delegate.name} · ${names[s.delegate.id]}</small>` : ''}
         <h3>Обещали прийти</h3><div class="sk-faces">${faces(roster.filter(id=>id!==s.hero && invitation(world,s,q,id).fixed && invitation(world,s,q,id).side==='a')) || 'Пока никто'}</div>
       </div>
       <button data-menu>Все истории</button>
