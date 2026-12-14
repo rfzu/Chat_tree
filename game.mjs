@@ -32,8 +32,8 @@ export function mount({ root, data, relation }) {
   }
 
   function menu() {
-    show(`<div class="g-menu">${crown}<h1 tabindex="-1">Кому достанется корона?</h1>
-      <p>Выберите героя, получите два перка и возглавьте славян за ${rounds} ходов.</p>
+    show(`<div class="g-menu">${crown}<h1 tabindex="-1">Чья история начнётся сегодня?</h1>
+      <p>Станьте во главе славян или спасите готочат. В каждой истории ${rounds} ходов и два перка.</p>
       ${state ? '<button data-back>' + (state.end ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + heroes[state.id].name + '</button>' : ''}
       <div class="g-cast">${Object.entries(heroes).map(([id,h]) =>
         `<button data-hero="${id}"><img class="g-cover" src="${images[h.cover]}" alt="">
@@ -61,6 +61,7 @@ export function mount({ root, data, relation }) {
 
   function chapter(s) {
     const h = heroes[s.id], q = s.current;
+    const allies = [...new Set([...(h.council ?? []), ...s.friends])];
 
     show(`<div class="g-board">
       <main>
@@ -75,23 +76,24 @@ export function mount({ root, data, relation }) {
       <aside><div class="g-player">${portrait(s.id)}<div><h2>${h.name}</h2><i>${h.goal}</i></div></div>
         ${stats(s)}
         ${s.perks.map(p => `<details class="g-perk" open><summary>✦ ${p.name}</summary><p>${p.description}</p></details>`).join('')}
-        <details open><summary>Как победить</summary><p>${rules} Первый вариант даёт союзника, если отношение вырастет до +2 или выше. Три странных решения откроют особый финал.</p></details>
-        ${s.friends.length ? '<h3>Вас поддерживают</h3>' + s.friends.map(id =>
-          `<div class="g-ally">${portrait(id)}${escape(people[id].name)} <b>${score(s.links[id])}</b></div>`).join('') : ''}
+        <details open><summary>Как победить</summary><p>${h.rules ?? rules} Первый вариант даёт союзника, если отношение вырастет до +2 или выше. ${h.council ? 'Соберите три кассеты, чтобы узнать, что скрывает магнитола Ская.' : 'Три странных решения откроют особый финал.'}</p></details>
+        ${allies.length ? (h.council ? '<h3>Свита и союзники</h3>' : '<h3>Вас поддерживают</h3>') + allies.map(id =>
+          `<div class="g-ally">${portrait(id)}${escape(people[id].name)} ${h.council && s.friends.includes(id) ? '✓' : ''} <b>${score(s.links[id])}</b></div>`).join('') : ''}
         <button data-menu>Выбор героя</button>
       </aside></div>`);
   }
 
   function finish(s) {
     const h = heroes[s.id], [title, epilogue] = h.ends[s.end];
+    const result = (h.labels ?? endings)[s.end];
     const won = ['friends','power'].includes(s.end);
     show(`<main class="g-end"><header><img class="g-cover" src="${images[s.log.at(-1).event]}" alt="">
-        ${won ? crown : portrait(s.id)}<div>${endings[s.end]} · ${won ? h.title : h.name}</div>
+        ${won ? crown : portrait(s.id)}<div>${result} · ${won ? h.title : h.name}</div>
         <h1 tabindex="-1">${title}</h1><p>${epilogue}</p></header>
         <h2>Жизненный путь · ${h.name}</h2>${stats(s)}
         <ol>${s.log.map(q => `<li><img src="${images[q.event]}" alt=""><div><h3>${escape(q.title)}</h3>
           ${escape(q.choice.label)}<small>${q.choice.perk ? outcome(q.choice, s) : q.who ? escape(people[q.who].name) + ' ' + score(q.before) + ' → ' + score(q.choice.after) +
-            ' · Союзники ' + q.votes + ' · Авторитет ' + q.power + ' · Стресс ' + q.stress : endings[s.end]}</small></div></li>`).join('')}</ol>
+            ' · Союзники ' + q.votes + ' · Авторитет ' + q.power + ' · Стресс ' + q.stress : result}</small></div></li>`).join('')}</ol>
         <button data-menu>Сыграть снова</button></main>`);
   }
 

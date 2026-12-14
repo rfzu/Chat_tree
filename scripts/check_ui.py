@@ -144,6 +144,7 @@ def check_game(page, url):
     for hero, width, answer, ending in [
         ("2", 320, 0, "Ключи от всех квартир"),
         ("35", 1366, 1, "Старший по подходам"),
+        ("5", 375, 0, "Теперь мы все шизы"),
     ]:
         page.set_viewport_size({"width": width, "height": 768})
         game.locator(f'[data-hero="{hero}"]').click()
