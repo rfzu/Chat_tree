@@ -1,14 +1,13 @@
 import { assessPositions } from '../conflict-position.mjs';
-import { classifyTendency } from '../conflict-model.mjs';
 import { getTypeAffinity } from '../planner-model.mjs';
 import { clamp } from '../relations.mjs';
 import { objection } from './agenda.mjs';
 import { debt } from './memory.mjs';
-import { names } from './stories.mjs';
+import { candidates, leaders, names, rivals } from './stories.mjs';
 
 export const roster = Object.keys(names);
+export const guests = roster.filter(i=>!candidates.includes(i));
 export const sign = n => n > 0 ? '+' + n : String(n);
-export const label = { a: 'к вам', b: 'к сопернику', neutral: 'без планов' };
 
 export function createWorld(data, relation) {
   const people = Object.fromEntries(data.people.map(p => [p.id, p]));
@@ -36,38 +35,44 @@ export function preference(w,s,guest,host,theme) {
 }
 
 export function invitation(w,s,q,id) {
-  const a = preference(w,s,id,s.hero,q.topic);
-  const b = preference(w,s,id,q.rival,q.otherTopic);
-  const trend = classifyTendency(a.score,b.score);
+  const scores = Object.fromEntries(candidates.map(i=>[i,preference(w,s,id,i,leaders[i].topic)]));
+  const a = scores[s.hero];
+  const best = Math.max(...rivals(s).map(i=>scores[i].score));
   const known = connection(w,s,s.hero,id);
   const past = w.shared(s.hero,id);
-  const link = roster.find(j => j !== id && j !== s.hero && connection(w,s,s.hero,j) && connection(w,s,j,id));
-  const motive = a.known ? sign(a.level) : 'нет оценки';
-  const info = 'Отношение к вам ' + motive + ' · Тема ' + sign(a.topic) + ' · У соперника всего ' + sign(b.score);
-  const status = (side,reason,fixed = true) => ({ a,b,trend,known,past,link,info,side,reason,fixed });
-  if (id === s.hero) return status('a','Организатор');
-  if (id === q.rival) return status('b','Собирает свою компанию');
-  if (s.busy.includes(id)) return status('b','Уже обещана помощь другой стороне');
-  if (s.confirmed.includes(id)) return status('a','Придёт по договорённости');
-  if (id === q.helper && s.keys) return status('a','Отвечает за начало вечера');
-  if (id === q.host) return status('a','Принимает гостей');
-  return status(trend, 'Предпочтение · ' + label[trend], false);
+  const link = guests.find(j => j!==id && connection(w,s,s.hero,j) && connection(w,s,j,id));
+  const info = 'Отношение к вам ' + (a.known ? sign(a.level) : 'нет оценки') + ' · Тема ' + sign(a.topic)
+    + ' · ' + rivals(s).map(i=>names[i]+' '+sign(scores[i].score)).join(' · ');
+  const status = (side,reason,fixed = true) => ({ a,best,known,past,link,info,side,reason,fixed });
+  if (candidates.includes(id)) return status(id,'Кандидат');
+  const offer = s.offers.find(o=>o.aide===id);
+  if (offer) return status(offer.leader,'Уже есть поручение · '+names[offer.leader]);
+  if (s.confirmed.includes(id)) return status(s.hero,'Придёт по договорённости');
+  const top = Math.max(best,a.score);
+  const sides = candidates.filter(i=>scores[i].score===top);
+  if (top<=0 || sides.length>1) return status(null,'Пока без планов',false);
+  return status(sides[0],sides[0]===s.hero?'Собирается к вам':'Другой сбор · '+names[sides[0]],false);
 }
 
 export function attendance(w,s,q,kind) {
   const guests = [], others = [], away = [];
+  const camps = Object.fromEntries(candidates.map(i=>[i,[]]));
   for (const id of roster) {
     const {side} = invitation(w,s,q,id);
-    if (side === 'neutral' || (kind === 'cancel' && side === 'a')) away.push(id);
-    else if (side === 'b' && kind !== 'together') others.push(id);
-    else guests.push(id);
+    if (!side || (kind==='cancel' && side===s.hero)) away.push(id);
+    else {
+      camps[side].push(id);
+      if (side===s.hero || kind==='together') guests.push(id);
+      else others.push(id);
+    }
   }
-  return { guests, others, away };
+  return { guests, others, away, camps };
 }
 
 export function socialOptions(w,s,q,id) {
+  if (s.phase!=='plan' || !guests.includes(id)) return [];
   const g = invitation(w,s,q,id);
-  const support = s.moves && id!==s.hero && !s.backers.includes(id) &&
+  const support = s.moves && !s.backers.includes(id) &&
     s.log.some(r=>r.guests.includes(id)) && g.a.level>=1 ? [{
       id:'support:'+id,label:'Попросить поддержать кандидатуру',cost:'move',person:id,
       hint:'Совместная встреча и симпатия позволяют попросить о голосе. К вашей кандидатуре +2.',
@@ -81,7 +86,7 @@ export function socialOptions(w,s,q,id) {
     id: key + ':' + id, label, hint, reply: names[id] + ' · ' + reply, cost: 'move', changes, person: id
   });
   const result = [...support];
-  // Гости договариваются друг с другом. В следующую пятницу их можно позвать парой.
+  // Гости договариваются друг с другом. На следующей неделе их можно позвать парой.
   const last = s.log.at(-1);
   const partner = last?.guests.includes(id) && last.decisions.find(d=>d.id===id)?.other;
   if (partner && !invitation(w,s,q,partner).fixed && !objection(s,id) && !objection(s,partner)) {
@@ -101,11 +106,11 @@ export function socialOptions(w,s,q,id) {
   if (!g.known) {
     result.push(make('meet','Познакомиться', g.link ? 'Представить вас может ' + names[g.link] + '.' :
       g.past ? 'Напомнить об общей встрече.' : 'Представиться в общем чате.',
-      'Теперь знаю, кому писать по поводу пятницы. Кидай адрес в личку.', contact));
+      'Теперь знаю, кому писать по поводу встречи. Кидай адрес в личку.', contact));
   } else {
     const affinity = getTypeAffinity(w.people[id],q.type).score;
     const objectionText = objection(s,id);
-    const willing = !objectionText && g.a.score + 1 + affinity >= Math.max(1,g.b.score);
+    const willing = !objectionText && g.a.score + 1 + affinity >= Math.max(1,g.best);
     const reason = objectionText || (g.a.level < 0 ? 'Сначала хочу понять, что у нас с прошлой ссорой.' :
       'У меня уже есть вариант поинтереснее. Если за меня кто-то поручится, обсудим.');
     if (!s.actions.some(x=>x.id==='ask:'+id)) result.push(make('ask','Написать лично',
@@ -117,6 +122,6 @@ export function socialOptions(w,s,q,id) {
       willing ? { confirmed: [...s.confirmed,id] } : {}));
   }
   result.push(make('vouch','Поручиться','Личное приглашение в обход знакомства. Стресс +1.',
-    'Если ты сам за это отвечаешь, приду.', { ...contact, confirmed: [...s.confirmed,id], stress:s.stress+1 }));
+    'Если ты за это отвечаешь, приду.', { ...contact, confirmed: [...s.confirmed,id], stress:s.stress+1 }));
   return result;
 }

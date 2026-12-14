@@ -8,13 +8,12 @@ export const scene = chapter;
 export const stressLimit = 6;
 
 function beginWeek(s,w) {
-  Object.assign(s, { phase:'plan', policy:null, delegate:null, actions:[], moves:2, task:null, busy:[],
-    confirmed:s.week===1 && s.hero==='5' ? ['28'] : [],
-    keys:s.week===1 && s.hero==='35', equipment:false, deal:false });
+  Object.assign(s, { phase:'plan', policy:null, delegate:null, actions:[], moves:2, task:null,
+    confirmed:[], prepared:false, setup:false, deal:false });
   return rivalPlan(s,w);
 }
 
-export function startSeason(w,hero = '2',seed = 0) {
+export function startSeason(w,hero = '18',seed = 0) {
   if (!Object.hasOwn(leaders,hero)) throw Error('Неизвестный герой');
   return beginWeek({ hero, seed, week:1, weeks, money:3, stress:0, log:[],
     contacts:[], changes:{}, memories:[], debts:[], credit:{}, project:null, pledges:{}, backers:[] },w);
@@ -22,9 +21,9 @@ export function startSeason(w,hero = '2',seed = 0) {
 
 export function outcome(s) {
   const q = scene(s);
-  const kind = !s.equipment ? 'cancel' : s.keys && s.deal ? 'together' : 'split';
+  const kind = !s.setup ? 'cancel' : s.prepared && s.deal ? 'together' : 'split';
   const [title,body] = q.results[kind];
-  const missing = [[s.equipment,q.item],[s.keys,q.job],[s.deal,'Договор с другой компанией']]
+  const missing = [[s.setup,q.item],[s.prepared,q.job],[s.deal,'Согласие троих']]
     .filter(([ok])=>!ok).map(([,label])=>label);
   return { kind,title,body,missing };
 }
@@ -33,37 +32,35 @@ export function options(s,w) {
   if (s.phase !== 'plan') return [];
   const list = promiseActions(s);
   const q = scene(s);
-  const add = (id,cost,label,hint,reply,changes) => list.push({ id,cost,label,hint,reply,changes });
+  const add = (id,cost,hint,changes) => {
+    const [label,reply]=q[id];
+    list.push({ id,cost,label,hint,reply,changes });
+  };
   if (s.moves) {
     if (!s.actions.some(a=>a.id==='sponsor')) {
-      const price = s.hero==='35' || s.hero==='2' && s.week===1 ? 2 : 1;
-      add('sponsor','move','Взять деньги за рекламу пива',
-        'Касса +2. '+(price===2?'Против трезвого формата. ':'')+'Стресс +'+price+'.',
-        'Аванс в кассе. Теперь до начала вечера нужно объяснить друзьям, откуда взялся баннер.',
-        {money:s.money+2,stress:s.stress+price});
+      const price = w.people[s.hero].traits.includes('sober') ? 2 : 1;
+      list.push({id:'sponsor',cost:'move',label:'Продать рекламу пивоварне',
+        hint:'Касса +2. '+(price===2?'Против трезвого формата. ':'')+'Стресс +'+price+'.',
+        reply:'Деньги пришли. Вика, Миша и СВД просят убрать рекламу из приглашения.',
+        changes:{money:s.money+2,stress:s.stress+price}});
     }
-    if (!s.deal) add('deal','move',q.combine,'Согласовать общий вечер. '+names[q.rival]+' приведёт гостей, если всё готово.',
-      q.agreed,{deal:true});
-    if (!s.equipment && s.money >= 2) add('rent','move',q.hire,'Из кассы уйдут 2 монеты. Поручение останется свободным.',
-      q.paid,{money:s.money-2,equipment:true});
-    if (s.week===1 && s.keys && s.hero==='2') add('recall','move','Забрать ключи у Миши',
-      'Первый сеанс отменится. Вика сама откроет квартиру позднее.',
-      'Миша вернул ключи. К семи теперь никто не успеет.',{keys:false});
+    if (!s.deal) add('deal','move','Получить согласие обоих соперников.',{deal:true});
+    if (!s.setup && s.money >= 2) add('pay','move',q.item+' · 2 монеты. Поручение останется свободным.',
+      {money:s.money-2,setup:true});
   }
   if (!s.task) {
-    if (!s.equipment) add('drive','task',q.delivery,'Бесплатно. Займёт единственное поручение.',
-      q.delivered,{equipment:true});
-    if (!s.keys) add('keys','task',q.prepare,s.equipment ? (s.deal ? 'Теперь обе компании успеют на встречу.' : 'Ещё нужно договориться со второй компанией.') : 'На аренду понадобятся 2 монеты.',
-      q.ready,{keys:true});
+    if (!s.setup) add('errand','task',q.item+' · Бесплатно. Встреча для своих состоится.',{setup:true});
+    if (!s.prepared) add('prepare','task',q.job+(s.setup ? (s.deal ? ' · Все три стороны соберутся вместе.' : ' · Нужно ещё согласие троих.') : ' · Для встречи понадобятся 2 монеты.'),
+      {prepared:true});
   }
   list.push(...politicalOptions(w,s,q));
   const estimate = outcome(s);
   const broken = debt(s)?.due===s.week;
   const overdue = (broken ? ' Нарушение обещания, стресс +2.' : '') +
     (s.stress+(broken?2:0)>=stressLimit ? ' Предел стресса. Сезон закончится.' : '');
-  add('friday','finish','Перейти к пятнице',{
-    cancel:'Встреча сорвётся.', split:'Два отдельных вечера.', together:'Общий вечер.'
-  }[estimate.kind]+overdue);
+  list.push({id:'resolve',cost:'finish',label:s.week===weeks?'Подвести итоги раскола':'Завершить неделю',hint:{
+    cancel:'Встреча сорвётся.', split:'Каждая сторона соберётся отдельно.', together:'Общая встреча.'
+  }[estimate.kind]+overdue});
   return list;
 }
 
@@ -75,8 +72,8 @@ function finishWeek(w,s) {
   });
   if (s.task==='trust') {
     const [a,b]=s.project.reps;
-    report.title='Пятница без организатора';
-    report.body=names[a]+' и '+names[b]+' сами выбрали площадку и собрали обе компании. За ужином вас попросили вести общий совет.';
+    report.title='Слово совета';
+    report.body=names[a]+' и '+names[b]+' сами собрали гостей. Решение принято единогласно. Совет поручает вам вести общие собрания.';
   }
   settle(s,report);
   independentActions(w,s,q,report);
@@ -100,7 +97,7 @@ export function advance(s,id,w) {
   const action = choices.find(a=>a.id===id);
   if (!action) throw Error('Это решение сейчас недоступно');
   const next = structuredClone(s);
-  if (id==='friday') return finishWeek(w,next);
+  if (id==='resolve') return finishWeek(w,next);
   if (action.cost==='move') next.moves--;
   if (action.cost==='task') next.task=id;
   assign(next,action);

@@ -1,4 +1,5 @@
 import { panorama, renderGoths } from './game-goths-view.mjs';
+import { campaign } from './kings/stories.mjs';
 import { startSeason, advance } from './kings/season.mjs';
 import { createWorld } from './kings/social.mjs';
 import { renderSeason, selectHero } from './kings/view.mjs';
@@ -29,8 +30,8 @@ export function mount({ root, data, relation }) {
   function menu() {
     show(`<div class="g-menu">${crown}<h1 tabindex="-1">Чья история начнётся сегодня?</h1>
       <p>Станьте во главе славян или спасите готочат за одну ночь в Козлобаре.</p>
-      ${state ? '<button data-back>' + (state.end || state.phase === 'end' ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + (state.hero ? 'Битва за пятницу' : heroes[state.id].name) + '</button>' : ''}
-      <button class="sk-entry" data-sk-open><span><strong>Битва за пятницу</strong>Шесть недель, две соперничающие компании и выборы главы славян.</span><b>Играть →</b></button>
+      ${state ? '<button data-back>' + (state.end || state.phase === 'end' ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + (state.hero ? campaign : heroes[state.id].name) + '</button>' : ''}
+      <button class="sk-entry" data-sk-open><span><strong>${campaign}</strong>Игорь исключил Воеслава. Налари зовёт друзей в свой чат. На чьей вы стороне?</span><b>Играть →</b></button>
       <div class="g-cast">${Object.entries(heroes).map(([id,h]) =>
         `<button data-hero="${id}">${id === '5' ? panorama(0) : `<img class="g-cover" src="${images[h.cover]}" alt="">`}
         ${portrait(id)}<strong>${h.name}</strong><span>${h.intro}</span><b>Начать игру</b></button>`).join('')}</div>

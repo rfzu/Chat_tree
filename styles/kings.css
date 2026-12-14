@@ -8,7 +8,7 @@
 .sk .g-scene img { height:clamp(180px,26vh,325px); }
 .sk .g-story p { text-align:left; font-size:18px; }
 .sk .g-story button small { text-align:left; flex:0 0 44%; color:#f0d7a8; }
-.sk .g-story button[data-sk=friday] { background:#604627; }
+.sk .g-story button[data-sk=resolve] { background:#604627; }
 .sk-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:15px 0; font:13px/1.5 "Segoe UI",sans-serif; }
 .sk-stats b { display:block; font:24px/1.3 Georgia,serif; color:#ffda92; }
 .sk-side { text-align:left; font-size:16px; }
@@ -30,7 +30,7 @@
 }
 
 .sk-leaders { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:16px; max-width:950px; margin:30px auto; }
-.sk-leaders strong { display:block; font-size:26px; margin:16px 0; }
+.sk-leaders strong { display:block; font-size:26px; margin:16px 0 4px; }
 .sk-leaders .g-face { width:92px; height:92px; border:4px double var(--gold); }
 .sk .sk-tabs { display:flex; gap:5px; margin:16px 0; justify-content:center; flex-wrap:wrap; }
 .sk .sk-tabs button { display:block; text-align:center; width:auto; min-height:0; margin:0; padding:9px 16px; font:15px "Segoe UI",sans-serif; }
@@ -65,7 +65,7 @@
 .sk-leaders .g-cover { height:230px; object-position:50% 50%; mask-image:linear-gradient(black 15%,transparent); }
 .sk-leaders button > :not(.g-cover) { position:relative; z-index:1; }
 .sk-leaders button b { margin-top:auto; padding:12px 0 0; color:#ffda92; font-size:17px; font-weight:normal; }
-.sk-leaders button > span:not(.g-face) { margin-bottom:16px; }
+.sk-leaders button > span:not(.g-face) { margin:16px 0; }
 .sk-leaders .g-face { box-shadow:0 0 0 4px #071e22aa,0 6px 20px #000b; }
 .sk-side .sk-faces { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .sk-side .sk-faces span { min-width:0; }

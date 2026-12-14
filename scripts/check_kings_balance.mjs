@@ -11,10 +11,10 @@ const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url)));
 const original = JSON.stringify(data);
 const w = createWorld(data,createRelations(data).relation);
 const policies = {
-  minimal: () => ['drive'],
-  community: () => ['trust','unite','drive','accept'],
-  campaign: s => s.week===1 ? (s.hero==='35' ? ['drive','deal'] : ['rent','keys','deal']) :
-    ['drive',s.week%2 ? 'motion-2' : 'motion-1','support','ask'],
+  minimal: () => ['errand'],
+  community: () => ['trust','unite','errand','accept'],
+  campaign: s => s.week===1 ? ['pay','prepare','deal'] :
+    ['errand',s.week%2 ? 'motion-2' : 'motion-1','support','ask'],
   mixed: () => null
 };
 
@@ -36,7 +36,7 @@ for (const hero of Object.keys(leaders)) {
         const route=plan(s);
         const moves=route || [1,2,3];
         for (const step of moves) {
-          const common=options(s,w).filter(a=>a.id!=='friday');
+          const common=options(s,w).filter(a=>a.id!=='resolve');
           const council=councilOptions(w,s,q);
           const social=roster.flatMap(id=>socialOptions(w,s,q,id));
           const candidates=[common,council,social].filter(group=>group.length);
@@ -53,7 +53,7 @@ for (const hero of Object.keys(leaders)) {
         row.weeks++;
         if (s.log.some(e=>e.chapter===q.title)) row.repeated++;
         if (!s.actions.length) row.empty++;
-        s=advance(s,'friday',w);
+        s=advance(s,'resolve',w);
         const report=s.log.at(-1);
         const seats=[...report.guests,...report.others,...report.away];
         assert.equal(new Set(seats).size,roster.length);

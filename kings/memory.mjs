@@ -1,4 +1,4 @@
-import { names } from './stories.mjs';
+import { candidates, names } from './stories.mjs';
 
 export const pair = (a,b) => [a,b].sort().join(':');
 
@@ -41,7 +41,7 @@ export function promiseActions(s) {
       options.push({ id:'keep', label:'Помочь с переездом · '+target, hint:'Сдержать слово. Отношение +2 и ответная услуга.',
         cost:'move', reply:target+' · Спасибо. Когда понадобится помощь, пиши.' });
       if (!d.postponed && d.due < s.weeks) options.push({id:'delay',label:'Согласовать перенос на неделю',
-        hint:'Только один перенос. Долг остаётся.',cost:'move',reply:target+' · Ладно. До следующей пятницы коробки у меня.'});
+        hint:'Только один перенос. Долг остаётся.',cost:'move',reply:target+' · Ладно. До следующей недели коробки у меня.'});
     }
   }
   if (!d && s.moves && s.money >= 1) {
@@ -77,9 +77,9 @@ export function settle(s,report) {
     resolveDebt(s,'broken');
     s.stress += 2;
   }
-  const guest = report.guests.find(id=>id!==s.hero);
+  const guest = report.guests.find(id=>!candidates.includes(id));
   if (guest) remember(s,guest,s.hero,1,names[guest]+' ценит, что вы собрали компанию.',report.guests);
-  const others = report.guests.filter(id=>id!==s.hero);
+  const others = report.guests.filter(id=>!candidates.includes(id));
   if (others.length>=2) {
     const a=others[0], b=others.at(-1);
     meet(s,a,b);
