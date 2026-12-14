@@ -2,7 +2,7 @@ import { panorama, renderGoths } from './game-goths-view.mjs';
 import { heroes } from './game-stories.mjs';
 import { play, limits } from './game-model.mjs';
 
-const key = 'govtree.game.v2';
+const key = 'govtree.game.v3';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const score = n => n > 0 ? '+' + n : String(n);
 const crown = '<svg class="g-crown" viewBox="0 0 80 46" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 34 5 9Q29 36 40 4Q51 36 75 9L68 34Q40 29 12 34ZM13 40Q40 35 67 40M40 17l4 5-4 5-4-5z"/></svg>';
@@ -18,7 +18,7 @@ export function mount({ root, data, relation }) {
     save = JSON.parse(localStorage.getItem(key));
     if (!save) {
       // У старой кампании Короля другие развилки. Сохраняем исходную запись отдельно.
-      const old = JSON.parse(localStorage.getItem('govtree.game.v1'));
+      const old = JSON.parse(localStorage.getItem('govtree.game.v2') ?? localStorage.getItem('govtree.game.v1'));
       if (old?.id !== '5') save = old;
     }
     if (save) {
@@ -39,7 +39,7 @@ export function mount({ root, data, relation }) {
 
   function menu() {
     show(`<div class="g-menu">${crown}<h1 tabindex="-1">Чья история начнётся сегодня?</h1>
-      <p>Станьте во главе славян или спасите готочат в последнюю ночь «Севера».</p>
+      <p>Станьте во главе славян или спасите готочат за одну ночь в Козлобаре.</p>
       ${state ? '<button data-back>' + (state.end ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + heroes[state.id].name + '</button>' : ''}
       <div class="g-cast">${Object.entries(heroes).map(([id,h]) =>
         `<button data-hero="${id}">${id === '5' ? panorama(0) : `<img class="g-cover" src="${images[h.cover]}" alt="">`}

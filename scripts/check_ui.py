@@ -167,8 +167,10 @@ def check_goth_king(page):
     game = page.locator("#game-screen")
     for width, path, title in [
         (320, "00000101", "Теперь мы все шизы"),
-        (1366, "00000202", "Ряд первый, место восемь"),
+        (1366, "00000202", "Король на безалкогольном"),
         (800, "0020101", "Удалить для всех"),
+        (390, "20210010", "Последний указ"),
+        (1024, "11200010", "Нашествие отбито"),
     ]:
         page.set_viewport_size({"width": width, "height": 800})
         game.locator('[data-hero="5"]').click()
@@ -178,8 +180,20 @@ def check_goth_king(page):
             if turn == 0:
                 perks = game.locator("details").filter(has_text="Перки соратников")
                 perks.locator("summary").click()
-                for trait in ("Grim Party", "ASPID", "сталкер"):
+                for trait in ("Grim Party", "Козлобар", "Шиз"):
                     expect(perks).to_contain_text(trait)
+                guests = game.locator("details").filter(has_text="За столом в Козлобаре")
+                guests.locator("summary").click()
+                expect(guests.locator(".north-guest img")).to_have_count(5)
+                for guest in ("Игорь Шаповалов", "Эльвира", "Morrina Tenith"):
+                    expect(guests).to_contain_text(guest)
+                guests.locator("summary").click()
+            if turn == 7 and path == "11200010":
+                expect(game.locator(".g-player")).to_contain_text("Кружек пива: 3")
+                expect(game.locator(".g-story")).to_contain_text("Голоса за меня посчитает Игорь")
+            if turn == 7 and path == "20210010":
+                expect(game.locator(".g-player")).to_contain_text("Кружек пива: 3")
+                expect(game.locator('[data-move="0"]')).to_contain_text("Некому провести опрос")
             if turn == 5:
                 before = game.inner_text()
                 page.reload()

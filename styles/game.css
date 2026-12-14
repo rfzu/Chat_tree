@@ -122,7 +122,7 @@
   .g-menu p { font-size:18px; }
 }
 
-/* «До первого поезда» */
+/* «Последний заказ» */
 .north-art { position:absolute; inset:0; overflow:hidden; container-type:size; }
 .north-art::before {
   content:"";
@@ -132,8 +132,9 @@
   transform:translate(-50%,-50%);
   width:max(100%,308cqh);
   aspect-ratio:3.08;
-  background:url("../images/game/north.png") center calc(var(--frame) * 100% / 3) / 100% 405%;
+  background:url("../images/game/kozlobar.png") center calc(var(--frame) * 100% / 3) / 100% 405%;
 }
+.north-art.bar-night::before { background-image:url("../images/game/kozlobar-night.png"); }
 .g-cast .north-art { mask-image:linear-gradient(black,transparent 90%); }
 .north { background:#0d1925; --gold:#f3c88a; --ink:#101c29; }
 .north-shot { height:clamp(165px,26vh,320px); position:relative; }
@@ -160,6 +161,8 @@
 .north-court div:last-child b { float:right; color:#fff1d4; }
 .north-court progress { display:block; width:100%; height:9px; margin-top:5px; accent-color:#cc6257; }
 .north-ledger,.north-memory { text-align:left; }
+.north-guest { display:flex; gap:10px; align-items:flex-start; }
+.north-guest .g-face { flex:none; margin-top:3px; }
 .north-ledger p { font:15px/1.4 "Segoe UI",sans-serif; margin:9px 0; color:#e0e6f4; }
 .north .north-memory { padding:12px 0; border-block:1px solid #9faabe60; font-style:italic; }
 .north-history ol { padding:0; list-style:none; }
@@ -175,6 +178,7 @@
   .north-court div { gap:4px; justify-content:center; }
   .north-court .g-face { width:28px; height:28px; }
   .north-shot { height:clamp(135px,21vh,210px); }
+  .north-shot span:last-child { top:4px; left:5px; padding:2px 6px; font-size:12px; }
   .north .g-story button small { max-width:none; }
   .north .north-memory,.north-ledger { margin:0 16px; }
   .north.g-end li .north-art { aspect-ratio:1; }

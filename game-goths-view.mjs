@@ -1,26 +1,26 @@
-import { assets, breakingPoint, endings, failedConcert, gothKing, oaths, paths } from './game-goths.mjs';
+import { assets, breakingPoint, drinkLimit, endings, failedTruce, gothKing, oaths, paths } from './game-goths.mjs';
 
-// Четыре панорамы в одном файле, сверху вниз.
+// Два листа по четыре сцены.
 export function panorama(frame) {
-  return `<span aria-hidden="true" class="north-art" style="--frame:${frame}"></span>`;
+  return `<span aria-hidden="true" class="north-art${frame >= 4 ? ' bar-night' : ''}" style="--frame:${frame % 4}"></span>`;
 }
 
 function journal(s) {
   return `<ol class="north-log">${s.log.map(q => `<li>
     ${panorama(q.art)}
-    <div><small>${q.time} · ${q.title}</small><h3>${q.label}</h3>
+    <div><small>${q.time} · ${q.title} · Кружек пива: ${q.beers}</small><h3>${q.label}</h3>
     <p>${q.consequence}</p></div></li>`).join('')}</ol>`;
 }
 
 function epilogue(s, portrait, crown) {
   const [result, title, body] = endings[s.end];
-  const cause = s.end === 'leave' ? failedConcert(s) + ' ' : '';
+  const cause = s.end === 'leave' ? failedTruce(s) + ' ' : '';
   const victory = ['power', 'friends', 'secret'].includes(s.end);
   const coda = [];
   if (s.truth === 'blame') coda.push('Моё последнее сообщение Скаю так и осталось с одной галочкой.');
-  else if (s.end !== 'stress' && s.chair === 'sky') coda.push('После концерта Скай вернул мне гитару. «За те десять минут спасибо. Я знаю, как ты хотел сыграть сам».');
+  else if (s.end !== 'stress' && s.chair === 'sky') coda.push('По дороге домой Скай прислал мне голосовое. «Андрюх, спасибо, что дал договорить. Обычно все ждут, что я сейчас опять что-нибудь выкину».');
   if (s.kept === false && s.end !== 'stress') coda.push('Я перечитал своё первое сообщение за вечер. ' + oaths[s.vow] + '. Этого обещания я не сдержал.');
-  else if (s.end === 'power' && s.tape === 'whole') coda.push('Ешка сохранила оригинал. Мы договорились вернуть голоса девушек в переиздание альбома.');
+  if (s.beers >= drinkLimit && s.end === 'power') coda.push('Под протоколом стоит подпись ' + (s.asset === 'deputy' ? 'Игоря' : 'Ешки') + '. После третьей кружки я уже не мог вести голосование.');
   return `<main class="g-end north">
     <header>${panorama(victory ? 3 : s.end === 'stress' ? 1 : 0)}
     ${victory ? crown : portrait('5')}<div>${result} · Андрей Киселев</div>
@@ -42,7 +42,7 @@ function court(s, portrait, score) {
     </div></section>`;
 }
 
-function ledger(s, data, escape) {
+function ledger(s, data, escape, portrait) {
   const p = paths(s);
   const skills = Object.entries(gothKing.council).map(([key, [id, name]]) => {
     const trait = gothKing.traits[key];
@@ -50,9 +50,9 @@ function ledger(s, data, escape) {
     if (!person?.traits.includes(trait)) return '';
     const label = data.traits.find(t => t.id === trait)?.label;
     const role = {
-      esha: 'Знает участников первой вечеринки. Может собрать подписи или позвать певиц на репетицию.',
-      dj: 'Играет в группе и представляет интересы московских музыкантов.',
-      sky: 'Обследовал «Север», пока кинотеатр стоял заброшенным. Знает, где хранится запасной усилитель.'
+      esha: 'Умеет мирить гостей ещё со времён Grim Party. Может договориться с ними и провести опрос.',
+      dj: 'Завсегдатай Козлобара. Может подтвердить, что происходило за столом.',
+      sky: 'Питерские шизы считают его своим. Может примирить оба чата.'
     };
     return label ? `<p><b>${name} · ${escape(label)}</b><br>${role[key]}</p>` : '';
   }).join('');
@@ -61,16 +61,25 @@ function ledger(s, data, escape) {
   }
   const promise = s.kept == null ? 'Моё обещание' : s.kept ? 'Слово сдержано' : 'Обещание нарушено';
   return `<section class="north-ledger">
+    <p>${s.beers < drinkLimit ? 'После третьей кружки я не смогу сам провести опрос.'
+      : s.asset === 'deputy' ? 'Я уже не могу вести опрос. Меня подменит Игорь.'
+      : 'Я не могу вести опрос. Для замены нужна Ешка с доверием от +2 и правом голоса.'}</p>
     ${s.vow ? `<h3>${promise}</h3><p>${oaths[s.vow]}</p>` : ''}
     ${[...new Set([s.asset, s.extra].filter(Boolean))].map(a => `<p>✦ ${assets[a]}</p>`).join('')}
-    <h3>К полуночи</h3>
-    ${route('Выборы', p.power)}${route('Союз', p.friends)}
+    <h3>К закрытию бара</h3>
+    ${route('Оставить бан', p.power)}${route('Снять бан', p.friends)}
     <details><summary>Как получить поддержку</summary>
-      <p>Соратник с доверием +2 и выше на вашей стороне. Для победы на выборах нужны звук в зале, поддержка Ешки или Ская и голоса, которые подтвердит Джиза. Вместо него можно предъявить подписи.</p>
-      <p>Для союза нужны звук во дворе, согласие Ешки и помощь Ская. Если хор уже репетировал вместе, он справится без Ская.</p>
+      <p>При доверии +2 соратник поддержит вас. Чтобы оставить бан, подготовьте опрос, заручитесь поддержкой Ешки или Ская и получите показания Джизы либо переписку.</p>
+      <p>Для перемирия нужны переговоры, согласие Ешки и посредник от Питера — Скай или Кай.</p>
       <p>Нарушенное обещание снижает доверие и повышает стресс. При ${breakingPoint} Король потеряет рассудок и удалит чат.</p>
     </details>
     <details><summary>Перки соратников</summary>${skills}</details>
+    <details><summary>За столом в Козлобаре</summary>
+      ${Object.entries(gothKing.guests).map(([id, role]) => {
+        const person = data.people.find(p => p.id === id);
+        return person ? `<p class="north-guest">${portrait(id)}<span><b>${escape(person.name)}</b><br>${role}</span></p>` : '';
+      }).join('')}
+    </details>
   </section>`;
 }
 
@@ -93,10 +102,10 @@ export function renderGoths(s, { portrait, score, crown, data, escape }) {
       </div>
     </main>
     <aside>
-      <div class="g-player">${portrait(s.id)}<div><h2>Андрей Киселев</h2><i>${gothKing.title}</i></div></div>
+      <div class="g-player">${portrait(s.id)}<div><h2>Андрей Киселев</h2><i>${gothKing.title} · Кружек пива: ${s.beers}</i></div></div>
       ${court(s, portrait, score)}
       ${previous ? `<p class="north-memory">${previous.consequence}</p>` : ''}
-      ${ledger(s, data, escape)}
+      ${ledger(s, data, escape, portrait)}
       ${s.log.length ? `<details class="north-history"><summary>Путь Короля · ${s.log.length}</summary>${journal(s)}</details>` : ''}
       <button data-menu>Выбор героя</button>
     </aside>
