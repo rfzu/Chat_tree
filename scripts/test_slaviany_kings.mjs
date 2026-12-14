@@ -6,7 +6,7 @@ import { election, result } from '../kings/election.mjs';
 import { heard } from '../kings/memory.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, replay, startSeason, scene } from '../kings/season.mjs';
+import { advance, replay, startSeason, scene, options } from '../kings/season.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url)));
 const w = createWorld(data, createRelations(data).relation);
@@ -115,7 +115,8 @@ test('Одно место в совете, поручения и договор 
 
 const season = (...weeks) => weeks.flatMap((week,i)=>[...(i ? ['next'] : []),...week,'resolve']);
 const errand = ['errand'];
-const joint = [['unite','errand'],['errand','accept'],['trust'],errand,errand,errand];
+const personalMoves = {18:[[],[]],59:[['petition'],['petition']],7:[['recruit-63'],['recruit-4']]};
+const joint = id => [['unite','errand',...personalMoves[id][0]],['errand','accept',...personalMoves[id][1]],['trust'],errand,errand,errand];
 const endorsements = {18:[4,5,24,28,29,57],59:[4,5,28,29,35,57],7:[2,4,17,24,28,29]};
 
 test('Выборы, самостоятельный общий совет и поражение для каждого героя', () => {
@@ -127,7 +128,7 @@ test('Выборы, самостоятельный общий совет и по
       ...votes.slice(2).map((a,i)=>['errand',a,i===3 || (id==='18' && i===2) ? 'motion-2':'motion-1'])];
     const win = play(ballot);
     assert.equal(win.end,'elected');
-    assert.equal(play(joint).end,'recognized');
+    assert.equal(play(joint(id)).end,'recognized');
     const lose = play([[],[],errand,errand,errand,errand]);
     assert.equal(lose.end,'lost');
     assert.equal(win.log.length,6);
@@ -142,7 +143,7 @@ test('При ничьей нет победы, стресс и раскол им
   const tie = run(...season(['pay','prepare','deal'],errand,...Array(4).fill(['errand','motion-1'])));
   assert.equal(election(w,tie).forPlayer,election(w,tie).against);
   assert.equal(tie.end,'lost');
-  const split = run(...season(...joint.slice(0,3),[],[],[]));
+  const split = run(...season(...joint('18').slice(0,3),[],[],[]));
   assert.equal(split.end,'split');
   assert.equal(result(w,{...split,stress:6},6),'stress');
   const ad = ['sponsor','errand'];
@@ -220,4 +221,65 @@ test('Оба соперника ведут отдельные сборы, в у�
     for(const id of candidates) assert.throws(()=>replay(w,hero,9,['vouch:'+id]));
   }
   for(const id of ['2','35','5']) assert.throws(()=>startSeason(w,id));
+});
+
+test('Вето освобождает помощника, но без доверия совет не отдаст ключи', () => {
+  const opening=run();
+  const {leader,aide}=opening.offers[0];
+  const veto='veto-'+leader;
+  const s=run(veto);
+  assert.ok(!s.busy.includes(aide) && s.confirmed.includes(aide));
+  assert.equal(s.trust,1);
+  assert.throws(()=>advance(s,'minutes',w));
+  const waited=run(veto,'unite','errand','resolve','next','errand','accept','resolve','next');
+  assert.equal(waited.project.status,'united');
+  assert.throws(()=>advance(waited,'trust',w));
+  assert.ok(!waited.memories.some(m=>m.week===1 && m.from===aide && m.to===leader));
+  const restored=['minutes','errand','resolve','next','trust'].reduce((t,id)=>advance(t,id,w),waited);
+  assert.equal(restored.project.status,'invited');
+  assert.equal(restored.trust,2);
+  assert.equal(restored.stress,1);
+  assert.throws(()=>advance(restored,veto,w));
+});
+
+test('Изгнаннику нужны три подписи, основательнице — два новичка и деньги на билеты', () => {
+  for (const id of ['59','7']) {
+    const start = joint(id)[0];
+    const play = (...actions)=>replay(w,id,17,[...start,'resolve','next',...actions]);
+    const s = play('errand','accept','resolve','next');
+    assert.equal(s.members.length,id==='59'?2:1);
+    assert.throws(()=>advance(s,'trust',w));
+    assert.throws(()=>advance(s,'declare',w));
+    assert.equal(play(...joint(id)[1],'resolve','next','trust').project.status,'invited');
+    const before=replay(w,id,17,start);
+    assert.throws(()=>advance(before,start.at(-1),w));
+    assert.ok(before.members.every(i=>before.confirmed.includes(i) && !before.busy.includes(i)));
+    assert.equal(before.money,id==='7' ? 2 : 3);
+    assert.ok(!options({...before,money:0,actions:[],moves:1},w).some(a=>a.id.startsWith('recruit-')));
+  }
+});
+
+test('Свой чат или единоличная власть исключают договор до конца игры', () => {
+  for (const id of candidates) {
+    const route = id==='18' ? [['role-ally','pay'],errand] : personalMoves[id].map(a=>[...a,'errand']);
+    const start = [...season(...route),'next'];
+    const before = replay(w,id,17,start);
+    const after = advance(before,'declare',w);
+    assert.ok(after.independent);
+    assert.throws(()=>advance(after,'unite',w));
+    assert.throws(()=>advance(after,'declare',w));
+    const ballots=election(w,before).ballots;
+    assert.ok(election(w,after).ballots.some((b,i)=>b.personal>ballots[i].personal));
+    assert.throws(()=>replay(w,id,17,['declare']));
+  }
+});
+
+test('Личное сообщение зависит от героя и прошлой встречи, в летописи сохраняется оригинал', () => {
+  const opening=candidates.map(id=>startSeason(w,id,3).message[1]);
+  assert.equal(new Set(opening).size,3);
+  const a=run('resolve','next');
+  const b=run('prepare','pay','deal','resolve','next');
+  const c=run('errand','resolve','next');
+  assert.equal(new Set([a,b,c].map(s=>s.message[1])).size,3);
+  assert.deepEqual(b.log[0].message,run().message);
 });

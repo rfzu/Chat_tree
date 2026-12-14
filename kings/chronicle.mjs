@@ -1,8 +1,9 @@
+import { path, rivalMove } from './paths.mjs';
 import { election, titles } from './election.mjs';
 import { candidates, names } from './stories.mjs';
 import { sign } from './social.mjs';
 
-export const movesOfRivals = offers => offers.map(o=>names[o.leader]+' · помощник — '+names[o.aide]).join(' / ');
+export const movesOfRivals = offers => offers.map(rivalMove).join('. ')+'.';
 
 export function voteDetails(w,s) {
   const vote=election(w,s);
@@ -14,7 +15,7 @@ export function voteDetails(w,s) {
     ${vote.mandate ? '<p>Пока нет общей встречи или публичной поддержки. Каждый даёт вам −2. Соберите всех или попросите участника прошлой встречи поддержать кандидатуру.</p>' : ''}
     <p>Обещали поддержать · ${namesOf(s.backers)}. Обещание даёт +2 при сравнении кандидатов. Приглашение на вечер голоса не гарантирует.</p>
     ${vote.ballots.map(b=>`<div><b>${names[b.id]} · ${names[b.vote] || 'воздержание'}</b>
-      <small>${tally(b.scores)}</small>Ваша оценка · симпатия ${sign(b.sympathy[s.hero])} · участие ${sign(b.track)} · правила ${sign(b.policy)} · поддержка ${sign(b.campaign)}${b.credit?' · совет +1':''}${vote.mandate?' · нет поддержки −2':''}</div>`).join('')}
+      <small>${tally(b.scores)}</small>Ваша оценка · симпатия ${sign(b.sympathy[s.hero])} · участие ${sign(b.track)} · правила ${sign(b.policy)} · поддержка ${sign(b.campaign)}${b.personal?' · личный путь '+sign(b.personal):''}${b.credit?' · совет +1':''}${vote.mandate?' · нет поддержки −2':''}</div>`).join('')}
   </details>`;
 }
 
@@ -26,6 +27,7 @@ export function chronicle(s,images) {
       ${r.credit ? `<small>${r.credit}</small>` : ''}
       ${r.policy ? `<p>Решение совета · ${r.policy}</p>` : ''}
       <details><summary>Решения и последствия</summary>
+        <p>${names[r.message[0]]} · ${r.message[1]}</p>
         ${r.actions.map(a=>`<p>${a.label} · ${a.reply}</p>`).join('')}
         <p>${movesOfRivals(r.offers)}</p>
         <p>С вами · ${r.guests.map(id=>names[id]).join(', ')||'встреча отменена'}</p>
@@ -36,9 +38,8 @@ export function chronicle(s,images) {
 export function finale(s,{images,world,portrait}) {
   const title=s.hero==='7'?'Главная славянка':'Главный славянин';
   const vote=election(world,s);
+  const ending=path(s)[s.end];
   const body={
-    elected:'Вам вручают ключи от клуба. На первой странице нового списка четырнадцать имён. Лина убирает телефон и идёт за ещё одним стулом.',
-    recognized:'В закрепе появляются три подписи под одним решением. Теперь у каждого есть право на ответ, а вести общий совет будете вы.',
     lost:vote.forPlayer===vote.against ? 'Первые места поделили поровну. Без перевеса вы не получили права вести собрания.' :
       vote.ahead.length===1 ? 'Больше всех голосов получает '+names[vote.ahead[0]]+'. Вам приходит личное приглашение. На этот раз можно просто прийти и сесть за стол.' :
       'Два соперника разделили первое место. Они договорились вести встречи по очереди.',
@@ -48,7 +49,7 @@ export function finale(s,{images,world,portrait}) {
   return `<main class="g-end sk-end">
     <header><img class="g-cover" src="${images[s.log.at(-1).image]}" alt="">${portrait(s.hero)}
       <small>${names[s.hero]} · ${['elected','recognized'].includes(s.end)?title:'Сезон окончен'}</small>
-      <h1 tabindex="-1">${titles[s.end]}</h1><p>${body[s.end]}</p>
+      <h1 tabindex="-1">${ending?.[0] || titles[s.end]}</h1><p>${ending?.[1] || body[s.end]}</p>
     </header>
     ${['elected','lost'].includes(s.end)?voteDetails(world,s):''}
     <button data-sk-restart>Сыграть снова</button> <button data-menu>Все истории</button>

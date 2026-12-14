@@ -82,3 +82,10 @@
   .sk-leaders button b { padding-top:0; }
   .sk .g-story p.sk-reply { font-size:15px; }
 }
+
+.sk-path { border-block:1px solid #b68b4977; margin:15px 0; padding:2px 0 16px; }
+.sk .sk-path p { margin:6px auto 12px; font:15px/1.4 "Segoe UI",sans-serif; color:#ecd5ab; }
+.sk .sk-path button { background:linear-gradient(110deg,#223d38,#0d2924); border-color:#79af97; }
+.sk .sk-path button:hover { background:#29554c; }
+.sk .sk-path button[data-sk=declare] { border-color:#ce926a; background:#4c3025; }
+.sk-message { display:flex; text-align:left; max-width:740px; margin:14px auto; gap:12px; align-items:center; padding:10px 12px; background:#0f3237; font:15px/1.4 "Segoe UI",sans-serif; }

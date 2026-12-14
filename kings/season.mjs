@@ -1,22 +1,23 @@
+import { path, personalOptions, privateMessage } from './paths.mjs';
 import { politicalOptions, result } from './election.mjs';
 import { assign, councilOptions, independentActions, rivalPlan } from './council.mjs';
 import { attendance, roster, socialOptions } from './social.mjs';
-import { chapter, leaders, names, weeks } from './stories.mjs';
+import { chapter, leaders, weeks } from './stories.mjs';
 import { applyPromise, debt, heard, promiseActions, settle } from './memory.mjs';
 
 export const scene = chapter;
 export const stressLimit = 6;
 
 function beginWeek(s,w) {
-  Object.assign(s, { phase:'plan', policy:null, delegate:null, actions:[], moves:2, task:null,
+  Object.assign(s, { message:privateMessage(s), phase:'plan', policy:null, delegate:null, actions:[], moves:2, task:null,
     confirmed:[], prepared:false, setup:false, deal:false });
   return rivalPlan(s,w);
 }
 
 export function startSeason(w,hero = '18',seed = 0) {
-  if (!Object.hasOwn(leaders,hero)) throw Error('Неизвестный герой');
+  if (typeof hero!=='string' || !Object.hasOwn(leaders,hero)) throw Error('Неизвестный герой');
   return beginWeek({ hero, seed, week:1, weeks, money:3, stress:0, log:[],
-    contacts:[], changes:{}, memories:[], debts:[], credit:{}, project:null, pledges:{}, backers:[] },w);
+    trust:2, members:[], independent:false, contacts:[], changes:{}, memories:[], debts:[], credit:{}, project:null, pledges:{}, backers:[] },w);
 }
 
 export function outcome(s) {
@@ -53,7 +54,7 @@ export function options(s,w) {
     if (!s.prepared) add('prepare','task',q.job+(s.setup ? (s.deal ? ' · Все три стороны соберутся вместе.' : ' · Нужно ещё согласие троих.') : ' · Для встречи понадобятся 2 монеты.'),
       {prepared:true});
   }
-  list.push(...politicalOptions(w,s,q));
+  list.push(...personalOptions(w,s),...politicalOptions(w,s,q));
   const estimate = outcome(s);
   const broken = debt(s)?.due===s.week;
   const overdue = (broken ? ' Нарушение обещания, стресс +2.' : '') +
@@ -68,12 +69,10 @@ function finishWeek(w,s) {
   const q = scene(s);
   const report = outcome(s);
   Object.assign(report,attendance(w,s,q,report.kind),{
-    week:s.week, image:q.image, chapter:q.title, policy:s.policy, actions:s.actions.slice()
+    message:s.message, week:s.week, image:q.image, chapter:q.title, policy:s.policy, actions:s.actions.slice()
   });
   if (s.task==='trust') {
-    const [a,b]=s.project.reps;
-    report.title='Слово совета';
-    report.body=names[a]+' и '+names[b]+' сами собрали гостей. Решение принято единогласно. Совет поручает вам вести общие собрания.';
+    report.treaty=path(s).reply;
   }
   settle(s,report);
   independentActions(w,s,q,report);
@@ -103,7 +102,7 @@ export function advance(s,id,w) {
   assign(next,action);
   Object.assign(next,action.changes);
   applyPromise(next,action);
-  next.actions.push({id,label:action.label,reply:action.reply});
+  next.actions.push({id,label:action.label,reply:action.reply,personal:!!action.personal});
   return next;
 }
 

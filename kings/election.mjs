@@ -1,3 +1,4 @@
+import { path, personalBonus } from './paths.mjs';
 import { candidates, names, rivals } from './stories.mjs';
 import { opinion, guests } from './social.mjs';
 
@@ -35,11 +36,11 @@ export function politicalOptions(w,s,q) {
         changes:{policy:q.motion[n],pledges}});
     }
   }
-  if (s.project?.status==='united' && !s.actions.length) {
-    const [a,b]=s.project.reps;
-    options.push({id:'trust',cost:'mandate',label:'Передать встречу совету',
+  if (s.project?.status==='united' && path(s).ready && !s.actions.length) {
+    const [a,b]=rivals(s);
+    options.push({id:'trust',cost:'mandate',label:path(s).concede,
       hint:names[a]+' и '+names[b]+' сами соберут всех. Взамен вы возглавите совет.',
-      reply:'Трое договорились делить власть. Теперь нужно довести дело до конца сезона.',
+      reply:path(s).reply,
       changes:{project:{...s.project,status:'invited'},deal:true,setup:true,prepared:true,task:'trust',moves:0}});
   }
   return options;
@@ -55,13 +56,14 @@ export function election(w,s) {
     const policy = s.pledges[id] || 0;
     const campaign = s.backers.includes(id) ? 2 : 0;
     const credit = s.credit[id]>=2 ? 1 : 0;
+    const personal=personalBonus(w,s,id);
     const scores = {...sympathy};
-    scores[s.hero]+=track+policy+campaign+credit+mandate;
+    scores[s.hero]+=track+policy+campaign+credit+personal+mandate;
     const best = Math.max(...Object.values(scores));
     const top = candidates.filter(i=>scores[i]===best);
     const vote = top.length===1 && best>0 ? top[0] : null;
     if (vote) totals[vote]++;
-    return {id,sympathy,track,policy,campaign,credit,scores,vote};
+    return {id,sympathy,track,policy,campaign,credit,personal,scores,vote};
   });
   const forPlayer = totals[s.hero];
   const against = Math.max(...rivals(s).map(i=>totals[i]));

@@ -1,3 +1,4 @@
+import { path } from './paths.mjs';
 import { factions } from './election.mjs';
 import { voteDetails, chronicle, finale, movesOfRivals } from './chronicle.mjs';
 import { agenda } from './agenda.mjs';
@@ -58,6 +59,12 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
   const q = scene(s);
   const actions = options(s,world);
   const goal = 'Условие встречи — '+q.item.toLowerCase()+'. Соберите все три отметки для общей встречи.';
+  const track=path(s);
+  const [sender,message]=s.message;
+  const personal=actions.filter(a=>a.personal);
+  const advice=s.independent ? track.advantage+' Совет больше недоступен.' :
+    s.project?.status==='invited' ? 'Вы возглавите совет, если доведёте сезон до конца.' :
+    track.goal+(s.hero==='7' && !s.money && !track.ready ? ' Нужна монета на гостевой билет.' : '');
   const checks = [[s.setup,q.item],[s.prepared,q.job],[s.deal,'Согласие троих']];
   const attending = guests.filter(id=>{
     const g=invitation(world,s,q,id);
@@ -75,9 +82,9 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
           <button data-sk-panel="guests" aria-pressed="${panel==='guests'}">Гости · ${guests.length}</button>
           <button data-sk-panel="council" aria-pressed="${panel==='council'}">Совет</button>
           <button data-sk-panel="log" aria-pressed="${panel==='log'}">Выборы</button></nav>
-        ${s.project?.status==='united' ? '<p class="sk-debt">Совет готов. В начале любой недели передайте ему встречу до первого хода.</p>' : ''}
+        ${s.project?.status==='united' ? `<p class="sk-debt">Бюджет принят. ${track.ready ? 'В начале любой недели до первого хода выберите «'+track.concede+'» в разделе «Событие».' : track.goal}</p>` : ''}
         ${s.project?.status==='invited' ? '<small>Общий совет поддержал вас. Избегайте срывов до конца сезона.</small>' : ''}
-        ${s.project?.status==='talk' ? `<p class="sk-debt">Совет трёх · ${names[s.project.mediator]} ждёт до конца недели №${s.project.due}. Сначала выполните условие «${q.item}», затем в совете утвердите бюджет за 1 монету и 1 действие.</p>` : ''}
+        ${s.project?.status==='talk' ? `<p class="sk-debt">Совет трёх · ${names[s.project.mediator]} ждёт до конца недели №${s.project.due}. ${s.week===s.project.due ? 'Выполните условие «'+q.item+'», затем в совете утвердите бюджет за 1 монету и 1 действие.' : 'На следующей неделе понадобится 1 монета и 1 действие.'}</p>` : ''}
         ${panel === 'log' ? `${voteDetails(world,s)}${s.log.length ? chronicle(s,images) : '<p>Здесь появятся итоги встреч.</p>'}` :
           panel === 'guests' ? guestList(world,s,q,face,choice) :
           panel === 'council' ? `<p>Поручение на неделю одно. После двух успешных поручений делегат даст вам +1 на выборах.</p>
@@ -86,9 +93,17 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
           `<p>${q.text}</p>
         <div class="sk-compact"><small>${goal}</small><div class="sk-check">${assessment}</div></div>
         <ol class="g-chat">${q.chat.map(([id,line]) => `<li><b>${names[id]}</b>${line}</li>`).join('')}</ol>
+        ${!s.actions.length ? `<div class="sk-message">${face(sender)}<div><small>${names[sender]} · Личное сообщение</small>${message}</div></div>` : ''}
         ${debt(s) ? `<p class="sk-debt">Обещание помочь с переездом · ${names[debt(s).to]} · неделя ${debt(s).due}</p>` : ''}
         ${s.actions.length ? `<p class="sk-reply" role="status">${escape(s.actions.at(-1).reply)}</p>` : ''}
-        ${actions.filter(a=>!a.id.startsWith('motion') && a.id!=='resolve').map(choice).join('')}
+        ${actions.filter(a=>a.id==='trust').map(choice).join('')}
+        <div class="sk-path">
+          <h3>${leaders[s.hero].role} · ${track.resource} ${track.count}${track.ready?' ✓':' из '+track.needed}</h3>
+          ${s.members.length ? `<small>${s.members.map(id=>names[id]).join(' · ')}</small>` : ''}
+          <p>${advice}</p>${personal.map(choice).join('')}
+        </div>
+        <h3>Подготовка встречи</h3>
+        ${actions.filter(a=>!a.personal && !a.id.startsWith('motion') && !['trust','resolve'].includes(a.id)).map(choice).join('')}
         ${q.motion && !s.policy && s.moves ? `<h3>${q.motion[0]}</h3><small>Внесите одно предложение на выборы. Если воздержаться, прежние договорённости останутся.</small>${actions.filter(a=>a.id.startsWith('motion')).map(choice).join('')}` : ''}
         ${choice(actions.at(-1))}`}
       </div>
@@ -101,7 +116,7 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
         ${s.delegate ? `<small>${s.delegate.name} · ${names[s.delegate.id]}</small>` : ''}
         <details open><summary>Как победить</summary>
           <p>Обойдите обоих соперников по голосам. Прогноз — в разделе «Выборы». Без общей встречи или публичной поддержки каждый голосующий даёт вам −2. После удачной встречи попросите гостя поддержать вас.</p>
-          <p>Или до конца четвёртой недели начните переговоры в совете, профинансируйте встречу и передайте совету одну неделю.</p>
+          ${s.independent ? '<p>Вы отказались от общего совета.</p>' : '<p>Для союза начните переговоры в совете до конца четвёртой недели. Утвердите бюджет, выполните личное условие и посвятите неделю договору.</p>'}
           <p>В конце недели стресс 6 завершит партию. Три отмены за сезон приведут к расколу даже при поддержке совета.</p>
         </details>
          ${q.motion ? `<h3>Требования сторон</h3>${factions(world,s,q).map(f=>

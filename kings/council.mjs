@@ -1,3 +1,4 @@
+import { path, rivalMove } from './paths.mjs';
 import { chapter, names, rivals } from './stories.mjs';
 import { guests, opinion, invitation, connection } from './social.mjs';
 import { meet, remember } from './memory.mjs';
@@ -34,7 +35,7 @@ export function councilOptions(w,s,q) {
       changes:{delegate:{id:person,role,name,intro},confirmed,
         deal:s.deal || role==='bridge',prepared:s.prepared || role==='ally'} });
   }
-  if (s.moves && !s.project && s.week+1<s.weeks) {
+  if (s.moves && !s.independent && !s.project && s.week+1<s.weeks) {
     const mediator=['24','60','17'].find(i=>!s.busy.includes(i));
     if (mediator) result.push({id:'unite',cost:'move',label:'Созвать совет трёх сторон',
       hint:'Дело на две недели. Через неделю понадобятся 1 монета, действие и подтверждённая встреча.',
@@ -83,9 +84,11 @@ export function rivalPlan(s,w) {
 
 export function independentActions(w,s,q,report) {
   report.offers = s.offers;
-  for (const {leader,aide} of s.offers) {
+  for (const offer of s.offers) {
+    if (offer.veto) continue;
+    const {leader,aide}=offer;
     const team = report.kind==='together' ? report.guests : report.camps[leader];
-    remember(s,aide,leader,1,names[aide]+' помогает вести сбор · '+names[leader]+'.',[...team,s.hero]);
+    remember(s,aide,leader,1,rivalMove(offer)+'.',[...team,s.hero]);
     meet(s,leader,aide);
   }
   report.decisions = [];
@@ -109,10 +112,9 @@ export function independentActions(w,s,q,report) {
   }
   if (s.project?.due===s.week) {
     if (s.project.status==='signed' && report.kind==='together') {
-      report.treaty='Все трое подписали смету. Теперь можно передать право созыва общему совету.';
+      report.treaty='Все трое подписали смету. '+(path(s).ready ? 'В начале следующей недели можно заключить договор.' : path(s).goal);
       s.project.status='united';
-      s.project.reps=rivals(s);
-      meet(s,...s.project.reps);
+      meet(s,...rivals(s));
     } else {
       report.treaty='Срок переговоров истёк. Без общего бюджета компании отозвали поддержку.';
       s.project=null;

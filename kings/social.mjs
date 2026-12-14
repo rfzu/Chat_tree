@@ -45,7 +45,7 @@ export function invitation(w,s,q,id) {
     + ' · ' + rivals(s).map(i=>names[i]+' '+sign(scores[i].score)).join(' · ');
   const status = (side,reason,fixed = true) => ({ a,best,known,past,link,info,side,reason,fixed });
   if (candidates.includes(id)) return status(id,'Кандидат');
-  const offer = s.offers.find(o=>o.aide===id);
+  const offer = s.offers.find(o=>o.aide===id && !o.veto);
   if (offer) return status(offer.leader,'Уже есть поручение · '+names[offer.leader]);
   if (s.confirmed.includes(id)) return status(s.hero,'Придёт по договорённости');
   const top = Math.max(best,a.score);
@@ -118,7 +118,7 @@ export function socialOptions(w,s,q,id) {
       { changes: { ...s.changes, [id+'>'+s.hero]: (s.changes[id+'>'+s.hero] || 0) + 1 } }));
     if (!s.actions.some(x=>x.id==='invite:'+id)) result.push(make('invite','Позвать',
       willing ? 'Согласится. Место будет за вами.' : 'Откажется. '+reason,
-      willing ? 'Ладно, в пятницу я с вами. Записывай.' : reason,
+      willing ? 'Ладно, я с вами. Записывай.' : reason,
       willing ? { confirmed: [...s.confirmed,id] } : {}));
   }
   result.push(make('vouch','Поручиться','Личное приглашение в обход знакомства. Стресс +1.',

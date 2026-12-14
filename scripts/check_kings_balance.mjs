@@ -12,7 +12,7 @@ const original = JSON.stringify(data);
 const w = createWorld(data,createRelations(data).relation);
 const policies = {
   minimal: () => ['errand'],
-  community: () => ['trust','unite','errand','accept'],
+  community: s => ['trust','unite','errand','accept',s.hero==='59'?'petition':'recruit'],
   campaign: s => s.week===1 ? ['pay','prepare','deal'] :
     ['errand',s.week%2 ? 'motion-2' : 'motion-1','support','ask'],
   mixed: () => null
@@ -41,7 +41,7 @@ for (const hero of Object.keys(leaders)) {
           const social=roster.flatMap(id=>socialOptions(w,s,q,id));
           const candidates=[common,council,social].filter(group=>group.length);
           if (!candidates.length) break;
-          const action=route ? candidates.flat().find(a=>a.id.split(':')[0]===step) : pick(pick(candidates));
+          const action=route ? candidates.flat().find(a=>a.id.split(':')[0]===step || (step==='recruit' && a.id.startsWith('recruit-'))) : pick(pick(candidates));
           if (!action) continue;
           if (action.id.startsWith('invite:')) {
             row.invites++;
