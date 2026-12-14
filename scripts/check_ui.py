@@ -141,6 +141,18 @@ def check_tools(page):
 def check_game(page, url):
     page.goto(url + "#game")
     game = page.locator("#game-screen")
+    for hero in ("2", "35", "5"):
+        game.locator(f'[data-hero="{hero}"]').click()
+        game.locator('[data-move="0"]').click()
+        scene = game.locator(".g-story").inner_text()
+        page.locator("#map-tab").click()
+        page.locator("#game-tab").click()
+        expect(game.locator(".g-story")).to_have_text(scene, use_inner_text=True)
+        page.reload()
+        expect(game.locator(".g-menu")).to_be_visible()
+        expect(game.locator("[data-hero]")).to_have_count(3)
+        expect(game.locator("[data-back], .g-story, .g-end")).to_have_count(0)
+
     for hero, width, answer, ending in [
         ("2", 320, 0, "Ключи от всех квартир"),
         ("35", 1366, 1, "Старший по подходам"),
@@ -150,10 +162,6 @@ def check_game(page, url):
         for turn in range(9):
             expect(game.locator(".g-scene span")).to_have_text(f"Ход {turn + 1} из 9")
             if turn in (2, 6):
-                scene = game.locator(".g-story").inner_text()
-                page.reload()
-                expect(game.locator(".g-story")).to_be_visible()
-                assert scene == game.locator(".g-story").inner_text()
                 expect(game.locator(".g-perk")).to_have_count(1 if turn == 2 else 2)
             assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
             game.locator(f'[data-move="{answer}"]').click()
@@ -195,10 +203,6 @@ def check_goth_king(page):
                 expect(game.locator(".g-player")).to_contain_text("Кружек пива: 3")
                 expect(game.locator('[data-move="0"]')).to_contain_text("Некому провести опрос")
             if turn == 5:
-                before = game.inner_text()
-                page.reload()
-                expect(game.locator(".north-shot")).to_be_visible()
-                assert game.inner_text() == before
                 game.locator(".north-history summary").click()
                 expect(game.locator(".north-history li")).to_have_count(turn)
             assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
@@ -207,6 +211,10 @@ def check_goth_king(page):
         expect(game.locator(".north-log li")).to_have_count(len(path))
         assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
         game.locator("[data-menu]").first.click()
+    expect(game.locator("[data-back]")).to_be_visible()
+    page.reload()
+    expect(game.locator(".g-menu")).to_be_visible()
+    expect(game.locator("[data-back]")).to_have_count(0)
 
 
 def check_pages(page, url, touch):

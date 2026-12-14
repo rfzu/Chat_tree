@@ -2,7 +2,6 @@ import { panorama, renderGoths } from './game-goths-view.mjs';
 import { heroes } from './game-stories.mjs';
 import { play, limits } from './game-model.mjs';
 
-const key = 'govtree.game.v3';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const score = n => n > 0 ? '+' + n : String(n);
 const crown = '<svg class="g-crown" viewBox="0 0 80 46" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 34 5 9Q29 36 40 4Q51 36 75 9L68 34Q40 29 12 34ZM13 40Q40 35 67 40M40 17l4 5-4 5-4-5z"/></svg>';
@@ -13,25 +12,11 @@ export function mount({ root, data, relation }) {
   const people = Object.fromEntries(data.people.map(p => [p.id, p]));
   const images = Object.fromEntries(data.events.map(e => [e.id, escape(e.image)]));
   const portrait = id => !people[id].photo ? '' : `<img class="g-face" src="${escape(people[id].photo)}" alt="">`;
-  let save, state, unavailable = false;
-  try {
-    save = JSON.parse(localStorage.getItem(key));
-    if (!save) {
-      // У старой кампании Короля другие развилки. Сохраняем исходную запись отдельно.
-      const old = JSON.parse(localStorage.getItem('govtree.game.v2') ?? localStorage.getItem('govtree.game.v1'));
-      if (old?.id !== '5') save = old;
-    }
-    if (save) {
-      // В старых сохранениях нет двух ходов выбора перков.
-      save.legacy ??= true;
-      state = play(data, relation, save);
-    }
-  } catch { save = null; }
+  // Партия живёт только до перезагрузки страницы.
+  let session, state;
 
   function show(content) {
-    root.innerHTML = `<div class="g-wrap">${content}
-      ${unavailable ? '<p>Браузер не смог сохранить партию. Она доступна до перезагрузки.</p>' : ''}
-      </div>`;
+    root.innerHTML = `<div class="g-wrap">${content}</div>`;
     root.scrollTop = 0;
     if (root.contains(document.activeElement) || document.activeElement === document.body)
       root.querySelector('h1')?.focus({ preventScroll: true });
@@ -116,11 +101,10 @@ export function mount({ root, data, relation }) {
     const { hero, move, menu: choose, back } = button.dataset;
     if (choose !== undefined) return menu();
     if (back !== undefined) return render();
-    if (hero) save = { id: hero, legacy: false, moves: [], seed: Math.floor(Math.random() * 2 ** 32) };
-    else if (move !== undefined) save.moves.push(Number(move));
+    if (hero) session = { id: hero, moves: [], seed: Math.floor(Math.random() * 2 ** 32) };
+    else if (move !== undefined) session.moves.push(Number(move));
     else return;
-    state = play(data, relation, save);
-    try { localStorage.setItem(key, JSON.stringify(save)); } catch { unavailable = true; }
+    state = play(data, relation, session);
     render();
   });
   render();
