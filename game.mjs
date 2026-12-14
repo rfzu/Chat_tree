@@ -31,7 +31,12 @@ export function mount({ root, data, relation }) {
     show(`<div class="g-menu">${crown}<h1 tabindex="-1">Чья история начнётся сегодня?</h1>
       <p>Станьте во главе славян или спасите готочат за одну ночь в Козлобаре.</p>
       ${state ? '<button data-back>' + (state.end || state.phase === 'end' ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + (state.hero ? campaign : heroes[state.id].name) + '</button>' : ''}
-      <button class="sk-entry" data-sk-open><span><strong>${campaign}</strong>Игорь исключил Воеслава. Налари зовёт друзей в свой чат. На чьей вы стороне?</span><b>Играть →</b></button>
+      <button class="sk-entry" data-sk-open>
+        <img src="images/game/schism/banner.jpg" width="2172" height="724" alt="" fetchpriority="high">
+        <span><strong>${campaign}</strong>Игорь исключил Воеслава. Налари зовёт друзей в свой чат. На чьей вы стороне?
+          <b>Выбрать героя →</b>
+        </span>
+      </button>
       <div class="g-cast">${Object.entries(heroes).map(([id,h]) =>
         `<button data-hero="${id}">${id === '5' ? panorama(0) : `<img class="g-cover" src="${images[h.cover]}" alt="">`}
         ${portrait(id)}<strong>${h.name}</strong><span>${h.intro}</span><b>Начать игру</b></button>`).join('')}</div>
