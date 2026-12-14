@@ -46,6 +46,11 @@
 .g-scene span { position:absolute; top:14px; left:14px; background:#05171ce6; color:#ffda92; border:1px solid var(--gold); padding:6px 16px; }
 .g-story { position:relative; margin-top:-32px; padding:0 3% 20px; }
 .g-story h1 { text-shadow:0 2px 8px #000; }
+.g-chat-scene img { height:clamp(155px,26vh,325px); }
+.g-chat { list-style:none; padding:0; max-width:740px; margin:14px auto; text-align:left; font:16px/1.4 "Segoe UI",sans-serif; }
+.g-chat li { margin:6px 0; }
+.g-chat b { color:var(--gold); margin-right:6px; }
+.g-chat b::after { content:" ·"; }
 .g-story p,.g-end p { max-width:740px; margin:10px auto; font-size:clamp(18px,1.52vw,22px); }
 .g-speaker,.g-ally { display:flex; align-items:center; gap:10px; }
 .g-speaker { justify-content:center; margin:10px 0 15px; color:#ecd5ab; }

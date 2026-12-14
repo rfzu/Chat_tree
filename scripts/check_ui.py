@@ -150,6 +150,9 @@ def check_game(page, url):
         game.locator(f'[data-hero="{hero}"]').click()
         for turn in range(9):
             expect(game.locator(".g-scene span")).to_have_text(f"Ход {turn + 1} из 9")
+            if hero == "5":
+                assert game.locator(".g-chat li").count() >= 5
+                expect(game.locator(".g-chat")).not_to_contain_text("[object Object]")
             if turn in (2, 6):
                 scene = game.locator(".g-story").inner_text()
                 page.reload()

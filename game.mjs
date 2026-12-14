@@ -65,9 +65,10 @@ export function mount({ root, data, relation }) {
 
     show(`<div class="g-board">
       <main>
-        <div class="g-scene"><img src="${images[q.event]}" alt=""><span>Ход ${s.log.length + 1} из ${s.rounds}</span></div>
+        <div class="g-scene${Array.isArray(q.text) ? ' g-chat-scene' : ''}"><img src="${images[q.event]}" alt=""><span>Ход ${s.log.length + 1} из ${s.rounds}</span></div>
         <div class="g-story"><h1 tabindex="-1">${escape(q.title)}</h1>
-        <p>${escape(q.text)}</p>
+        ${Array.isArray(q.text) ? `<ol class="g-chat" aria-label="Готочат">${q.text.map(([name, line]) =>
+          `<li><b>${escape(name)}</b> ${escape(line)}</li>`).join('')}</ol>` : `<p>${escape(q.text)}</p>`}
         ${q.choices[0].perk ? '<h3>Выберите перк до конца партии</h3>' : ''}
         ${q.who ? `<div class="g-speaker">${portrait(q.who)} ${escape(people[q.who].name)} · отношение к вам ${score(q.before)}</div>` : ''}
         ${q.choices.map((c,i) => `<button data-move="${i}"><span>${escape(c.label)}</span><small>${outcome(c,s)}</small></button>`).join('')}
