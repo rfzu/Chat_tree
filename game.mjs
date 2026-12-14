@@ -1,6 +1,7 @@
 import { panorama, renderGoths } from './game-goths-view.mjs';
 import { startSeason, advance } from './kings/season.mjs';
-import { renderSeason } from './kings/view.mjs';
+import { createWorld } from './kings/social.mjs';
+import { renderSeason, selectHero } from './kings/view.mjs';
 import { heroes } from './game-stories.mjs';
 import { play, limits } from './game-model.mjs';
 
@@ -15,7 +16,8 @@ export function mount({ root, data, relation }) {
   const images = Object.fromEntries(data.events.map(e => [e.id, escape(e.image)]));
   const portrait = id => !people[id].photo ? '' : `<img class="g-face" src="${escape(people[id].photo)}" alt="">`;
   // Партия живёт только до перезагрузки страницы.
-  let session, state;
+  const world = createWorld(data, relation);
+  let session, state, panel;
 
   function show(content) {
     root.innerHTML = `<div class="g-wrap">${content}</div>`;
@@ -28,7 +30,7 @@ export function mount({ root, data, relation }) {
     show(`<div class="g-menu">${crown}<h1 tabindex="-1">Чья история начнётся сегодня?</h1>
       <p>Станьте во главе славян или спасите готочат за одну ночь в Козлобаре.</p>
       ${state ? '<button data-back>' + (state.end || state.phase === 'end' ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + (state.hero ? 'Битва за пятницу' : heroes[state.id].name) + '</button>' : ''}
-      <button class="sk-entry" data-sk-open><span><strong>Битва за пятницу</strong>Устройте кинопоказ и соберите две компании за один вечер.</span><b>Играть →</b></button>
+      <button class="sk-entry" data-sk-open><span><strong>Битва за пятницу</strong>Выберите организатора и соберите две компании за один вечер.</span><b>Играть →</b></button>
       <div class="g-cast">${Object.entries(heroes).map(([id,h]) =>
         `<button data-hero="${id}">${id === '5' ? panorama(0) : `<img class="g-cover" src="${images[h.cover]}" alt="">`}
         ${portrait(id)}<strong>${h.name}</strong><span>${h.intro}</span><b>Начать игру</b></button>`).join('')}</div>
@@ -93,7 +95,7 @@ export function mount({ root, data, relation }) {
 
   function render() {
     if (!state) menu();
-    else if (state.hero) show(renderSeason(state, { images, portrait, escape }));
+    else if (state.hero) show(renderSeason(state, { images, portrait, escape, panel, world }));
     else if (state.id === '5') show(renderGoths(state, { portrait, score, crown, data, escape }));
     else if (state.end) finish(state);
     else chapter(state);
@@ -105,12 +107,19 @@ export function mount({ root, data, relation }) {
     const { hero, move, menu: choose, back } = button.dataset;
     if (choose !== undefined) return menu();
     if (back !== undefined) return render();
-    if ('skOpen' in button.dataset || 'skRestart' in button.dataset) {
-      state = startSeason();
+    if ('skOpen' in button.dataset) return show(selectHero(portrait));
+    if (button.dataset.skPanel) {
+      panel = button.dataset.skPanel;
+      return render();
+    }
+    if (button.dataset.skHero || 'skRestart' in button.dataset) {
+      state = startSeason(button.dataset.skHero || state.hero, Math.floor(Math.random() * 2 ** 32));
+      panel = 'plan';
       return render();
     }
     if (button.dataset.sk) {
-      state = advance(state, button.dataset.sk);
+      state = advance(state, button.dataset.sk, world);
+      panel = 'plan';
       return render();
     }
     if (hero) session = { id: hero, moves: [], seed: Math.floor(Math.random() * 2 ** 32) };
