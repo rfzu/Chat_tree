@@ -93,14 +93,14 @@ export function renderSeason(s, { images:events, portrait, escape, panel, world 
         ${s.project?.status==='talk' ? `<p class="sk-debt">Совет трёх · ${names[s.project.mediator]} ждёт до конца недели №${s.project.due}. ${s.week===s.project.due ? 'Выполните условие «'+q.item+'», затем в совете утвердите бюджет за 1 монету и 1 действие.' : 'На следующей неделе понадобится 1 монета и 1 действие.'}</p>` : ''}
         ${panel === 'log' ? `${forecast}${voteDetails(s,vote)}${s.log.length ? chronicle(s,images) : '<p>Здесь появятся итоги встреч.</p>'}` :
           panel === 'guests' ? guestList(world,s,q,face,choice,vote) :
-          panel === 'council' ? `<p>Поручение на неделю одно. После двух успешных поручений делегат даст вам +1 на выборах.</p>
+          panel === 'council' ? `<p>В совет можно назначить одного помощника на неделю. После двух успешных поручений он даст вам +1 на выборах.</p>
             <p class="sk-reply">${movesOfRivals(s.offers)}</p>
             ${councilOptions(world,s,q).map(choice).join('') || '<p>Все задачи на эту неделю распределены.</p>'}` :
           eventPanel(s,q,{actions,choice,track,face,goal,assessment,escape})}
       </div>
     </main>
     <aside><div class="g-player">${face(s.hero)}<div><h2>${names[s.hero]}</h2><i>${q.place} · ${s.log.filter(e=>e.kind==="cancel").length} из 3 отмен</i></div></div>
-      <div class="sk-stats">${[['Действия',s.moves],['Поручение',s.task ? 0 : 1],['Касса',s.money],['Стресс',s.stress+'/6']].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div>
+      <div class="sk-stats">${[['Действия',s.moves],['Поручения',s.tasksLeft],['Касса',s.money],['Стресс',s.stress+'/6']].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div>
       <div class="sk-side"><h3>Условия встречи</h3><p>${goal}</p>
         <div class="sk-check">${assessment}</div>
         <p>${movesOfRivals(s.offers)}</p>
@@ -140,7 +140,7 @@ function eventPanel(s,q,{actions,choice,track,face,goal,assessment,escape}) {
       <div class="sk-compact"><small>${goal}</small><div class="sk-check">${assessment}</div></div>
       ${debt(s) ? `<p class="sk-debt">Обещание помочь с переездом · ${names[debt(s).to]} · неделя ${debt(s).due}</p>` : ''}
       ${last ? `<p class="sk-reply" role="status">${escape(last.reply)}</p>` : ''}
-      <small class="sk-remaining">Действий · ${s.moves}　 Поручений · ${s.task ? 0 : 1}　 Касса · ${s.money}</small>
+      <small class="sk-remaining">Действий · ${s.moves}　 Поручений · ${s.tasksLeft}　 Касса · ${s.money}</small>
       ${confirm ? choice(confirm) : ''}
       ${personal.length || !last ? `<div class="sk-path">
         <h3>${track.resource} · ${track.count}${track.ready?' ✓':' из '+track.needed}</h3>

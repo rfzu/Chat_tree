@@ -21,15 +21,20 @@ export function debt(s) {
   return s.debts.find(d=>d.status === 'open');
 }
 
-function resolveDebt(s,status) {
-  const d = debt(s);
+function resolveDebt(s,status,d = debt(s)) {
   d.status = status;
   const [change, text] = {
     kept:[2,'обещание помочь с переездом выполнено'],
     broken:[-3,'в день переезда так никто и не приехал'],
-    repaired:[2,'расходы на грузовое такси возмещены']
+    repaired:[2,'расходы на грузовое такси возмещены'],
+    forgiven:[3,'после разговора с Ешкой обида за переезд прошла']
   }[status];
   remember(s,d.to,d.from,change,names[d.to] + ' · ' + text + '.',d.witnesses);
+}
+
+export function forgivePromise(s,d) {
+  resolveDebt(s,'forgiven',d);
+  s.stress = Math.max(0,s.stress-2);
 }
 
 export function promiseActions(s) {
@@ -63,9 +68,8 @@ export function applyPromise(s,action) {
     d.postponed = true;
   }
   if (action.id==='repair') {
-    s.debts.find(d=>d.status==='broken').status='open';
     s.money--;
-    resolveDebt(s,'repaired');
+    resolveDebt(s,'repaired',s.debts.find(d=>d.status==='broken'));
   }
   if (action.id.startsWith('favor:')) {
     s.debts.find(d=>d.to===action.person && d.status==='kept').status='returned';
@@ -86,7 +90,7 @@ export function settle(s,report) {
     remember(s,a,b,1,names[a]+' и '+names[b]+' вместе остались на уборку.',report.guests);
   }
   for (const id of s.confirmed) {
-    if (report.kind==='cancel') remember(s,id,s.hero,-1,names[id]+' · планы на вечер пришлось отменить.',[s.hero]);
-    else meet(s,s.hero,id);
+    if (report.kind!=='cancel') meet(s,s.hero,id);
+    else if (!s.luck?.guests?.includes(id)) remember(s,id,s.hero,-1,names[id]+' · планы на вечер пришлось отменить.',[s.hero]);
   }
 }

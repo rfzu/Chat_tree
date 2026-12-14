@@ -114,6 +114,99 @@ test('Одно место в совете, поручения и договор 
 
 const season = (...weeks) => weeks.flatMap((week,i)=>[...(i ? ['next'] : []),...week,'resolve']);
 const errand = ['errand'];
+
+test('Одна удача за сезон, включая досрочное поражение на второй неделе', () => {
+  const schedule = new Set();
+  for (const hero of candidates) {
+    for (const seed of [0,1,2]) {
+      const s = replay(w,hero,seed,season(...Array(6).fill(errand)));
+      const events = s.log.filter(r=>r.luck);
+      assert.equal(events.length,1);
+      schedule.add(events[0].week);
+      assert.equal(s.luck,null);
+    }
+  }
+  assert.deepEqual(schedule,new Set([2,3,4]));
+  const ad = ['sponsor','vouch:17','errand'];
+  const early = replay(w,'7',2,season(ad,ad));
+  assert.equal(early.end,'stress');
+  assert.equal(early.week,2);
+  assert.deepEqual(early.log.map(r=>!!r.luck),[false,true]);
+});
+
+test('ТЕХ пополняет кассу сверх недельного дохода, не тратя ход и не мешая договору', () => {
+  const ids = season(['unite','errand'],['errand','accept']);
+  const before = replay(w,'18',0,ids);
+  const s = advance(before,'next',w);
+  assert.equal(s.luck.id,'money');
+  assert.equal(s.money,before.money+1+2);
+  assert.equal(s.moves,2);
+  assert.deepEqual(s.actions,[]);
+  assert.deepEqual(s,advance(before,'next',w));
+  const signed = advance(s,'trust',w);
+  assert.equal(signed.tasksLeft,0);
+  assert.equal(signed.project.status,'invited');
+  assert.equal(advance(advance(signed,'resolve',w),'next',w).money,s.money+1);
+});
+
+test('Король готов даёт второе поручение на неделю, место в совете остаётся одно', () => {
+  const ids = [...season(errand,errand,errand),'next'];
+  const s = replay(w,'18',2,ids);
+  assert.equal(s.luck.id,'task');
+  assert.equal(s.tasksLeft,2);
+  const prepared = advance(s,'prepare',w);
+  const both = advance(prepared,'errand',w);
+  assert.equal(both.tasksLeft,0);
+  assert.equal(both.moves,2);
+  assert.throws(()=>advance(both,'role-host',w));
+  const report = advance(advance(both,'deal',w),'resolve',w);
+  assert.equal(report.log.at(-1).kind,'together');
+  assert.equal(advance(report,'next',w).tasksLeft,1);
+  const council = advance(s,'role-ally',w);
+  assert.throws(()=>advance(council,'role-host',w));
+  assert.equal(advance(council,'errand',w).tasksLeft,0);
+  assert.equal(advance(advance(s,'errand',w),'role-ally',w).tasksLeft,0);
+});
+
+test('Лина приводит двух новых гостей, отмена не создаёт лишних обид', () => {
+  const s = replay(w,'18',1,['errand','resolve','next']);
+  assert.equal(s.luck.id,'guests');
+  assert.equal(new Set(s.confirmed).size,2);
+  const held = advance(advance(s,'errand',w),'resolve',w);
+  const canceled = advance(s,'resolve',w);
+  for (const id of s.luck.guests) {
+    const g = invitation(w,{...s,confirmed:[]},scene(s),id);
+    assert.ok(!g.fixed && g.side!==s.hero);
+    assert.ok(held.log.at(-1).guests.includes(id));
+    assert.equal(canceled.changes[id+'>18'],s.changes[id+'>18']);
+  }
+});
+
+test('Ешка снимает только штраф за сорванный переезд, без ответной услуги', () => {
+  const before = replay(w,'18',4,season(['promise:17','errand'],errand));
+  assert.equal(before.debts[0].status,'broken');
+  const s = advance(before,'next',w);
+  assert.equal(s.luck.id,'peace');
+  assert.equal(s.stress,before.stress-2);
+  assert.equal(s.changes['17>18'],before.changes['17>18']+3);
+  assert.equal(s.debts[0].status,'forgiven');
+  assert.throws(()=>advance(s,'repair',w));
+  assert.throws(()=>advance(s,'favor:17',w));
+});
+
+test('После общей встречи симпатизирующий гость может сам поддержать кандидата', () => {
+  const s = replay(w,'18',1,['pay','prepare','deal','resolve','next']);
+  assert.equal(s.luck.id,'support');
+  const id = s.luck.speaker;
+  assert.deepEqual(s.backers,[id]);
+  assert.ok(s.log[0].guests.includes(id) && !s.busy.includes(id));
+  const ballot = election(w,s).ballots.find(b=>b.id===id);
+  assert.ok(ballot.sympathy[s.hero]>0);
+  assert.equal(ballot.campaign,2);
+  assert.equal(s.moves,2);
+  assert.throws(()=>advance(s,'support:'+id,w));
+});
+
 const personalMoves = {18:[[],[]],59:[['petition'],['petition']],7:[['recruit-63'],['recruit-4']]};
 const joint = id => [['unite','errand',...personalMoves[id][0]],['errand','accept',...personalMoves[id][1]],['trust'],errand,errand,errand];
 const endorsements = {18:[4,5,24,28,29,57],59:[4,5,28,29,35,57],7:[2,4,17,24,28,29]};

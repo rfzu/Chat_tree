@@ -3,6 +3,7 @@ import { chapter, names, rivals } from './stories.mjs';
 import { guests, opinion, invitation, connection } from './social.mjs';
 import { meet, remember } from './memory.mjs';
 import { agenda, objection } from './agenda.mjs';
+import { pick } from './random.mjs';
 
 const roles = {
   host: ['Организатор', ['29','4','35'], 'Позовёт до двух гостей, которые к нему расположены.'],
@@ -14,7 +15,7 @@ const roles = {
 export function councilOptions(w,s,q) {
   if (s.phase!=='plan') return [];
   const result=[];
-  if (!s.task) for (const [role,[name,ids,hint]] of Object.entries(roles)) {
+  if (s.tasksLeft && !s.delegate) for (const [role,[name,ids,hint]] of Object.entries(roles)) {
     if ((role==='bridge' && s.deal) || (role==='ally' && s.prepared)) continue;
     const person = ids.find(i=>!s.busy.includes(i));
     if (!person) continue;
@@ -71,11 +72,7 @@ export function rivalPlan(s,w) {
     pool.sort((a,b)=>priority(b)-priority(a));
     const recent = s.log.at(-1)?.offers.find(o=>o.leader===leader)?.aide;
     const fresh = pool.filter(i=>i!==recent).slice(0,3);
-    let hash = (s.seed + Math.imul(s.week, 0x9e3779b9) + Number(leader)) >>> 0;
-    hash = Math.imul(hash ^ (hash >>> 16), 0x21f0aaad);
-    hash = Math.imul(hash ^ (hash >>> 15), 0x735a2d97);
-    const roll = (hash ^ (hash >>> 15)) >>> 0;
-    const aide = fresh[Math.floor(roll / 2**32 * fresh.length)];
+    const aide = pick(s.seed + Math.imul(s.week, 0x9e3779b9) + Number(leader),fresh);
     s.busy.push(aide);
     s.offers.push({leader,aide});
   }

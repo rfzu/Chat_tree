@@ -41,7 +41,7 @@ export function politicalOptions(w,s,q) {
     options.push({id:'trust',cost:'mandate',label:path(s).concede,
       hint:names[a]+' и '+names[b]+' сами соберут всех. Взамен вы возглавите совет.',
       reply:path(s).reply,
-      changes:{project:{...s.project,status:'invited'},deal:true,setup:true,prepared:true,task:'trust',moves:0}});
+      changes:{project:{...s.project,status:'invited'},deal:true,setup:true,prepared:true,tasksLeft:0,moves:0}});
   }
   return options;
 }

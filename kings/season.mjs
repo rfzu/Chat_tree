@@ -4,14 +4,17 @@ import { assign, councilOptions, independentActions, rivalPlan } from './council
 import { attendance, roster, socialOptions } from './social.mjs';
 import { chapter, leaders, weeks } from './stories.mjs';
 import { applyPromise, debt, heard, promiseActions, settle } from './memory.mjs';
+import { luckyBreak } from './luck.mjs';
 
 export const scene = chapter;
 export const stressLimit = 6;
 
 function beginWeek(s,w) {
-  Object.assign(s, { message:privateMessage(s), phase:'plan', policy:null, delegate:null, actions:[], moves:2, task:null,
+  Object.assign(s, { message:privateMessage(s), phase:'plan', policy:null, delegate:null, actions:[], moves:2, tasksLeft:1,
     confirmed:[], prepared:false, setup:false, deal:false });
-  return rivalPlan(s,w);
+  rivalPlan(s,w);
+  s.luck = luckyBreak(w,s);
+  return s;
 }
 
 export function startSeason(w,hero = '18',seed = 0) {
@@ -46,13 +49,14 @@ export function options(s,w) {
         changes:{money:s.money+2,stress:s.stress+price}});
     }
     if (!s.deal) add('deal','move','Получить согласие обоих соперников.',{deal:true});
-    if (!s.setup && s.money >= 2) add('pay','move',q.item+' · 2 монеты. Поручение останется свободным.',
+    if (!s.setup && s.money >= 2) add('pay','move',q.item+' · 2 монеты. Без поручения.',
       {money:s.money-2,setup:true});
   }
-  if (!s.task) {
+  if (s.tasksLeft) {
     if (!s.setup) add('errand','task',q.item+' · Бесплатно. Встреча для своих состоится.',{setup:true});
-    if (!s.prepared) add('prepare','task',q.job+(s.setup ? (s.deal ? ' · Все три стороны соберутся вместе.' : ' · Нужно ещё согласие троих.') : ' · Для встречи понадобятся 2 монеты.'),
-      {prepared:true});
+    const hint = s.setup ? (s.deal ? 'Все три стороны соберутся вместе.' : 'Нужно ещё согласие троих.') :
+      s.tasksLeft>1 ? 'Второе поручение можно потратить на «'+q.item+'».' : 'Для встречи понадобятся 2 монеты.';
+    if (!s.prepared) add('prepare','task',q.job+' · '+hint,{prepared:true});
   }
   list.push(...personalOptions(w,s),...politicalOptions(w,s,q));
   const estimate = outcome(s);
@@ -70,9 +74,9 @@ function finishWeek(w,s) {
   const q = scene(s);
   const report = outcome(s);
   Object.assign(report,attendance(w,s,q,report.kind),{
-    message:s.message, week:s.week, image:q.image, chapter:q.title, policy:s.policy, actions:s.actions.slice()
+    message:s.message, luck:s.luck, week:s.week, image:q.image, chapter:q.title, policy:s.policy, actions:s.actions.slice()
   });
-  if (s.task==='trust') {
+  if (s.actions.some(a=>a.id==='trust')) {
     report.treaty=path(s).reply;
   }
   settle(s,report);
@@ -99,7 +103,7 @@ export function advance(s,id,w) {
   const next = structuredClone(s);
   if (id==='resolve') return finishWeek(w,next);
   if (action.cost==='move') next.moves--;
-  if (action.cost==='task') next.task=id;
+  if (action.cost==='task') next.tasksLeft--;
   assign(next,action);
   Object.assign(next,action.changes);
   applyPromise(next,action);
