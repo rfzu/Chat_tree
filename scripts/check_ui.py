@@ -144,15 +144,11 @@ def check_game(page, url):
     for hero, width, answer, ending in [
         ("2", 320, 0, "Ключи от всех квартир"),
         ("35", 1366, 1, "Старший по подходам"),
-        ("5", 375, 0, "Теперь мы все шизы"),
     ]:
         page.set_viewport_size({"width": width, "height": 768})
         game.locator(f'[data-hero="{hero}"]').click()
         for turn in range(9):
             expect(game.locator(".g-scene span")).to_have_text(f"Ход {turn + 1} из 9")
-            if hero == "5":
-                assert game.locator(".g-chat li").count() >= 5
-                expect(game.locator(".g-chat")).not_to_contain_text("[object Object]")
             if turn in (2, 6):
                 scene = game.locator(".g-story").inner_text()
                 page.reload()
@@ -165,6 +161,33 @@ def check_game(page, url):
         expect(game.locator("li")).to_have_count(9)
         assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
         game.locator("[data-menu]").click()
+
+
+def check_goth_king(page):
+    game = page.locator("#game-screen")
+    for width, path, title in [
+        (320, "00000101", "Теперь мы все шизы"),
+        (1366, "00000202", "Ряд первый, место восемь"),
+        (800, "0020101", "Удалить для всех"),
+    ]:
+        page.set_viewport_size({"width": width, "height": 800})
+        game.locator('[data-hero="5"]').click()
+        for turn, move in enumerate(path):
+            expect(game.locator(".north-shot")).to_contain_text(f"Глава {turn + 1} из 8")
+            assert game.locator(".g-chat li").count() >= 2
+            if turn == 5:
+                before = game.inner_text()
+                page.reload()
+                expect(game.locator(".north-shot")).to_be_visible()
+                assert game.inner_text() == before
+                game.locator(".north-history summary").click()
+                expect(game.locator(".north-history li")).to_have_count(turn)
+            assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
+            game.locator(f'[data-move="{move}"]').click()
+        expect(game.locator("h1")).to_have_text(title)
+        expect(game.locator(".north-log li")).to_have_count(len(path))
+        assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
+        game.locator("[data-menu]").first.click()
 
 
 def check_pages(page, url, touch):
@@ -217,6 +240,7 @@ def run(engine, url):
         page.locator("#game-tab").press("ArrowRight")
         expect(page.locator("#map-screen")).to_be_visible()
         check_game(page, url)
+        check_goth_king(page)
         check_pages(page, url, engine.name == "chromium")
         assert not errors, errors
         print(f"{engine.name}: OK, {len(SIZES)} viewport sizes")

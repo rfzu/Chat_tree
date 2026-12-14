@@ -1,7 +1,8 @@
+import { panorama, renderGoths } from './game-goths-view.mjs';
 import { heroes } from './game-stories.mjs';
-import { play, limits, rounds } from './game-model.mjs';
+import { play, limits } from './game-model.mjs';
 
-const key = 'govtree.game.v1';
+const key = 'govtree.game.v2';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const score = n => n > 0 ? '+' + n : String(n);
 const crown = '<svg class="g-crown" viewBox="0 0 80 46" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 34 5 9Q29 36 40 4Q51 36 75 9L68 34Q40 29 12 34ZM13 40Q40 35 67 40M40 17l4 5-4 5-4-5z"/></svg>';
@@ -15,6 +16,11 @@ export function mount({ root, data, relation }) {
   let save, state, unavailable = false;
   try {
     save = JSON.parse(localStorage.getItem(key));
+    if (!save) {
+      // У старой кампании Короля другие развилки. Сохраняем исходную запись отдельно.
+      const old = JSON.parse(localStorage.getItem('govtree.game.v1'));
+      if (old?.id !== '5') save = old;
+    }
     if (save) {
       // В старых сохранениях нет двух ходов выбора перков.
       save.legacy ??= true;
@@ -33,12 +39,12 @@ export function mount({ root, data, relation }) {
 
   function menu() {
     show(`<div class="g-menu">${crown}<h1 tabindex="-1">Чья история начнётся сегодня?</h1>
-      <p>Станьте во главе славян или спасите готочат. В каждой истории ${rounds} ходов и два перка.</p>
+      <p>Станьте во главе славян или спасите готочат в последнюю ночь «Севера».</p>
       ${state ? '<button data-back>' + (state.end ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + heroes[state.id].name + '</button>' : ''}
       <div class="g-cast">${Object.entries(heroes).map(([id,h]) =>
-        `<button data-hero="${id}"><img class="g-cover" src="${images[h.cover]}" alt="">
+        `<button data-hero="${id}">${id === '5' ? panorama(0) : `<img class="g-cover" src="${images[h.cover]}" alt="">`}
         ${portrait(id)}<strong>${h.name}</strong><span>${h.intro}</span><b>Начать игру</b></button>`).join('')}</div>
-      <small>${state ? 'Новая игра заменит текущую партию. ' : ''}Шуточные истории по мотивам чата. Реплики вымышлены.</small></div>`);
+      <small>${state ? 'Новая игра заменит текущую партию. ' : ''}Истории по мотивам чата. Сюжеты и реплики вымышлены.</small></div>`);
   }
 
   function stats(s) {
@@ -61,14 +67,13 @@ export function mount({ root, data, relation }) {
 
   function chapter(s) {
     const h = heroes[s.id], q = s.current;
-    const allies = [...new Set([...(h.council ?? []), ...s.friends])];
+    const allies = s.friends;
 
     show(`<div class="g-board">
       <main>
-        <div class="g-scene${Array.isArray(q.text) ? ' g-chat-scene' : ''}"><img src="${images[q.event]}" alt=""><span>Ход ${s.log.length + 1} из ${s.rounds}</span></div>
+        <div class="g-scene"><img src="${images[q.event]}" alt=""><span>Ход ${s.log.length + 1} из ${s.rounds}</span></div>
         <div class="g-story"><h1 tabindex="-1">${escape(q.title)}</h1>
-        ${Array.isArray(q.text) ? `<ol class="g-chat" aria-label="Готочат">${q.text.map(([name, line]) =>
-          `<li><b>${escape(name)}</b> ${escape(line)}</li>`).join('')}</ol>` : `<p>${escape(q.text)}</p>`}
+        <p>${escape(q.text)}</p>
         ${q.choices[0].perk ? '<h3>Выберите перк до конца партии</h3>' : ''}
         ${q.who ? `<div class="g-speaker">${portrait(q.who)} ${escape(people[q.who].name)} · отношение к вам ${score(q.before)}</div>` : ''}
         ${q.choices.map((c,i) => `<button data-move="${i}"><span>${escape(c.label)}</span><small>${outcome(c,s)}</small></button>`).join('')}
@@ -77,16 +82,16 @@ export function mount({ root, data, relation }) {
       <aside><div class="g-player">${portrait(s.id)}<div><h2>${h.name}</h2><i>${h.goal}</i></div></div>
         ${stats(s)}
         ${s.perks.map(p => `<details class="g-perk" open><summary>✦ ${p.name}</summary><p>${p.description}</p></details>`).join('')}
-        <details open><summary>Как победить</summary><p>${h.rules ?? rules} Первый вариант даёт союзника, если отношение вырастет до +2 или выше. ${h.council ? 'Соберите три кассеты, чтобы узнать, что скрывает магнитола Ская.' : 'Три странных решения откроют особый финал.'}</p></details>
-        ${allies.length ? (h.council ? '<h3>Свита и союзники</h3>' : '<h3>Вас поддерживают</h3>') + allies.map(id =>
-          `<div class="g-ally">${portrait(id)}${escape(people[id].name)} ${h.council && s.friends.includes(id) ? '✓' : ''} <b>${score(s.links[id])}</b></div>`).join('') : ''}
+        <details open><summary>Как победить</summary><p>${rules} Первый вариант даёт союзника, если отношение вырастет до +2 или выше. Три странных решения откроют особый финал.</p></details>
+        ${allies.length ? '<h3>Вас поддерживают</h3>' + allies.map(id =>
+          `<div class="g-ally">${portrait(id)}${escape(people[id].name)} <b>${score(s.links[id])}</b></div>`).join('') : ''}
         <button data-menu>Выбор героя</button>
       </aside></div>`);
   }
 
   function finish(s) {
     const h = heroes[s.id], [title, epilogue] = h.ends[s.end];
-    const result = (h.labels ?? endings)[s.end];
+    const result = endings[s.end];
     const won = ['friends','power'].includes(s.end);
     show(`<main class="g-end"><header><img class="g-cover" src="${images[s.log.at(-1).event]}" alt="">
         ${won ? crown : portrait(s.id)}<div>${result} · ${won ? h.title : h.name}</div>
@@ -100,6 +105,7 @@ export function mount({ root, data, relation }) {
 
   function render() {
     if (!state) menu();
+    else if (state.id === '5') show(renderGoths(state, { portrait, score, crown }));
     else if (state.end) finish(state);
     else chapter(state);
   }

@@ -1,4 +1,5 @@
 import { clamp } from './relations.mjs';
+import { playGoths } from './game-goths.mjs';
 import { heroes } from './game-stories.mjs';
 
 export const limits = { friends: 3, power: 8, stress: 8, weird: 3 };
@@ -48,14 +49,14 @@ function scene(data, state, random) {
       ({ label, perk: { name, effect, description: effects[effect] } })) };
   }
   if (step === state.rounds - 1) {
-    return { title: hero.councilTitle ?? 'Великий сход', event: hero.cover, text: hero.ballot, choices: [
-      { label: hero.routes?.[0] ?? 'Позвать союзников', route: 'friends' },
-      { label: hero.routes?.[1] ?? 'Потребовать корону', route: 'power' },
+    return { title: 'Великий сход', event: hero.cover, text: hero.ballot, choices: [
+      { label: 'Позвать союзников', route: 'friends' },
+      { label: 'Потребовать корону', route: 'power' },
       ...(state.weird >= limits.weird ? [{ label: hero.secret, route: 'weird' }] : [])
     ] };
   }
   const fork = state.friends.length >= 2 ? 0 : 1;
-  const fixed = [...hero.opening, hero.interludes?.[0], hero.fork[fork], hero.interludes?.[1], hero.last];
+  const fixed = [...hero.opening, null, hero.fork[fork], null, hero.last];
   const [event, title, who, text, bond, order, joke] = fixed[step - state.perks.length] ?? encounter(data, state, random);
   const has = effect => state.perks.some(p => p.effect === effect);
   const before = state.links[who];
@@ -70,6 +71,7 @@ function scene(data, state, random) {
 export function play(data, relation, { id, seed, moves, legacy = false }) {
   if (!Object.hasOwn(heroes, id) || typeof id !== 'string' || !Number.isInteger(seed) ||
       !Array.isArray(moves) || moves.length > rounds) throw Error('Неверная партия');
+  if (id === '5') return playGoths(relation, moves);
   let n = seed;
   const random = () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296);
   const links = Object.fromEntries(data.people.map(p => [p.id, relation(p.id, id).level]));
@@ -87,7 +89,7 @@ export function play(data, relation, { id, seed, moves, legacy = false }) {
     } else if (choice.route) {
       const key = choice.route;
       const score = key === 'friends' ? state.friends.length : state[key];
-      state.end = score >= limits[key] ? key : (heroes[id].failures?.[key] ?? 'miss');
+      state.end = score >= limits[key] ? key : 'miss';
     } else {
       links[who] = choice.after;
       if (index === 0 && choice.after >= 2) state.friends.push(who);

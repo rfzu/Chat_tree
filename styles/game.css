@@ -33,7 +33,7 @@
 .g-cast { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; max-width:1200px; margin:22px auto; }
 .g-cast button { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; overflow:hidden; min-height:clamp(370px,56vh,590px); padding:40px 24px 30px; }
 .g-cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mask-image:linear-gradient(#000 12%,#0007 48%,transparent 86%); }
-.g-cast button > :not(.g-cover),.g-end header > :not(.g-cover) { position:relative; }
+.g-cast button > :not(.g-cover,.north-art),.g-end header > :not(.g-cover,.north-art) { position:relative; }
 .g-face { width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--gold); }
 :is(.g-cast,.g-player,.g-end) .g-face { width:clamp(105px,16vh,160px); height:clamp(105px,16vh,160px); border:4px double var(--gold); box-shadow:0 0 0 5px #051719bb,0 6px 24px #0009; }
 .g-cast strong { margin:20px auto 8px; font-size:clamp(27px,2.6vw,38px); text-shadow:0 2px 6px #000; }
@@ -46,7 +46,6 @@
 .g-scene span { position:absolute; top:14px; left:14px; background:#05171ce6; color:#ffda92; border:1px solid var(--gold); padding:6px 16px; }
 .g-story { position:relative; margin-top:-32px; padding:0 3% 20px; }
 .g-story h1 { text-shadow:0 2px 8px #000; }
-.g-chat-scene img { height:clamp(155px,26vh,325px); }
 .g-chat { list-style:none; padding:0; max-width:740px; margin:14px auto; text-align:left; font:16px/1.4 "Segoe UI",sans-serif; }
 .g-chat li { margin:6px 0; }
 .g-chat b { color:var(--gold); margin-right:6px; }
@@ -121,4 +120,68 @@
   .g-cast b { margin-top:6px; }
   .g-cast span { font-size:16px; }
   .g-menu p { font-size:18px; }
+}
+
+/* «До первого поезда» */
+.north-art { position:absolute; inset:0; overflow:hidden; container-type:size; }
+.north-art::before {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:max(100%,308cqh);
+  aspect-ratio:3.08;
+  background:url("../images/game/north.png") center calc(var(--frame) * 100% / 3) / 100% 405%;
+}
+.g-cast .north-art { mask-image:linear-gradient(black,transparent 90%); }
+.north { background:#0d1925; --gold:#f3c88a; --ink:#101c29; }
+.north-shot { height:clamp(165px,26vh,320px); position:relative; }
+.north-shot .north-art { mask-image:linear-gradient(black 58%,transparent); }
+.north-shot span:last-child {
+  position:absolute; top:14px; left:16px; background:#0b1525e6;
+  padding:6px 12px; color:var(--gold); border:1px solid #ba965e;
+  font:14px/1.35 "Segoe UI",sans-serif;
+}
+.north .g-story p { text-align:left; font-size:clamp(18px,1.42vw,21px); }
+.north .g-chat { border-block:1px solid #9faabe45; padding:6px 0; color:#e0e6f4; }
+.north .g-story button { background:linear-gradient(115deg,#27374a,#152333); }
+.north .g-story button:hover,.north .g-story button:focus-visible { background:#354a62; }
+.north .g-story button small { text-align:left; flex:0 0 46%; max-width:46%; color:#d5dce7; }
+.north .g-story button em,.north .g-story button strong { display:block; font-style:normal; color:var(--gold); }
+.north .g-story button.north-risk small { color:#ffac99; }
+.north .g-story button strong { color:#ffac99; font-weight:600; }
+.north aside { background:linear-gradient(#1b2b3d,#0b1520); }
+.north-court { margin:18px 0; display:grid; grid-template-columns:1fr 1fr; gap:12px; font:15px/1.3 "Segoe UI",sans-serif; }
+.north-court div { display:flex; text-align:left; align-items:center; gap:9px; }
+.north-court b { display:block; color:#ffb89a; }
+.north-court .loyal { color:#95e8cf; }
+.north-court div:last-child { display:block; }
+.north-court div:last-child b { float:right; color:#fff1d4; }
+.north-court progress { display:block; width:100%; height:9px; margin-top:5px; accent-color:#cc6257; }
+.north-ledger,.north-memory { text-align:left; }
+.north-ledger p { font:15px/1.4 "Segoe UI",sans-serif; margin:9px 0; color:#e0e6f4; }
+.north .north-memory { padding:12px 0; border-block:1px solid #9faabe60; font-style:italic; }
+.north-history ol { padding:0; list-style:none; }
+.north-history li + li { margin-top:14px; }
+.north-history .north-art { display:none; }
+.north-history h3 { margin-top:4px; font-size:18px; }
+.north.g-end header .north-art { mask-image:linear-gradient(#0009,transparent); }
+.north.g-end h2 { margin:28px 0; }
+.north.g-end li .north-art { position:relative; inset:auto; flex:0 0 27%; aspect-ratio:2; border:1px solid #b68b49; }
+.north.g-end li h3 { margin-top:6px; }
+@media (max-width:800px) {
+  .north-court { order:-1; grid-template-columns:repeat(4,1fr); margin:0 10px 10px; font-size:12px; gap:4px; }
+  .north-court div { gap:4px; justify-content:center; }
+  .north-court .g-face { width:28px; height:28px; }
+  .north-shot { height:clamp(135px,21vh,210px); }
+  .north .g-story button small { max-width:none; }
+  .north .north-memory,.north-ledger { margin:0 16px; }
+  .north.g-end li .north-art { aspect-ratio:1; }
+  .north .g-chat { font-size:15px; }
+}
+@media (max-width:390px) {
+  .north-court .g-face { display:none; }
+  .north-court div:last-child b { float:none; }
+  .north-court progress { display:none; }
 }
