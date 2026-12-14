@@ -82,9 +82,9 @@ export function renderRecommendations(root, recommendations, ready) {
   if (!ready) { panel.replaceChildren(); return; }
   panel.innerHTML = ['a', 'b'].map(side => {
     const label = side === 'a' ? 'А' : 'Б';
-    return `<section class="conflict-side-${side}"><h2>Перки для ${label}</h2>
-      <div class="conflict-recommendation-list">${recommendations[side].map(({ trait, own, opposing, gain }) =>
-        `<button type="button" data-conflict-recommend-side="${side}" data-conflict-recommend-trait="${escapeHtml(trait.id)}" title="Свои кандидаты: ${own}; кандидаты другой стороны: ${opposing}"><span>${escapeHtml(trait.label)}</span><strong>+${gain} к перевесу</strong></button>`
-      ).join('') || '<span>Нет перка, который улучшит перевес</span>'}</div></section>`;
+    return `<section class="conflict-side-${side}"><h2>Что может предложить сторона ${label}</h2>
+      <div class="conflict-recommendation-list">${recommendations[side].map(({ trait, count, total }) =>
+        `<button type="button" data-conflict-recommend-side="${side}" data-conflict-recommend-trait="${escapeHtml(trait.id)}"><span>${escapeHtml(trait.label)}</span><strong>Есть у ${count} из ${total}</strong></button>`
+      ).join('') || '<span>Пока нет предложений</span>'}</div></section>`;
   }).join('');
 }

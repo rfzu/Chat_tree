@@ -131,19 +131,33 @@ test('multiple position perks remain unique, cancel conflicting motives and can 
   assert.equal(assess(reduced).tendency, 'a');
 });
 
-test('perk recommendation counts a candidate switching sides as two points of advantage', () => {
+test('perk recommendations rank shared perks of current members and skip active positions', () => {
   const data = {
-    people: [{ id: 'c', traits: ['sober'] }, { id: 'a' }, { id: 'b' }],
-    traits: [{ id: 'sober', label: 'Трезвость' }, { id: 'other', label: 'Другое' }],
+    people: [
+      { id: 'a1', traits: ['sober', 'books', 'books'] },
+      { id: 'a2', traits: ['sober'] },
+      { id: 'b1', traits: ['music'] },
+      { id: 'candidate', traits: ['outside'] }
+    ],
+    traits: [
+      { id: 'books', label: 'Книги' },
+      { id: 'sober', label: 'Трезвость' },
+      { id: 'music', label: 'Музыка' },
+      { id: 'outside', label: 'Спорт' }
+    ],
     traitRules: []
   };
-  const state = assignPerson(assignPerson(createConflictState(), 'a', 'a'), 'b', 'b');
-  const relation = (from, to) => ({ level: to === 'b' ? 2 : 0, parts: [{ score: 2 }] });
-  const snapshot = buildConflictSnapshot(data, state, relation);
-  assert.equal(snapshot.candidates[0].tendency, 'b');
-  const recommendations = recommendConflictPerks(snapshot, data);
-  assert.deepEqual(recommendations.a, [{ trait: data.traits[0], own: 1, opposing: -1, gain: 2 }]);
-  const applied = buildConflictSnapshot(data, setPosition(state, 'a', 'sober'), relation);
-  assert.equal(applied.candidates[0].tendency, 'a');
-  assert.deepEqual(recommendConflictPerks(applied, data).a, []);
+  const relation = () => ({ level: 0, parts: [] });
+  const recommend = state => recommendConflictPerks(buildConflictSnapshot(data, state, relation), data);
+  const sideA = assignPerson(assignPerson(createConflictState(), 'a1', 'a'), 'a2', 'a');
+  assert.deepEqual(recommend(sideA), {
+    a: [{ trait: data.traits[1], count: 2, total: 2 }, { trait: data.traits[0], count: 1, total: 2 }],
+    b: []
+  });
+
+  const bothSides = assignPerson(setPosition(sideA, 'a', 'sober'), 'b1', 'b');
+  assert.deepEqual(recommend(bothSides), {
+    a: [{ trait: data.traits[0], count: 1, total: 2 }],
+    b: [{ trait: data.traits[2], count: 1, total: 1 }]
+  });
 });
