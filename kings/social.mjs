@@ -2,6 +2,7 @@ import { assessPositions } from '../conflict-position.mjs';
 import { classifyTendency } from '../conflict-model.mjs';
 import { getTypeAffinity } from '../planner-model.mjs';
 import { clamp } from '../relations.mjs';
+import { debt } from './memory.mjs';
 import { names } from './stories.mjs';
 
 export const roster = Object.keys(names);
@@ -65,13 +66,22 @@ export function attendance(w,s,q,kind) {
 
 export function socialOptions(w,s,q,id) {
   const g = invitation(w,s,q,id);
-  if (!s.moves || g.fixed) return [];
+  if (g.fixed) return [];
   const key = [s.hero,id].sort().join(':');
   const contact = { contacts: [...s.contacts,key] };
   const make = (key,label,hint,reply,changes) => ({
     id: key + ':' + id, label, hint, reply: names[id] + ' · ' + reply, cost: 'move', changes, person: id
   });
   const result = [];
+  if (!debt(s) && s.week<s.weeks && !s.debts.some(d=>d.to===id)) {
+    result.push(make('promise','Пообещать помочь с переездом','Гость придёт. На следующей неделе надо выделить действие.',
+      'Договорились. На следующей неделе поможешь мне перевезти коробки.', { ...contact, confirmed:[...s.confirmed,id] }));
+  }
+  if (s.debts.some(d=>d.to===id && d.status==='kept')) {
+    result.push({...make('favor','Попросить ответную услугу','Придёт без траты действия. Услуга будет исчерпана.',
+      'Помню, кто таскал мои коробки. Жди к семи.',{confirmed:[...s.confirmed,id]}),cost:'free'});
+  }
+  if (!s.moves) return result.filter(a=>a.cost==='free');
   if (!g.known) {
     result.push(make('meet','Познакомиться', g.link ? 'Представить вас может ' + names[g.link] + '.' :
       g.past ? 'Напомнить об общей встрече.' : 'Представиться в общем чате.',

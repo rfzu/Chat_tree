@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRelations } from '../relations.mjs';
 import { createWorld, preference, invitation, connection } from '../kings/social.mjs';
+import { heard } from '../kings/memory.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, replay, startSeason, scene } from '../kings/season.mjs';
@@ -57,4 +58,27 @@ test('Можно представиться незнакомцу и поручи
     assert.equal(report.kind,'together');
     assert.equal(new Set([...report.guests,...report.others,...report.away]).size,12);
   }
+});
+
+test('Кто помнит переезд, что меняется после срыва и когда услуга исчерпана', () => {
+  const beginning = ['promise:4','drive','friday','next'];
+  const kept = run(...beginning,'keep');
+  const missed = run(...beginning,'friday');
+  assert.equal(kept.debts[0].status,'kept');
+  assert.equal(missed.debts[0].status,'broken');
+  assert.equal(kept.changes['4>2']-missed.changes['4>2'],5);
+  assert.ok(heard(kept,'4').some(m=>m.text.includes('переезд')));
+  assert.ok(!heard(kept,'63').some(m=>m.text.includes('переезд')));
+  const paid = advance(kept,'favor:4',w);
+  assert.equal(paid.moves,kept.moves);
+  assert.equal(paid.debts[0].status,'returned');
+  assert.throws(()=>advance(paid,'favor:4',w));
+  assert.deepEqual(run().debts,[]);
+  assert.ok(kept.memories.some(m=>m.from!=='2' && m.to!=='2'));
+});
+
+test('Противоречие характеру стоит дороже', () => {
+  const accept = hero=>replay(w,hero,3,['sponsor']);
+  assert.ok(accept('35').stress>accept('5').stress);
+  assert.equal(accept('2').money,5);
 });
