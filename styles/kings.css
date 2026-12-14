@@ -44,7 +44,7 @@
   .sk .g-scene span { padding:3px 8px; top:6px; left:6px; }
 }
 
-.sk-leaders { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:16px; max-width:950px; margin:30px auto; }
+.sk-leaders { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:16px; max-width:1030px; margin:24px auto; }
 .sk-leaders strong { display:block; font-size:26px; margin:16px 0 4px; }
 .sk-leaders .g-face { width:92px; height:92px; border:4px double var(--gold); }
 .sk .sk-tabs { display:flex; gap:5px; margin:16px 0; justify-content:center; flex-wrap:wrap; }
@@ -82,6 +82,13 @@
 .sk-leaders button b { margin-top:auto; padding:12px 0 0; color:#ffda92; font-size:17px; font-weight:normal; }
 .sk-leaders button > span:not(.g-face) { margin:16px 0; }
 .sk-leaders .g-face { box-shadow:0 0 0 4px #071e22aa,0 6px 20px #000b; }
+.sk-leaders button.sk-painted { padding:0 0 22px; }
+.sk-leaders .sk-painted .g-cover {
+  position:static; width:100%; height:auto; aspect-ratio:1; object-position:50% 25%;
+  mask-image:linear-gradient(black 72%,transparent);
+}
+.sk-leaders .sk-painted strong { margin:-6% 10px 6px; font-size:clamp(24px,2.4vw,30px); text-shadow:0 2px 6px #000; }
+.sk-leaders .sk-painted > span { padding-inline:18px; text-wrap:pretty; }
 .sk-side .sk-faces { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .sk-side .sk-faces span { min-width:0; }
 .sk .sk-check { color:#f3dcc0; }

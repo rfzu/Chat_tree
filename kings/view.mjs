@@ -17,8 +17,9 @@ export function selectHero(portrait, images) {
     <p>За шесть недель обойдите обоих соперников на выборах или возглавьте общий совет.</p>
     <div class="sk-leaders">${candidates.map(id=>{
       const leader=leaders[id];
-      return `<button data-sk-hero="${id}"><img class="g-cover" alt="" src="${images[leader.image]}">
-        ${icon(portrait,id)}<strong>${leader.name}</strong><small>${leader.role}</small>
+      const cover=leader.art ? 'images/game/schism/'+leader.art+'-start.jpg' : images[leader.image];
+      return `<button data-sk-hero="${id}" class="${leader.art?'sk-painted':''}"><img class="g-cover" alt="" src="${cover}">
+        ${leader.art?'':icon(portrait,id)}<strong>${leader.name}</strong><small>${leader.role}</small>
         <span>${leader.intro}</span><b>Начать историю →</b></button>`;
     }).join('')}</div>
     <button data-menu>Все истории</button></main>`;
