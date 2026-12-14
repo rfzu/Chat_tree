@@ -37,6 +37,10 @@
 .sk-side .sk-faces { display:grid; grid-template-columns:1fr 1fr; }
 .sk .sk-reply { padding:10px 15px; background:#18423c; border-left:3px solid #9de3c8; }
 .sk-end button { margin:6px; }
+.sk-epilogue { display:block; width:100%; height:auto; border-bottom:1px solid #b68b49; }
+.sk-epilogue + header { padding:24px 6% 20px; }
+.sk-epilogue + header h1 { text-wrap:balance; }
+.sk-epilogue + header p { text-wrap:pretty; }
 @media(max-width:800px){
   .sk-stats { order:-1; margin:0 5px 10px; font-size:12px; }
   .sk-side { margin:0 14px; }

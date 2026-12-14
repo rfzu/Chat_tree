@@ -1,6 +1,6 @@
 import { path, rivalMove } from './paths.mjs';
 import { election, titles } from './election.mjs';
-import { candidates, names } from './stories.mjs';
+import { candidates, leaders, names } from './stories.mjs';
 import { sign } from './social.mjs';
 
 export const movesOfRivals = offers => offers.map(rivalMove).join('. ')+'.';
@@ -47,7 +47,9 @@ export function chronicle(s,images) {
 export function finale(s,{images,world,portrait}) {
   const title=s.hero==='7'?'Главная славянка':'Главный славянин';
   const vote=election(world,s);
-  const [heading,epilogue]=path(s)[s.end==='elected' && s.independent ? 'sole' : s.end];
+  const ending=s.end==='elected' && s.independent ? 'sole' : s.end;
+  const [heading,epilogue,alt]=path(s)[ending];
+  const art=alt ? `<img class="sk-epilogue" src="images/game/schism/${leaders[s.hero].art}-${ending}.jpg" alt="${alt}">` : '';
   const body={
     lost:vote.forPlayer===vote.against ? 'Ничья на первом месте. Победить можно только с перевесом хотя бы в один голос.' :
       vote.ahead.length===1 ? 'Больше всех голосов получает '+names[vote.ahead[0]]+'.' :
@@ -56,7 +58,8 @@ export function finale(s,{images,world,portrait}) {
     stress:'На неделе №'+s.week+' стресс достиг предела. Вы выбываете из борьбы.'
   };
   return `<main class="g-end sk-end">
-    <header><img class="g-cover" src="${images[s.log.at(-1).image]}" alt="">${portrait(s.hero)}
+    ${art}
+    <header>${art ? '' : `<img class="g-cover" src="${images[s.log.at(-1).image]}" alt="">${portrait(s.hero)}`}
       <small>${names[s.hero]} · ${titles[s.end]}${['elected','recognized'].includes(s.end)?' · '+title:''}</small>
       <h1 tabindex="-1">${heading}</h1><p>${epilogue}</p>${body[s.end]?`<p>${body[s.end]}</p>`:''}
     </header>
