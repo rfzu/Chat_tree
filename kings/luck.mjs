@@ -46,14 +46,14 @@ export function luckyBreak(w,s) {
       s.tasksLeft++;
       return {id,speaker:'5',title:'Король готов вписался',
         line:'Я сегодня свободен. Скидывай, что там ещё надо сделать, я возьму на себя.',
-        effect:'На этой неделе у вас два поручения. Одно можно отдать совету.'};
+        effect:'+1 поручение на эту неделю. Совету можно дать одно из двух.'};
     case 'guests': {
       const first = pick(s.seed+3,available);
       const second = pick(s.seed+4,available.filter(i=>i!==first));
       s.confirmed.push(first,second);
       return {id,speaker:'29',title:'Лина всем рассказала',guests:[first,second],
         line:'я тут в баре рассказала, что ты опять всех собираешь. двое уже спросили, куда ехать. я им скинула адрес',
-        effect:'К вам придут ещё двое — '+names[first]+' и '+names[second]+'.'};
+        effect:'Участие подтвердили ещё двое — '+names[first]+' и '+names[second]+'.'};
     }
     case 'peace':
       forgivePromise(s,broken);

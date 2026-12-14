@@ -27,15 +27,21 @@ export function voteDetails(s,vote) {
   </details>`;
 }
 
+export function luckNote(luck) {
+  return luck ? `<small class="sk-luck-note">✦ ${luck.title} · ${luck.effect}</small>` : '';
+}
+
 export function chronicle(s,images) {
   return `<ol class="sk-log">${s.log.map(r=>`<li><img src="${images[r.image]}" alt="">
     <div><small>Неделя ${r.week} · ${r.chapter}</small><h3>${r.title}</h3>
       <p>${r.body}</p>
+      ${luckNote(r.luck)}
       ${r.actions.filter(a=>a.personal).map(a=>`<small>Ваш выбор · ${a.label}</small>`).join('')}
       ${r.treaty ? `<b>${r.treaty}</b>` : ''}
       ${r.credit ? `<small>${r.credit}</small>` : ''}
       ${r.policy ? `<p>Решение совета · ${r.policy}</p>` : ''}
       <details><summary>Решения и последствия</summary>
+        ${r.luck ? `<p>${names[r.luck.speaker]} · ${r.luck.line}</p>` : ''}
         <p>${names[r.message[0]]} · ${r.message[1]}</p>
         ${r.actions.map(a=>`<p>${a.label} · ${a.reply}</p>`).join('')}
         <p>${movesOfRivals(r.offers)}</p>
