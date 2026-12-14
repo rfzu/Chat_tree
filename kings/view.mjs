@@ -12,14 +12,14 @@ function icon(portrait,id) {
   return portrait(id) || `<span class="g-face sk-initials" aria-hidden="true">${names[id].split(' ').map(word=>word[0]).slice(0,2).join('')}</span>`;
 }
 
-export function selectHero(portrait, images) {
+export function selectHero() {
   return `<main class="g-menu"><h1 tabindex="-1">${campaign}</h1>
     <p>За шесть недель обойдите обоих соперников на выборах или возглавьте общий совет.</p>
     <div class="sk-leaders">${candidates.map(id=>{
       const leader=leaders[id];
-      const cover=leader.art ? 'images/game/schism/'+leader.art+'-start.jpg' : images[leader.image];
-      return `<button data-sk-hero="${id}" class="${leader.art?'sk-painted':''}"><img class="g-cover" alt="" src="${cover}">
-        ${leader.art?'':icon(portrait,id)}<strong>${leader.name}</strong><small>${leader.role}</small>
+      return `<button data-sk-hero="${id}">
+        <img alt="" src="images/game/schism/${leader.art}-start.jpg" width="1254" height="1254">
+        <strong>${leader.name}</strong><small>${leader.role}</small>
         <span>${leader.intro}</span><b>Начать историю →</b></button>`;
     }).join('')}</div>
     <button data-menu>Все истории</button></main>`;

@@ -113,7 +113,7 @@ export function mount({ root, data, relation }) {
     const { hero, move, menu: choose, back } = button.dataset;
     if (choose !== undefined) return menu();
     if (back !== undefined) return render();
-    if ('skOpen' in button.dataset) return show(selectHero(portrait, images));
+    if ('skOpen' in button.dataset) return show(selectHero());
     if ('skJump' in button.dataset) {
       const decisions = root.querySelector('.sk-decisions');
       decisions.focus({ preventScroll:true });
