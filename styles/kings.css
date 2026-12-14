@@ -1,0 +1,30 @@
+.g-menu button.sk-entry {
+  display:flex; text-align:left; justify-content:space-between; align-items:center;
+  gap:20px; margin:18px auto; width:min(100%,920px); overflow:hidden;
+  background:linear-gradient(95deg,#071d23fa 2%,#143331e6 50%,#081b1dc9),url("../images/events/shallow-grave.png") center 41% / cover;
+}
+.sk-entry strong { display:block; font-size:clamp(23px,3vw,32px); margin-bottom:5px; }
+.sk-entry b { color:#ffda92; font-size:18px; white-space:nowrap; }
+.sk .g-scene img { height:clamp(180px,26vh,325px); }
+.sk .g-story p { text-align:left; font-size:18px; }
+.sk .g-story button small { text-align:left; flex:0 0 44%; color:#f0d7a8; }
+.sk .g-story button[data-sk=friday] { background:#604627; }
+.sk-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:15px 0; font:13px/1.5 "Segoe UI",sans-serif; }
+.sk-stats b { display:block; font:24px/1.3 Georgia,serif; color:#ffda92; }
+.sk-side { text-align:left; font-size:16px; }
+.sk .sk-side p,.sk-check { margin:10px 0; }
+.sk-check,.sk-faces,.sk .g-story .sk-reply { font:15px/1.45 "Segoe UI",sans-serif; }
+.sk-check .yes { color:#95e8cf; }
+.sk-faces,.sk-faces span { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+.sk-faces { margin:14px auto; justify-content:center; }
+.sk-side .sk-faces { display:grid; grid-template-columns:1fr 1fr; }
+.sk .sk-reply { padding:10px 15px; background:#18423c; border-left:3px solid #9de3c8; }
+.sk-end button { margin:6px; }
+@media(max-width:800px){
+  .sk-stats { order:-1; margin:0 5px 10px; font-size:12px; }
+  .sk-side { margin:0 14px; }
+  .sk .g-scene img { height:160px; }
+  .sk .g-scene span { padding:3px 8px; top:6px; left:6px; }
+  .g-menu button.sk-entry { display:block; }
+  .sk-entry b { display:block; margin-top:10px; }
+}

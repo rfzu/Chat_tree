@@ -171,6 +171,26 @@ def check_game(page, url):
         game.locator("[data-menu]").click()
 
 
+def check_kings(page):
+    game = page.locator("#game-screen")
+    page.set_viewport_size({"width": 375, "height": 812})
+    game.locator("[data-sk-open]").click()
+    expect(game.locator("h1")).to_have_text("Ключи у Вики")
+    game.locator('[data-sk="keys"]').click()
+    page.locator("#map-tab").click()
+    page.locator("#game-tab").click()
+    expect(game.locator(".sk-reply")).to_contain_text("Миша")
+    for action in ["rent", "deal", "friday"]:
+        assert game.evaluate("el => el.scrollWidth <= el.clientWidth")
+        game.locator(f'[data-sk="{action}"]').click()
+    expect(game.locator("h1")).to_have_text("Второй сеанс")
+    game.locator("[data-sk-restart]").click()
+    expect(game.locator(".sk-reply")).to_have_count(0)
+    page.reload()
+    expect(game.locator(".g-menu")).to_be_visible()
+    expect(game.locator("[data-back]")).to_have_count(0)
+
+
 def check_goth_king(page):
     game = page.locator("#game-screen")
     for width, path, title in [
@@ -268,6 +288,7 @@ def run(engine, url):
         expect(page.locator("#map-screen")).to_be_visible()
         check_game(page, url)
         check_goth_king(page)
+        check_kings(page)
         check_pages(page, url, engine.name == "chromium")
         assert not errors, errors
         print(f"{engine.name}: OK, {len(SIZES)} viewport sizes")
