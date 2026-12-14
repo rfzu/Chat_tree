@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRelations } from '../relations.mjs';
 import { createWorld, preference, invitation, connection } from '../kings/social.mjs';
+import { election, result } from '../kings/election.mjs';
 import { heard } from '../kings/memory.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -107,33 +108,34 @@ test('Одно место в совете, поручения и договор 
   assert.throws(()=>run(...talks,'accept'));
 });
 
-import { election, result } from '../kings/election.mjs';
+
 
 const season = (...weeks) => weeks.flatMap((week,i)=>[...(i ? ['next'] : []),...week,'friday']);
 const drive = ['drive'];
 const first = ['drive','motion-1'], second = ['drive','motion-2'];
 const joint = [['unite','drive'],['drive','accept'],['trust'],drive,drive,drive];
-const elected = [['drive','deal'],drive,second,first,second,first];
+const elected = [['rent','keys','deal'],drive,second,first,second,first];
 
 test('Выборы, самостоятельный общий совет и поражение для каждого героя', () => {
   const snapshot = JSON.stringify(data);
   for (const id of ['2','35','5']) {
     const play = weeks=>replay(w,id,17,season(...weeks));
-    const win = play(elected);
+    const ballot = id==='35' ? [['drive','deal'],...elected.slice(1)] : elected;
+    const win = play(ballot);
     assert.equal(win.end,'elected');
     assert.equal(play(joint).end,'recognized');
     const lose = play([[],[],drive,drive,drive,drive]);
     assert.equal(lose.end,'lost');
     assert.equal(win.log.length,6);
     assert.ok(win.log.every(q=>q.news.length<=3));
-    assert.deepEqual(win,play(elected));
+    assert.deepEqual(win,play(ballot));
     assert.throws(()=>advance(win,'next',w));
   }
   assert.equal(JSON.stringify(data),snapshot);
 });
 
 test('Ничья оставляет ключи сопернику, стресс и раскол имеют приоритет', () => {
-  const tie = replay(w,'35',17,season(...Array(6).fill(drive)));
+  const tie = replay(w,'5',17,season(...Array(6).fill(drive)));
   assert.equal(election(w,tie).forPlayer,election(w,tie).against);
   assert.equal(tie.end,'lost');
   const split = run(...season(...joint.slice(0,3),[],[],[]));
@@ -155,4 +157,43 @@ test('Долг можно отложить только раз, возмещен
   assert.equal(repaired.debts[0].status,'repaired');
   assert.equal(repaired.money,before.money-1);
   assert.throws(()=>advance(repaired,'repair',w));
+});
+
+test('Публичная договорённость двух гостей даёт двойное приглашение', () => {
+  const prior = run('rent','keys','deal','friday','next');
+  const next = advance(prior,'pair:35',w);
+  assert.ok(next.confirmed.includes('35') && next.confirmed.includes('17'));
+  assert.equal(next.moves,1);
+  assert.throws(()=>advance(next,'pair:35',w));
+  assert.throws(()=>advance({...prior, log:[]},'pair:35',w));
+});
+
+test('Открытая поддержка и явка различаются. Основа не даёт преимуществ в программе', () => {
+  const meeting=run('keys','rent','deal','friday','next');
+  const id = meeting.log[0].guests.find(i=>i!=='2' && w.relation(i,'2').level>=1);
+  const supported = advance(meeting,'support:'+id,w);
+  assert.deepEqual(supported.confirmed,meeting.confirmed);
+  assert.ok(supported.backers.includes(id));
+  assert.throws(()=>advance(supported,'support:'+id,w));
+  for (const hero of ['2','35','5']) {
+    const passive = replay(w,hero,17,season(...Array(6).fill(drive)));
+    assert.equal(passive.end,'lost');
+    for (let week=1;week<=6;week++) {
+      const q=scene({...passive,week});
+      assert.ok(![q.topic,q.otherTopic,...(q.motion||[])].includes('slav-core'));
+    }
+  }
+});
+
+
+test('У помощников соперника меняется расписание, повтор партии его сохраняет', () => {
+  const pattern = seed=>replay(w,'5',seed,season(...Array(6).fill(drive))).log.map(r=>r.aide);
+  const variants = new Set();
+  for (let seed=0;seed<12;seed++) {
+    const aides=pattern(seed);
+    assert.ok(aides.every((a,i)=>a && a!==aides[i-1]));
+    variants.add(aides.join(','));
+  }
+  assert.ok(variants.size>3);
+  assert.deepEqual(pattern(1),pattern(1));
 });

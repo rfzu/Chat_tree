@@ -53,12 +53,14 @@ export function options(s,w) {
   if (!s.task) {
     if (!s.equipment) add('drive','task',q.delivery,'Бесплатно. Займёт единственное поручение.',
       q.delivered,{equipment:true});
-    if (!s.keys) add('keys','task',q.prepare,s.equipment ? 'Успеем объединить компании.' : 'На аренду понадобятся 2 монеты.',
+    if (!s.keys) add('keys','task',q.prepare,s.equipment ? (s.deal ? 'Теперь обе компании успеют на встречу.' : 'Ещё нужно договориться со второй компанией.') : 'На аренду понадобятся 2 монеты.',
       q.ready,{keys:true});
   }
   list.push(...politicalOptions(w,s,q));
   const estimate = outcome(s);
-  const overdue = debt(s)?.due===s.week ? ' Нарушение обещания, стресс +2.' : '';
+  const broken = debt(s)?.due===s.week;
+  const overdue = (broken ? ' Нарушение обещания, стресс +2.' : '') +
+    (s.stress+(broken?2:0)>=stressLimit ? ' Предел стресса. Сезон закончится.' : '');
   add('friday','finish','Перейти к пятнице',{
     cancel:'Встреча сорвётся.', split:'Два отдельных вечера.', together:'Общий вечер.'
   }[estimate.kind]+overdue);
@@ -78,7 +80,9 @@ function finishWeek(w,s) {
   }
   settle(s,report);
   independentActions(w,s,q,report);
-  report.news = heard(s,s.hero).filter(m=>m.week===s.week).slice(0,3);
+  const visible = heard(s,s.hero).filter(m=>m.week===s.week);
+  const lead = visible.find(m=>m.kind==='plan');
+  report.news = [...new Set([lead,...visible].filter(Boolean))].slice(0,3);
   s.log.push(report);
   s.end = result(w,s,stressLimit);
   s.phase = s.end ? 'end' : 'report';

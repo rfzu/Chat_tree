@@ -69,7 +69,15 @@ export function rivalPlan(s,w) {
       if (index>=0 && candidates.length>1) candidates.splice(index,1);
     }
   }
-  const aide = candidates[((s.seed>>>0) + s.week) % Math.min(3,candidates.length)];
+  // Своя воспроизводимая жеребьёвка каждую неделю среди трёх близких кандидатов.
+  const pool = candidates.slice(0,3);
+  const recent = s.log.at(-1)?.aide;
+  const fresh = pool.length>1 ? pool.filter(i=>i!==recent) : pool;
+  let hash = (s.seed + Math.imul(s.week, 0x9e3779b9)) >>> 0;
+  hash = Math.imul(hash ^ (hash >>> 16), 0x21f0aaad);
+  hash = Math.imul(hash ^ (hash >>> 15), 0x735a2d97);
+  const roll = (hash ^ (hash >>> 15)) >>> 0;
+  const aide = fresh[Math.floor(roll / 2**32 * fresh.length)];
   s.busy = [aide];
   s.notice = names[q.rival]+' и '+names[aide]+' уже договорились встречать гостей вместе. Место сбора — '+q.otherPlace+'.';
   return s;
@@ -82,6 +90,7 @@ export function independentActions(w,s,q,report) {
   remember(s,rival,aide,1,s.notice,[...audience,s.hero]);
   meet(s,rival,aide);
   report.initiative = s.notice;
+  report.aide = aide;
   report.decisions = [];
   for (const team of [report.guests,report.others]) {
     const free=team.filter(i=>![s.hero,rival,aide,s.delegate?.id].includes(i));
@@ -89,9 +98,9 @@ export function independentActions(w,s,q,report) {
       const other = free.filter(j=>j!==id).sort((a,b)=>opinion(w,s,id,b).level-opinion(w,s,id,a).level)[0];
       if (!other || objection(s,id) || opinion(w,s,id,other).level<0) continue;
       const goal=agenda[id][0];
-      const text=names[id]+' и '+names[other]+' договорились о следующей встрече. Цель · '+goal.toLowerCase()+'.';
+      const text=names[id]+' и '+names[other]+' хотят вместе '+goal.toLowerCase()+'.';
       meet(s,id,other);
-      remember(s,id,other,1,text,team);
+      remember(s,id,other,1,text,team,'plan');
       report.decisions.push({id,other,goal});
     }
   }

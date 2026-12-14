@@ -7,10 +7,10 @@ export function meet(s,a,b) {
   if (!s.contacts.includes(key)) s.contacts.push(key);
 }
 
-export function remember(s,from,to,change,text,witnesses = []) {
+export function remember(s,from,to,change,text,witnesses = [],kind = 'personal') {
   const key = from + '>' + to;
   s.changes[key] = (s.changes[key] || 0) + change;
-  s.memories.push({ from, to, change, text, week:s.week, witnesses:[...new Set([from,to,...witnesses])] });
+  s.memories.push({ kind, from, to, change, text, week:s.week, witnesses:[...new Set([from,to,...witnesses])] });
 }
 
 export function heard(s,id) {

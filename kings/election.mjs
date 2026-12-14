@@ -50,6 +50,7 @@ export function election(w,s) {
   // Если заместитель дважды успешно провёл вечер, он может выдвинуться.
   const runner = roster.filter(i=>i!==s.hero && s.credit[i]>=2)
     .sort((a,b)=>s.credit[b]-s.credit[a])[0] || '18';
+  const mandate = s.backers.length || s.log.some(e=>e.kind==='together') ? 0 : -1;
   const ballots = roster.filter(i=>i!==s.hero && i!==runner).map(id=>{
     const sympathy = opinion(w,s,id,s.hero).level - opinion(w,s,id,runner).level;
     const attendance = s.log.filter(e=>e.guests.includes(id)).length;
@@ -57,12 +58,12 @@ export function election(w,s) {
     const policy = s.pledges[id] || 0;
     const campaign = s.backers.includes(id) ? 2 : 0;
     const rival = s.credit[runner]>=2 ? -1 : 0;
-    const margin = sympathy + track + policy + campaign + rival;
+    const margin = sympathy + track + policy + campaign + rival + mandate;
     return {id,sympathy,track,policy,campaign,rival,margin};
   });
   const forPlayer = ballots.filter(b=>b.margin>0).length;
   const against = ballots.filter(b=>b.margin<0).length;
-  return {runner,ballots,forPlayer,against,abstained:ballots.length-forPlayer-against};
+  return {runner,ballots,forPlayer,against,mandate,abstained:ballots.length-forPlayer-against};
 }
 
 export function result(w,s,limit) {

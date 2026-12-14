@@ -81,6 +81,14 @@ export function socialOptions(w,s,q,id) {
     id: key + ':' + id, label, hint, reply: names[id] + ' · ' + reply, cost: 'move', changes, person: id
   });
   const result = [...support];
+  // Гости договариваются друг с другом. В следующую пятницу их можно позвать парой.
+  const last = s.log.at(-1);
+  const partner = last?.guests.includes(id) && last.decisions.find(d=>d.id===id)?.other;
+  if (partner && !invitation(w,s,q,partner).fixed && !objection(s,id) && !objection(s,partner)) {
+    result.push(make('pair','Позвать вместе · '+names[partner],
+      'В прошлый раз они договорились встретиться. Два подтверждения за одно действие.',
+      'Мы как раз собирались. Придём вместе.', { ...contact,confirmed:[...s.confirmed,id,partner] }));
+  }
   if (!debt(s) && s.week<s.weeks && !s.debts.some(d=>d.to===id)) {
     result.push(make('promise','Пообещать помочь с переездом','Гость придёт. На следующей неделе надо выделить действие.',
       'Договорились. На следующей неделе поможешь мне перевезти коробки.', { ...contact, confirmed:[...s.confirmed,id] }));

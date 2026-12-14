@@ -30,7 +30,7 @@ export function mount({ root, data, relation }) {
     show(`<div class="g-menu">${crown}<h1 tabindex="-1">Чья история начнётся сегодня?</h1>
       <p>Станьте во главе славян или спасите готочат за одну ночь в Козлобаре.</p>
       ${state ? '<button data-back>' + (state.end || state.phase === 'end' ? 'Вернуться к финалу' : 'Продолжить') + ' · ' + (state.hero ? 'Битва за пятницу' : heroes[state.id].name) + '</button>' : ''}
-      <button class="sk-entry" data-sk-open><span><strong>Битва за пятницу</strong>Выберите организатора и соберите две компании за один вечер.</span><b>Играть →</b></button>
+      <button class="sk-entry" data-sk-open><span><strong>Битва за пятницу</strong>Шесть недель, две соперничающие компании и выборы главы славян.</span><b>Играть →</b></button>
       <div class="g-cast">${Object.entries(heroes).map(([id,h]) =>
         `<button data-hero="${id}">${id === '5' ? panorama(0) : `<img class="g-cover" src="${images[h.cover]}" alt="">`}
         ${portrait(id)}<strong>${h.name}</strong><span>${h.intro}</span><b>Начать игру</b></button>`).join('')}</div>
@@ -107,7 +107,7 @@ export function mount({ root, data, relation }) {
     const { hero, move, menu: choose, back } = button.dataset;
     if (choose !== undefined) return menu();
     if (back !== undefined) return render();
-    if ('skOpen' in button.dataset) return show(selectHero(portrait));
+    if ('skOpen' in button.dataset) return show(selectHero(portrait, images));
     if (button.dataset.skPanel) {
       panel = button.dataset.skPanel;
       return render();
@@ -120,7 +120,12 @@ export function mount({ root, data, relation }) {
     if (button.dataset.sk) {
       state = advance(state, button.dataset.sk, world);
       panel = 'plan';
-      return render();
+      render();
+      const reply = root.querySelector('.sk-reply');
+      if (reply && reply.getBoundingClientRect().bottom > root.getBoundingClientRect().bottom) {
+        reply.scrollIntoView({block:'center'});
+      }
+      return;
     }
     if (hero) session = { id: hero, moves: [], seed: Math.floor(Math.random() * 2 ** 32) };
     else if (move !== undefined) session.moves.push(Number(move));
