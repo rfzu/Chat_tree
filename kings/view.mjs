@@ -38,7 +38,8 @@ function guestList(w,s,q,portrait,choice,vote) {
     }).join('')}`;
 }
 
-export function renderSeason(s, { images, portrait, escape, panel, world }) {
+export function renderSeason(s, { images:events, portrait, escape, panel, world }) {
+  const images={...events,opening:'images/game/schism/opening.jpg'};
   const face = id => icon(portrait,id);
   const faces = ids => ids.map(id => `<span>${face(id)}${names[id]}</span>`).join('');
   if (s.end) return finale(s,{images,world,portrait:face});
@@ -47,7 +48,8 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
   if (s.phase === 'report') {
     const report = s.log.at(-1);
     return `<main class="g-end sk-end">
-      <header><img class="g-cover" src="${images[report.image]}" alt="">
+      ${report.image==='opening' ? `<img class="sk-epilogue" src="${images.opening}" width="2098" height="749" alt="">` : ''}
+      <header>${report.image==='opening' ? '' : `<img class="g-cover" src="${images[report.image]}" alt="">`}
         <small>${campaign} · Неделя ${s.week}</small><h1 tabindex="-1">${report.title}</h1>
         <p>${report.body}</p>
         ${report.missing.length ? `<small>Не хватило · ${report.missing.join(' · ')}</small>` : ''}
@@ -76,7 +78,10 @@ export function renderSeason(s, { images, portrait, escape, panel, world }) {
     <small>${a.cost === 'move' ? '1 действие' : a.cost === 'task' ? 'Поручение' : a.cost === 'free' ? 'Бесплатно' : a.cost === 'mandate' ? 'Вся неделя' : 'Итог'} · ${a.hint}</small></button>`;
   return `<div class="g-board sk">
     <main>
-      <div class="g-scene"><img src="${images[q.image]}" alt=""><span>${campaign} · Неделя ${s.week} из ${s.weeks}</span></div>
+      <div class="g-scene${q.image==='opening'?' sk-opening':''}">
+        <span>${campaign} · Неделя ${s.week} из ${s.weeks}</span>
+        <img src="${images[q.image]}" alt="${q.image==='opening'?'Воеслав и Лина спорят с Игорем и Налари у свободного стула.':''}">
+      </div>
       <div class="g-story">
         <h1 tabindex="-1">${q.title}</h1>
         <nav class="sk-tabs"><button data-sk-panel="plan" aria-pressed="${panel==='plan'}">Событие</button>

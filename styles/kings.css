@@ -23,6 +23,10 @@
   .sk-entry b { margin:14px auto 0; }
 }
 .sk .g-scene img { height:clamp(180px,26vh,325px); }
+.sk .g-scene span { z-index:1; }
+.sk .g-scene.sk-opening img { height:auto; aspect-ratio:2098/749; mask-image:linear-gradient(black 80%,transparent); }
+.sk .g-scene.sk-opening span { position:static; display:block; padding:8px; border:0; letter-spacing:.03em; }
+.sk-opening + .g-story { margin-top:-12px; }
 .sk .g-story p { text-align:left; font-size:18px; }
 .sk .g-story button small { text-align:left; flex:0 0 44%; color:#f0d7a8; }
 .sk .g-story button[data-sk=resolve] { background:#604627; }
