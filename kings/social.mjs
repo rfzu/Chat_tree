@@ -67,13 +67,20 @@ export function attendance(w,s,q,kind) {
 
 export function socialOptions(w,s,q,id) {
   const g = invitation(w,s,q,id);
-  if (g.fixed) return [];
+  const support = s.moves && id!==s.hero && !s.backers.includes(id) &&
+    s.log.some(r=>r.guests.includes(id)) && g.a.level>=1 ? [{
+      id:'support:'+id,label:'Попросить поддержать кандидатуру',cost:'move',person:id,
+      hint:'Совместная встреча и симпатия позволяют попросить о голосе. К вашей кандидатуре +2.',
+      reply:names[id]+' · Хорошо, я расскажу на выборах, кто взялся за организацию.',
+      changes:{backers:[...s.backers,id]}
+    }] : [];
+  if (g.fixed) return support;
   const key = [s.hero,id].sort().join(':');
   const contact = { contacts: [...s.contacts,key] };
   const make = (key,label,hint,reply,changes) => ({
     id: key + ':' + id, label, hint, reply: names[id] + ' · ' + reply, cost: 'move', changes, person: id
   });
-  const result = [];
+  const result = [...support];
   if (!debt(s) && s.week<s.weeks && !s.debts.some(d=>d.to===id)) {
     result.push(make('promise','Пообещать помочь с переездом','Гость придёт. На следующей неделе надо выделить действие.',
       'Договорились. На следующей неделе поможешь мне перевезти коробки.', { ...contact, confirmed:[...s.confirmed,id] }));

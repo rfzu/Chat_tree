@@ -106,3 +106,53 @@ test('Одно место в совете, поручения и договор 
   assert.equal(run(...talks,'friday').project,null);
   assert.throws(()=>run(...talks,'accept'));
 });
+
+import { election, result } from '../kings/election.mjs';
+
+const season = (...weeks) => weeks.flatMap((week,i)=>[...(i ? ['next'] : []),...week,'friday']);
+const drive = ['drive'];
+const first = ['drive','motion-1'], second = ['drive','motion-2'];
+const joint = [['unite','drive'],['drive','accept'],['trust'],drive,drive,drive];
+const elected = [['drive','deal'],drive,second,first,second,first];
+
+test('Выборы, самостоятельный общий совет и поражение для каждого героя', () => {
+  const snapshot = JSON.stringify(data);
+  for (const id of ['2','35','5']) {
+    const play = weeks=>replay(w,id,17,season(...weeks));
+    const win = play(elected);
+    assert.equal(win.end,'elected');
+    assert.equal(play(joint).end,'recognized');
+    const lose = play([[],[],drive,drive,drive,drive]);
+    assert.equal(lose.end,'lost');
+    assert.equal(win.log.length,6);
+    assert.ok(win.log.every(q=>q.news.length<=3));
+    assert.deepEqual(win,play(elected));
+    assert.throws(()=>advance(win,'next',w));
+  }
+  assert.equal(JSON.stringify(data),snapshot);
+});
+
+test('Ничья оставляет ключи сопернику, стресс и раскол имеют приоритет', () => {
+  const tie = replay(w,'35',17,season(...Array(6).fill(drive)));
+  assert.equal(election(w,tie).forPlayer,election(w,tie).against);
+  assert.equal(tie.end,'lost');
+  const split = run(...season(...joint.slice(0,3),[],[],[]));
+  assert.equal(split.end,'split');
+  assert.equal(result(w,{...split,stress:6},6),'stress');
+  const ad = ['sponsor','drive'];
+  const crash = replay(w,'35',17,season(ad,ad,ad));
+  assert.equal(crash.end,'stress');
+  assert.equal(crash.week,3);
+  assert.throws(()=>advance(crash,'next',w));
+});
+
+test('Долг можно отложить только раз, возмещение обиды стоит денег', () => {
+  const delayed = [...season(['promise:17','drive'],['delay','drive']),'next'];
+  assert.throws(()=>run(...delayed,'delay'));
+  const missed = [...delayed,'drive','friday','next'];
+  const before = run(...missed);
+  const repaired = advance(before,'repair',w);
+  assert.equal(repaired.debts[0].status,'repaired');
+  assert.equal(repaired.money,before.money-1);
+  assert.throws(()=>advance(repaired,'repair',w));
+});

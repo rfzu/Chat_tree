@@ -1,3 +1,4 @@
+import { politicalOptions, result } from './election.mjs';
 import { assign, councilOptions, independentActions, rivalPlan } from './council.mjs';
 import { attendance, roster, socialOptions } from './social.mjs';
 import { chapter, leaders, names, weeks } from './stories.mjs';
@@ -7,7 +8,7 @@ export const scene = chapter;
 export const stressLimit = 6;
 
 function beginWeek(s,w) {
-  Object.assign(s, { phase:'plan', delegate:null, actions:[], moves:2, task:null, busy:[],
+  Object.assign(s, { phase:'plan', policy:null, delegate:null, actions:[], moves:2, task:null, busy:[],
     confirmed:s.week===1 && s.hero==='5' ? ['28'] : [],
     keys:s.week===1 && s.hero==='35', equipment:false, deal:false });
   return rivalPlan(s,w);
@@ -16,7 +17,7 @@ function beginWeek(s,w) {
 export function startSeason(w,hero = '2',seed = 0) {
   if (!Object.hasOwn(leaders,hero)) throw Error('Неизвестный герой');
   return beginWeek({ hero, seed, week:1, weeks, money:3, stress:0, log:[],
-    contacts:[], changes:{}, memories:[], debts:[], credit:{}, project:null },w);
+    contacts:[], changes:{}, memories:[], debts:[], credit:{}, project:null, pledges:{}, backers:[] },w);
 }
 
 export function outcome(s) {
@@ -28,7 +29,7 @@ export function outcome(s) {
   return { kind,title,body,missing };
 }
 
-export function options(s) {
+export function options(s,w) {
   if (s.phase !== 'plan') return [];
   const list = promiseActions(s);
   const q = scene(s);
@@ -55,6 +56,7 @@ export function options(s) {
     if (!s.keys) add('keys','task',q.prepare,s.equipment ? 'Успеем объединить компании.' : 'На аренду понадобятся 2 монеты.',
       q.ready,{keys:true});
   }
+  list.push(...politicalOptions(w,s,q));
   const estimate = outcome(s);
   const overdue = debt(s)?.due===s.week ? ' Нарушение обещания, стресс +2.' : '';
   add('friday','finish','Перейти к пятнице',{
@@ -66,12 +68,20 @@ export function options(s) {
 function finishWeek(w,s) {
   const q = scene(s);
   const report = outcome(s);
-  Object.assign(report,attendance(w,s,q,report.kind),{week:s.week, image:q.image});
+  Object.assign(report,attendance(w,s,q,report.kind),{
+    week:s.week, image:q.image, chapter:q.title, policy:s.policy, actions:s.actions.slice()
+  });
+  if (s.task==='trust') {
+    const [a,b]=s.project.reps;
+    report.title='Пятница без организатора';
+    report.body=names[a]+' и '+names[b]+' сами выбрали площадку и собрали обе компании. За ужином вас попросили вести общий совет.';
+  }
   settle(s,report);
   independentActions(w,s,q,report);
   report.news = heard(s,s.hero).filter(m=>m.week===s.week).slice(0,3);
   s.log.push(report);
-  s.phase = s.week === s.weeks ? 'end' : 'report';
+  s.end = result(w,s,stressLimit);
+  s.phase = s.end ? 'end' : 'report';
   return s;
 }
 
@@ -82,7 +92,7 @@ export function advance(s,id,w) {
   }
   const guest = id.split(':')[1];
   const choices = guest && roster.includes(guest) && s.phase==='plan' ?
-    socialOptions(w,s,scene(s),guest) : [...options(s),...councilOptions(w,s,scene(s))];
+    socialOptions(w,s,scene(s),guest) : [...options(s,w),...councilOptions(w,s,scene(s))];
   const action = choices.find(a=>a.id===id);
   if (!action) throw Error('Это решение сейчас недоступно');
   const next = structuredClone(s);
@@ -92,7 +102,7 @@ export function advance(s,id,w) {
   assign(next,action);
   Object.assign(next,action.changes);
   applyPromise(next,action);
-  next.actions.push({id,reply:action.reply});
+  next.actions.push({id,label:action.label,reply:action.reply});
   return next;
 }
 

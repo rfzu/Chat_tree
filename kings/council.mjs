@@ -34,7 +34,7 @@ export function councilOptions(w,s,q) {
       changes:{delegate:{id:person,role,name,intro},confirmed,
         deal:s.deal || role==='bridge',keys:s.keys || role==='ally'} });
   }
-  if (s.moves && !s.project && s.week<s.weeks) {
+  if (s.moves && !s.project && s.week+1<s.weeks) {
     const mediator=['24','60','17'].find(i=>![q.rival,...s.busy].includes(i));
     if (mediator) result.push({id:'unite',cost:'move',label:'Объединить две встречи',
       hint:'Дело на две недели. Через неделю понадобятся 1 монета, действие и готовая площадка.',
@@ -63,6 +63,12 @@ export function rivalPlan(s,w) {
   const candidates = roster.filter(i=>![s.hero,q.host,q.helper,q.agent,q.rival,s.project?.mediator,...s.confirmed].includes(i));
   const priority = i=>opinion(w,s,i,q.rival).level+(connection(w,s,i,q.rival)?2:0);
   candidates.sort((a,b)=>priority(b)-priority(a));
+  if (s.project?.status==='united') {
+    for (const id of s.project.reps) {
+      const index=candidates.indexOf(id);
+      if (index>=0 && candidates.length>1) candidates.splice(index,1);
+    }
+  }
   const aide = candidates[((s.seed>>>0) + s.week) % Math.min(3,candidates.length)];
   s.busy = [aide];
   s.notice = names[q.rival]+' и '+names[aide]+' уже договорились встречать гостей вместе. Место сбора — '+q.otherPlace+'.';
@@ -98,6 +104,7 @@ export function independentActions(w,s,q,report) {
     if (s.project.status==='signed' && report.kind==='together') {
       report.treaty='Компании выбрали общий совет. Следующий вечер они попробуют собрать сами.';
       s.project.status='united';
+      s.project.reps=[s.project.first,rival];
       meet(s,s.project.first,rival);
     } else {
       report.treaty='Срок переговоров истёк. Без общего бюджета компании отозвали поддержку.';
