@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="workspace.css?v=20261212-gestures">
   <link rel="stylesheet" href="styles/game.css">
   <link rel="stylesheet" href="styles/kings.css">
+  <link rel="stylesheet" href="styles/tarot.css">
+  <link rel="stylesheet" href="styles/night.css?v=20261216-roster">
 </head>
 <body class="map-active">
   <a class="workspace-skip" href="#map-screen">К содержимому</a>
@@ -28,6 +30,8 @@
       <a id="planner-tab" role="tab" aria-label="Планировщик" href="#planner" data-screen="planner" aria-controls="planner-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 4h2m3 0h2"/></svg><span class="nav-wide">Планировщик</span><span class="nav-short" aria-hidden="true">План</span></a>
       <a id="conflict-tab" role="tab" href="#conflict" data-screen="conflict" aria-controls="conflict-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span>Конфликт</span></a>
       <a id="game-tab" role="tab" href="#game" data-screen="game" aria-controls="game-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 4-8 4 8 5-5-2 11H5zM5 21h14"/></svg><span>Игра</span></a>
+      <a id="tarot-tab" role="tab" href="#tarot" data-screen="tarot" aria-controls="tarot-screen" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="m12 6 1.5 4.5L17 12l-3.5 1.5L12 18l-1.5-4.5L7 12l3.5-1.5z"/></svg><span>Таро</span></a>
+      <a id="night-tab" role="tab" href="#night" data-screen="night" aria-controls="night-screen" aria-selected="false" aria-label="Вампиры против магов" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11A9 9 0 0 1 10 3Z"/><path d="m17 2 1.2 3.8L22 7l-3.8 1.2L17 12l-1.2-3.8L12 7l3.8-1.2Z"/></svg><span class="night-wide">Вампиры против магов</span><span class="night-short" aria-hidden="true">Ночь</span></a>
     </nav>
     <p class="count" id="count"></p>
     <div class="people-search">
@@ -125,6 +129,33 @@
     </aside>
   </section>
   <section id="game-screen" role="tabpanel" aria-labelledby="game-tab" hidden></section>
+  <section id="tarot-screen" role="tabpanel" aria-labelledby="tarot-tab" hidden></section>
+  <section id="night-screen" role="tabpanel" aria-labelledby="night-tab" hidden>
+    <h1 class="sr-only">Вампиры против магов</h1>
+    <div class="night-toolbar">
+      <label class="night-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Найти героя" placeholder="Найти героя" autocomplete="off">
+      </label>
+      <div class="night-key">
+        <span class="nk-peak">Взаимные +5</span>
+        <span class="nk-strong">Оба от +3</span>
+        <span class="nk-story">Личная связь</span>
+        <span class="nk-rift">Хотя бы один ≤ −2</span>
+      </div>
+      <div class="night-views" role="group" aria-label="Вид">
+        <button type="button" data-night-view="graph" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5m0 8v5M3 12h5m8 0h5"/></svg>Графы</button>
+        <button type="button" data-night-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M2 5h2M2 12h2M2 19h2"/></svg>Состав</button>
+      </div>
+    </div>
+    <div class="night-search-results" hidden></div>
+    <div class="night-picker" role="group" aria-label="Показать сторону"></div>
+    <div class="night-duel"></div>
+    <dialog class="night-card" aria-labelledby="night-person-name">
+      <button type="button" class="night-close" aria-label="Закрыть карточку" autofocus>×</button>
+      <div class="night-reader"></div>
+    </dialog>
+  </section>
   <section id="conflict-screen" class="conflict-screen" role="tabpanel" aria-labelledby="conflict-tab" hidden>
     <main class="conflict-main"><h1>Конфликт</h1><div data-conflict-map></div></main>
     <aside class="conflict-controls" aria-label="Перки и участники"><h2>Перки</h2><div data-conflict-perks></div><div data-conflict-detail></div></aside>
@@ -144,6 +175,6 @@
   <script src="planner.bundle.js?v=20261212-gestures"></script>
   <script src="analysis.bundle.js?v=20261214-analysis"></script>
   <script src="conflict.bundle.js?v=20261210-conflict-likely-perks&amp;ui=3"></script>
-  <script type="module" src="app.js?v=20261214-tabs"></script>
+  <script type="module" src="app.js?v=20261216-roster"></script>
 </body>
 </html>

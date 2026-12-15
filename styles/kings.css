@@ -110,6 +110,14 @@
 .sk .sk-path button:hover { background:#29554c; }
 .sk .sk-path button[data-sk=declare] { border-color:#ce926a; background:#4c3025; }
 .sk-message { display:flex; text-align:left; max-width:740px; margin:14px auto; gap:12px; align-items:center; padding:10px 12px; background:#0f3237; font:15px/1.4 "Segoe UI",sans-serif; }
+.sk-luck {
+  display:flex; gap:12px; align-items:flex-start; text-align:left; margin:14px auto; padding:14px;
+  border:1px solid #cfa660; background:linear-gradient(110deg,#29433a,#102a2a);
+  font:15px/1.4 "Segoe UI",sans-serif;
+}
+.sk-luck .g-face { flex:none; width:48px; height:48px; }
+.sk-luck strong { display:block; font:20px/1.2 Georgia,serif; margin-bottom:5px; }
+.sk-luck small,.g-wrap small.sk-luck-note { margin-top:6px; color:#a0efd1; }
 
 .sk .g-story [data-sk-jump] {
   margin:8px auto; width:auto; min-height:0; border:none; box-shadow:none;

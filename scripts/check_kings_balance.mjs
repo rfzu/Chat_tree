@@ -56,7 +56,7 @@ for (const hero of Object.keys(leaders)) {
             if (!action.changes.confirmed) row.refused++;
           }
           s=advance(s,action.id,w);
-          assert.ok(s.moves>=0 && s.money>=0);
+          assert.ok(s.moves>=0 && s.tasksLeft>=0 && s.money>=0);
         }
         row.weeks++;
         if (s.log.some(e=>e.chapter===q.title)) row.repeated++;
@@ -69,6 +69,7 @@ for (const hero of Object.keys(leaders)) {
         if (report.kind==='cancel') row.canceled++;
         assert.ok(s.week<=weeks);
       }
+      assert.equal(s.log.filter(r=>r.luck).length,1,`${hero}, ${mode}, старт ${seed}`);
       if (mode==='independent') assert.ok(s.independent);
       row[s.end]++;
     }

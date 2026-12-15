@@ -1,4 +1,6 @@
 import * as game from './game.mjs';
+import * as tarot from './tarot.mjs';
+import * as night from './night.mjs?v=20261216-roster';
 import { createRelations } from './relations.mjs';
 import { mountMap } from './map-controller.mjs?v=20261212-gestures';
 import { arrangeWorkspace } from './workspace.js';
@@ -24,7 +26,7 @@ fetch("data.json", { cache: "no-cache" }).then(function (response) {
 function boot(data) {
   const model = createRelations(data);
   const map = mountMap(data, model);
-  const screens = { game, planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
+  const screens = { game, tarot, night, planner: window.PartyPlanner, analysis: window.EventAnalysis, conflict: window.Conflict };
   const mounted = new Set();
   mountNavigation((name, root) => {
     map.closeSearch();
