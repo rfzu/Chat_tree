@@ -1,4 +1,4 @@
-import { nightPositions } from './night-model.mjs';
+import { nightPositions } from './night-model.mjs?v=20261216-roster';
 
 const center = 320;
 const TAU = 2 * Math.PI;

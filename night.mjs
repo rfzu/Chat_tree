@@ -1,5 +1,5 @@
-import { createNight } from './night-model.mjs';
-import { makeGraph } from './night-graph.mjs';
+import { createNight } from './night-model.mjs?v=20261216-roster';
+import { makeGraph } from './night-graph.mjs?v=20261216-roster';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -96,7 +96,7 @@ export function mount({ root, data, relation }) {
       toggle.append(el('span', '', members.length));
       filter.append(toggle);
       const section = el('section', 'night-family');
-      section.append(el('h3', '', group.name), el('p', 'night-summary', group.summary));
+      section.append(el('h3', '', group.name), el('p', 'night-summary', group.summary || group.description));
       for (const hero of members) {
         const row = portraitButton(hero, 'night-row', hero.person.name);
         row.lastChild.append(el('small', '', hero.title));

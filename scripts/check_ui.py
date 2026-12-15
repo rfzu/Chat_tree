@@ -204,6 +204,13 @@ def check_night(page, url):
                 });
               });
             }"""), (width, side)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    night.locator('[data-night-view="list"]').click()
+    summaries = night.locator(".night-family > h3 + .night-summary:visible")
+    expect(summaries).to_have_count(16)
+    for summary in summaries.all():
+        assert summary.inner_text().strip() and summary.bounding_box()["height"] > 20
+    night.locator('[data-night-view="graph"]').click()
     page.set_viewport_size({"width": 375, "height": 812})
     night.locator('.night-picker [data-camp="mages"]').click()
     expect(night.locator('.night-camp[data-camp="vampires"]')).to_be_hidden()
