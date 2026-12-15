@@ -26,6 +26,8 @@ test('У каждого клана и школы есть своё описан�
   const groups = sides.flatMap(side => side.groups);
   assert.ok(groups.every(group => group.description?.trim()));
   assert.equal(new Set(groups.map(group => group.description)).size, groups.length);
+  assert.ok(groups.every(group => group.summary?.trim()));
+  assert.equal(new Set(groups.map(group => group.summary)).size, groups.length);
 });
 
 test('Отдельные круги без повторных рёбер, наложений и связей с чужим графом', () => {

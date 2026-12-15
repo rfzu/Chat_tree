@@ -271,12 +271,18 @@
   scroll-margin-bottom:16px;
 }
 .night-group-info h3 { font:normal 22px Georgia,serif; color:var(--tint); }
-.night-group-info p,.night-family p {
+.night-group-info p,.night-summary {
   grid-column:1/-1;
   padding:7px 0;
   font-size:15px;
   line-height:1.5;
   color:#e6dae0;
+}
+#night-screen .night-family .night-summary {
+  margin-block:10px;
+  padding:4px 0 4px 14px;
+  border-left:2px solid var(--tint);
+  text-align:left;
 }
 .is-list .night-roster { display:block; padding:12px 6%; }
 .night-family { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr)); gap:0 10px; margin:4px 0 18px; }

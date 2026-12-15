@@ -96,7 +96,7 @@ export function mount({ root, data, relation }) {
       toggle.append(el('span', '', members.length));
       filter.append(toggle);
       const section = el('section', 'night-family');
-      section.append(el('h3', '', group.name), el('p', '', group.description));
+      section.append(el('h3', '', group.name), el('p', 'night-summary', group.summary));
       for (const hero of members) {
         const row = portraitButton(hero, 'night-row', hero.person.name);
         row.lastChild.append(el('small', '', hero.title));
@@ -130,6 +130,10 @@ export function mount({ root, data, relation }) {
       root.classList.toggle('is-list', view.dataset.nightView === 'list');
       for (const button of root.querySelectorAll('[data-night-view]')) button.setAttribute('aria-pressed', button === view);
     });
+  }
+
+  if (new URLSearchParams(location.search).get('night') === 'list') {
+    root.querySelector('[data-night-view="list"]').click();
   }
 
   function hideSearch() {
