@@ -261,7 +261,23 @@
 #night-screen .night-groups button[aria-pressed=true], #night-screen .night-groups button:hover { border-color:currentColor; color:var(--tint); }
 .night-roster { display:none; }
 .night-picker, .night-camp { position:relative; }
-#night-screen.is-list :is(.night-graph,.night-groups) { display:none; }
+#night-screen.is-list :is(.night-graph,.night-groups,.night-group-info) { display:none; }
+.night-group-info:not(:empty) {
+  margin:14px auto 0;
+  width:min(92%,56ch);
+  padding:12px 0;
+  border-top:1px solid var(--mist);
+  text-align:center;
+  scroll-margin-bottom:16px;
+}
+.night-group-info h3 { font:normal 22px Georgia,serif; color:var(--tint); }
+.night-group-info p,.night-family p {
+  grid-column:1/-1;
+  padding:7px 0;
+  font-size:15px;
+  line-height:1.5;
+  color:#e6dae0;
+}
 .is-list .night-roster { display:block; padding:12px 6%; }
 .night-family { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr)); gap:0 10px; margin:4px 0 18px; }
 .night-family h3,.night-reader h3 {

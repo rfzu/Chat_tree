@@ -74,6 +74,10 @@ export function mount({ root, data, relation }) {
     const filter = el('div', 'night-groups');
     filter.setAttribute('role', 'group');
     filter.setAttribute('aria-label', side.title);
+    const info = el('div', 'night-group-info');
+    info.id = 'night-info-' + side.id;
+    info.setAttribute('aria-live', 'polite');
+    info.setAttribute('aria-atomic', 'true');
     const list = el('div', 'night-roster');
     for (const group of side.groups) {
       const members = side.roster.filter(h => h.group === group.name);
@@ -81,12 +85,18 @@ export function mount({ root, data, relation }) {
         const on = toggle.getAttribute('aria-pressed') !== 'true';
         for (const other of filter.children) other.setAttribute('aria-pressed', on && other === toggle);
         selectGroup(on ? group.name : '');
+        info.replaceChildren();
+        if (on) {
+          info.append(el('h3', '', group.name), el('p', '', group.description));
+          info.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
       });
+      toggle.setAttribute('aria-controls', info.id);
       toggle.setAttribute('aria-pressed', 'false');
       toggle.append(el('span', '', members.length));
       filter.append(toggle);
       const section = el('section', 'night-family');
-      section.append(el('h3', '', group.name));
+      section.append(el('h3', '', group.name), el('p', '', group.description));
       for (const hero of members) {
         const row = portraitButton(hero, 'night-row', hero.person.name);
         row.lastChild.append(el('small', '', hero.title));
@@ -94,7 +104,7 @@ export function mount({ root, data, relation }) {
       }
       list.append(section);
     }
-    panel.append(heading, graph, filter, list);
+    panel.append(heading, graph, filter, info, list);
     stage.append(panel);
   }
   pickSide(sides[0].id);

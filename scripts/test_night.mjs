@@ -22,6 +22,12 @@ test('Два равных состава покрывают всех людей 
   assert.equal(new Set(members.map(row => row[1])).size, members.length);
 });
 
+test('У каждого клана и школы есть своё описание', () => {
+  const groups = sides.flatMap(side => side.groups);
+  assert.ok(groups.every(group => group.description?.trim()));
+  assert.equal(new Set(groups.map(group => group.description)).size, groups.length);
+});
+
 test('Отдельные круги без повторных рёбер, наложений и связей с чужим графом', () => {
   for (const { roster, edges } of sides) {
     const points = nightPositions(roster);
