@@ -1,0 +1,176 @@
+#tarot-screen {
+  --vellum:#f5e9d2;
+  --gold:#efc785;
+  --rule:#a58c605a;
+  --night:#0c1624;
+  color:var(--vellum);
+  flex:1;
+  min-height:0;
+  min-width:0;
+  overflow:auto;
+  background:radial-gradient(ellipse at 18% 44%,#142c45,transparent 58%),var(--night);
+  scrollbar-color:#62594d var(--night);
+}
+#tarot-screen button { background:none; border:0; color:inherit; cursor:pointer; padding:0; }
+#tarot-screen button:hover { color:#ffda8e; }
+.tr-toolbar, .tr-work, .tr-gallery { width:100%; max-width:1680px; margin:auto; }
+.tr-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border-bottom:1px solid var(--rule);
+  padding:0 clamp(16px,3vw,54px);
+  height:68px;
+}
+.tr-toolbar h1 { font:normal 27px Georgia,serif; margin:0; }
+.tr-toolbar div { display:flex; align-self:stretch; gap:26px; }
+#tarot-screen .tr-toolbar button { font:500 15px "Segoe UI",sans-serif; color:#b6bcc7; border-bottom:2px solid transparent; }
+#tarot-screen .tr-toolbar button[aria-pressed=true] { color:var(--gold); border-color:currentColor; }
+.tr-work { display:grid; height:calc(100% - 68px); grid-template-columns:38% minmax(0,1fr); min-height:590px; }
+.tr-figure {
+  display:grid;
+  place-items:center;
+  grid-template-rows:minmax(0,1fr) auto;
+  gap:8px;
+  border-right:1px solid var(--rule);
+  padding:12px 4px 16px;
+  background-image:radial-gradient(#dab17a50 .7px, transparent .9px),radial-gradient(#ffeed435 .8px, transparent 1px);
+  background-size:67px 79px,113px 107px;
+  background-position:17px 9px,5px 35px;
+  container-type:size;
+}
+.tr-figure p { margin:0; color:#c6c7cb; font-size:13px; text-align:center; }
+.tr-tree {
+  position:relative;
+  width:min(100%,calc((100cqh - 32px) * .6383));
+  aspect-ratio:600/940;
+  container-type:inline-size;
+}
+.tr-tree svg { position:absolute; width:100%; height:100%; inset:0; }
+.tr-tree path { stroke:#bb9960; stroke-width:2.4; cursor:pointer; }
+.tr-tree path:is(.lit,:hover) { stroke:#ffdc91; stroke-width:5; filter:drop-shadow(0 0 5px #ffae31); }
+.tr-tree button { position:absolute; transform:translate(-50%,-50%); }
+#tarot-screen .tr-path {
+  width:max(29px,7.7cqw);
+  aspect-ratio:1;
+  display:grid;
+  place-content:center;
+  border:1px solid #ad8c57;
+  border-radius:50%;
+  font:500 max(11px,3cqw) Georgia,serif;
+  color:#efd399;
+  background:#102036;
+  box-shadow:0 0 0 3px #101e30;
+}
+#tarot-screen .tr-path:is([aria-pressed=true],:hover,:focus-visible) {
+  color:#23190b;
+  background:#ffda8b;
+  box-shadow:0 0 14px #f4a433a1;
+}
+#tarot-screen .tr-sphere {
+  width:14.5%;
+  aspect-ratio:1;
+  background-image:url(../docs/sephirot/drevo-slavyan.png);
+  background-size:624.39% auto;
+  border-radius:50%;
+  box-shadow:0 0 0 2px #c09957,0 0 0 4px #0e1621,0 0 0 5px #80653f;
+}
+#tarot-screen .tr-sphere:is(.lit,:focus-visible,:hover) {
+  box-shadow:0 0 0 2px #ffdf97,0 0 0 4px #60472d,0 0 0 6px #f2bf6a,0 0 25px 6px #dca5497a;
+}
+#tarot-screen .tr-sphere:last-child { width:12%; box-shadow:0 0 0 2px #b5c5e1,0 0 20px #bdd7ff80; }
+.tr-sphere span {
+  position:absolute;
+  left:50%;
+  top:89%;
+  transform:translateX(-50%);
+  font:normal max(13px,3.8cqw)/1.1 Georgia,serif;
+  padding:.13em .42em .17em;
+  border:1px solid #b3986c;
+  border-radius:4px;
+  background:#0b1525;
+  color:#f8dfaf;
+}
+.tr-sphere:last-child span { color:#def; border-color:#a6bfe3; }
+.tr-dock { min-height:0; display:grid; }
+.tr-reader {
+  width:100%;
+  height:100%;
+  min-height:0;
+  overflow:auto;
+  display:grid;
+  grid-template-columns:minmax(0,42fr) minmax(0,58fr);
+  align-items:start;
+  align-content:safe center;
+  gap:clamp(20px,2.4vw,40px);
+  padding:clamp(22px,2.8vw,52px);
+  scrollbar-color:#62594d transparent;
+}
+.tr-plate { width:100%; max-width:410px; margin:0 auto; align-self:center; }
+#tarot-screen .tr-art { display:block; width:100%; cursor:zoom-in; box-shadow:0 16px 38px #0009; }
+.tr-art img,.tr-gallery img { width:100%; aspect-ratio:2/3; display:block; }
+.tr-pager { display:flex; align-items:center; justify-content:space-between; margin-top:17px; color:var(--gold); font:italic 16px Georgia,serif; }
+#tarot-screen .tr-pager button, #tarot-screen .tr-close {
+  width:42px; height:42px; border-radius:50%; font:22px/1 system-ui;
+  border:1px solid #b79f6a88; display:grid; place-items:center;
+}
+#tarot-screen .tr-pager button:hover { background:#433321; }
+.tr-copy { width:100%; max-width:620px; align-self:center; margin:0 auto; }
+.tr-copy h2 { font:normal clamp(31px,3.15vw,56px)/1.06 Georgia,serif; margin:16px 0 8px; text-wrap:balance; }
+.tr-copy h3 { font:normal 21px/1.26 Georgia,serif; color:var(--gold); margin:0; }
+.tr-links { font-family:Georgia,serif; color:#dcc29e; }
+.tr-links button { text-decoration:underline; text-underline-offset:5px; text-decoration-color:var(--rule); min-height:32px; }
+.tr-copy blockquote { margin:20px 0; padding:16px 0; border-block:1px solid var(--rule); font:italic 19px/1.44 Georgia,serif; color:#eed7ad; }
+.tr-copy p { margin:0 0 1em; color:#d5dce2; font:normal clamp(16px,1.16vw,19px)/1.56 "Segoe UI",sans-serif; }
+.tr-copy p:last-child { margin-bottom:0; }
+.tr-info { grid-column:1/-1; }
+.tr-info h4 { font:22px Georgia,serif; margin:24px 0 10px; }
+#tarot-screen .tr-routes button { display:flex; width:100%; padding:12px 0; text-align:left; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; border-top:1px solid var(--rule); }
+.tr-routes span { color:var(--gold); }
+.tr-info small { display:block; margin-top:18px; color:#b3c2d1; line-height:1.55; }
+.tr-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(182px,1fr)); gap:30px 22px; padding:30px 3% 60px; }
+.tr-gallery button { font:18px Georgia,serif; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.tr-gallery span { color:var(--gold); font:14px "Segoe UI",sans-serif; }
+.tr-gallery img { margin-bottom:6px; box-shadow:0 8px 18px #0005; }
+.tr-gallery button:hover img { outline:2px solid var(--gold); outline-offset:3px; }
+#tarot-screen dialog { padding:0; background:#101e31; color:var(--vellum); border:1px solid #876d4c; max-height:94dvh; max-width:96vw; }
+#tarot-screen dialog::backdrop { background:#040912dc; }
+#tarot-screen .tr-close { position:absolute; top:8px; right:8px; z-index:1; background:#101e31f0; }
+.tr-modal { width:min(960px,94vw); }
+.tr-modal .tr-reader { padding:54px 34px 32px; max-height:93dvh; }
+.tr-zoom img { display:block; max-width:95vw; max-height:93dvh; cursor:zoom-out; }
+@media (min-width:801px) and (max-width:1130px) {
+  .tr-work { grid-template-columns:44% minmax(0,1fr); }
+  .tr-dock .tr-reader { display:block; }
+  .tr-dock .tr-plate { max-width:244px; margin-bottom:12px; }
+  .tr-dock .tr-links, .tr-dock :is(h2,h3) { text-align:center; }
+}
+@media (max-width:800px) {
+  .tr-toolbar { height:54px; padding:0 10px; gap:6px; }
+  .tr-toolbar h1 { font-size:19px; }
+  .tr-toolbar div { gap:14px; }
+  #tarot-screen .tr-toolbar button { font-size:13px; }
+  .tr-work { grid-template-columns:1fr; min-height:550px; height:calc(100% - 54px); }
+  .tr-figure { border:0; padding:8px 2px; }
+  .tr-figure p { font-size:12px; }
+  .tr-dock { display:none; }
+  .tr-modal .tr-reader { display:block; padding:20px 18px 28px; }
+  .tr-plate { max-width:min(70vw,280px); margin-bottom:12px; }
+  .tr-copy h2,.tr-copy h3,.tr-links { text-align:center; }
+  .tr-info h2 { margin-top:32px; }
+  .tr-gallery { grid-template-columns:repeat(auto-fill,minmax(135px,1fr)); gap:24px 14px; padding:16px 12px 38px; }
+  .tr-gallery button { font-size:16px; }
+  .tr-gallery span { font-size:13px; }
+}
+@media (max-width:380px) {
+  .tr-toolbar h1 { font-size:16px; }
+  .tr-toolbar div { gap:8px; }
+  #tarot-screen .tr-toolbar button { font-size:12px; }
+  .tr-pager span { font-size:14px; }
+  .screen-nav a { font-size:10px; }
+}
+@media (min-width:801px) and (max-width:1280px) {
+  .screen-nav a { padding-inline:5px; }
+  .count { display:none; }
+}
