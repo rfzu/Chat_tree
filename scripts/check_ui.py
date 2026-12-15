@@ -28,7 +28,7 @@ def check_guest_panel(page):
 def check_layout(page):
     for width, height in SIZES:
         page.set_viewport_size({"width": width, "height": height})
-        for screen in ("map", "analysis", "planner", "conflict", "game"):
+        for screen in ("map", "analysis", "planner", "conflict", "game", "tarot", "night"):
             tab = page.locator(f"#{screen}-tab")
             tab.click()
             expect(tab).to_have_attribute("aria-selected", "true")
@@ -136,6 +136,95 @@ def check_tools(page):
     expect(page.locator(".conflict-side-b .conflict-position-chip")).to_have_count(1)
     page.locator("[data-conflict-reset]").click()
     expect(page.locator(".conflict-rosters [data-conflict-person]")).to_have_count(0)
+
+
+def check_night(page, url):
+    page.set_viewport_size({"width": 1366, "height": 860})
+    page.goto(url + "#night")
+    page.reload()
+    night = page.locator("#night-screen")
+    expect(night).to_be_visible()
+    expect(page.locator("#night-tab")).to_have_accessible_name("Вампиры против магов")
+    expect(night.locator(".night-pair")).to_have_count(2)
+    expect(night.locator(".night-edge.is-peak")).to_have_count(4)
+    for side in ("vampires", "mages"):
+        camp = night.locator(f'.night-camp[data-camp="{side}"]')
+        expect(camp).to_be_visible()
+        expect(camp.locator(".night-node")).to_have_count(32)
+        assert camp.locator(".night-edge").count() > 0
+    card = night.locator("dialog")
+    # Check the actual paths, including segments in between control points.
+    for graph in night.locator(".night-graph").all():
+        assert graph.evaluate("""graph => {
+          const points = [...graph.querySelectorAll('.night-node')].map(button => ({
+            x: parseFloat(button.style.left) * 6.4, y: parseFloat(button.style.top) * 6.4
+          }));
+          const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+          return [...graph.querySelectorAll('.night-edge')].every(path => {
+            const length = path.getTotalLength();
+            const start = path.getPointAtLength(0), end = path.getPointAtLength(length);
+            const others = points.filter(p => distance(start,p)>1 && distance(end,p)>1);
+            for (let i=0; i<length; i+=4) {
+              const p = path.getPointAtLength(i);
+              if (others.some(other => distance(other,p)<28)) return false;
+            }
+            return true;
+          });
+        }""")
+    night.locator('.night-node[data-night-id="24"]').click()
+    expect(card.locator("h2")).to_have_text("Ешка Мутаборова")
+    expect(card.locator(".night-profile")).to_contain_text("Маги · Вербена")
+    expect(card.locator(".night-gift")).to_have_text("Сфера · Материя")
+    expect(card.locator(".night-trial strong")).to_have_text("Искание")
+    expect(card.locator('[data-night-id="4"]')).to_contain_text("→ +5 ← +5")
+    card.locator("summary").first.click()
+    expect(card.locator("details").first).to_contain_text("скалолазы")
+    page.keyboard.press("Escape")
+    expect(card).to_be_hidden()
+    search = night.locator("input")
+    search.fill("Black Chameleon")
+    search.press("Enter")
+    expect(card).to_be_visible()
+    expect(card.locator("h2")).to_have_text("Вика Китай Город")
+    card.locator(".night-close").click()
+    for width in (320, 375, 430):
+        page.set_viewport_size({"width": width, "height": 812})
+        for side in ("vampires", "mages"):
+            night.locator(f'.night-picker [data-camp="{side}"]').click()
+            assert night.locator(".night-graph:visible").evaluate("""graph => {
+              const nodes = [...graph.querySelectorAll('.night-node')];
+              return nodes.every(a => {
+                const label = a.querySelector('.night-label').getBoundingClientRect();
+                return nodes.every(b => {
+                  if (a === b) return true;
+                  const p = b.querySelector('.night-portrait').getBoundingClientRect();
+                  const x = p.x + p.width / 2, y = p.y + p.height / 2;
+                  return Math.hypot(Math.max(label.left-x, x-label.right, 0),
+                    Math.max(label.top-y, y-label.bottom, 0)) > p.width/2;
+                });
+              });
+            }"""), (width, side)
+    page.set_viewport_size({"width": 375, "height": 812})
+    night.locator('.night-picker [data-camp="mages"]').click()
+    expect(night.locator('.night-camp[data-camp="vampires"]')).to_be_hidden()
+    night.locator(".night-groups button:visible").first.click()
+    expect(night.locator(".night-node.is-lit:visible")).to_have_count(5)
+    night.locator('.night-node[data-night-id="8"]').click()
+    card.locator('[data-night-id="10"]').click()
+    expect(card.locator("h2")).to_have_text("Дионис Кожин")
+    expect(card.locator(".night-profile")).to_contain_text("Вампиры · Бруха")
+    expect(card.locator(".night-trial strong")).to_have_text("Искушение")
+    card.locator(".night-close").click()
+    night.locator('.night-bridges [data-night-id="46"]').click()
+    expect(card.locator(".night-profile")).to_contain_text("Маги · Общество Эфира")
+    expect(card.locator('[data-night-id="55"]')).to_contain_text("→ +5 ← +5")
+    card.locator(".night-close").click()
+    night.locator('[data-night-view="list"]').click()
+    expect(night.locator(".night-roster .night-row:visible")).to_have_count(32)
+    night.locator('.night-picker [data-camp="vampires"]').click()
+    night.locator('.night-roster [data-night-id="18"]').click()
+    expect(card.locator("h2")).to_have_text("Игорь Шаповалов")
+    card.locator(".night-close").click()
 
 
 def check_game(page, url):
@@ -347,7 +436,12 @@ def run(engine, url):
         expect(page.locator(".map-zoom, .graph-zoom, [data-zoom], #graph-reset")).to_have_count(0)
         check_layout(page)
         page.locator("#game-tab").press("ArrowRight")
+        expect(page.locator("#tarot-screen")).to_be_visible()
+        page.locator("#tarot-tab").press("ArrowRight")
+        expect(page.locator("#night-screen")).to_be_visible()
+        page.locator("#night-tab").press("ArrowRight")
         expect(page.locator("#map-screen")).to_be_visible()
+        check_night(page, url)
         check_game(page, url)
         check_goth_king(page)
         check_kings(page)
