@@ -1,4 +1,4 @@
-import { clans, schools } from './night-roster.mjs?v=20261216-roster';
+import { clans, schools } from './night-roster.mjs?v=20261216-yulia';
 
 export const factions = [
   { id: 'vampires', name: 'Вампиры', title: 'Клан', gift: 'Дисциплина', trial: 'Искушение', groups: clans },

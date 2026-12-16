@@ -1,6 +1,6 @@
 import * as game from './game.mjs';
 import * as tarot from './tarot.mjs';
-import * as night from './night.mjs?v=20261216-roster';
+import * as night from './night.mjs?v=20261216-yulia';
 import { createRelations } from './relations.mjs';
 import { mountMap } from './map-controller.mjs?v=20261212-gestures';
 import { arrangeWorkspace } from './workspace.js';

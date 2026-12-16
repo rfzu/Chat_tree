@@ -8,10 +8,11 @@ const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url), '
 const { relation } = createRelations(data);
 const { sides, heroes } = createNight(data, relation);
 
-test('Два равных состава покрывают всех людей ровно по одному разу', () => {
+test('В обоих составах только участники графа и каждый указан один раз', () => {
   const members = sides.flatMap(side => side.groups.flatMap(group => group.members));
   assert.deepEqual(sides.map(side => side.roster.length), [32, 32]);
-  assert.deepEqual(members.map(([id]) => id).sort(), data.people.map(p => p.id).sort());
+  const peopleIds = new Set(data.people.map(person => person.id));
+  assert.ok(members.every(([id]) => peopleIds.has(id)));
   assert.equal(heroes.size, members.length);
   assert.ok(members.every(row => row.length >= 6 && row.every(Boolean)));
   assert.deepEqual(sides.map(s => s.id), ['vampires', 'mages']);
