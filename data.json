@@ -1,6 +1,20 @@
 {
-  "actual_count": 65,
+  "actual_count": 66,
   "people": [
+    {
+      "id": "69",
+      "number": 69,
+      "name": "Хоббит",
+      "traits": [
+        "man",
+        "alcoholic",
+        "philosopher",
+        "psychologist",
+        "metal",
+        "humor"
+      ],
+      "photo": "photos/69.png"
+    },
     {
       "id": "68",
       "number": 68,
@@ -2484,6 +2498,27 @@
   ],
   "pairs": [
     {
+      "from": "69",
+      "to": "34",
+      "score": 1,
+      "reason": "Grim Party",
+      "trait": "grim-party"
+    },
+    {
+      "from": "69",
+      "to": "7",
+      "score": 1,
+      "reason": "ядерная гниль",
+      "trait": "rot-founder"
+    },
+    {
+      "from": "7",
+      "to": "69",
+      "score": 1,
+      "reason": "ядерная гниль",
+      "trait": "rot-founder"
+    },
+    {
       "from": "68",
       "to": "19",
       "score": 1,
@@ -3852,6 +3887,11 @@
     }
   ],
   "bonds": [
+    {
+      "a": "29",
+      "b": "69",
+      "perkId": "ex-bad"
+    },
     {
       "a": "57",
       "b": "38",

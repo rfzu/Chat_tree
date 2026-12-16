@@ -1,5 +1,5 @@
-import { createNight } from './night-model.mjs?v=20261216-yulia';
-import { makeGraph } from './night-graph.mjs?v=20261216-yulia';
+import { createNight } from './night-model.mjs?v=20261216-hobbit';
+import { makeGraph } from './night-graph.mjs?v=20261216-hobbit';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

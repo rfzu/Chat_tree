@@ -16,7 +16,7 @@ test('В обоих составах только участники графа 
   assert.equal(heroes.size, members.length);
   assert.ok(members.every(row => row.length >= 6 && row.every(Boolean)));
   assert.deepEqual(sides.map(s => s.id), ['vampires', 'mages']);
-  const allowed = new Set(['Вентру','Тореадор','Бруха','Тремер','Малкавиан','Гангрел']);
+  const allowed = new Set(['Вентру','Тореадор','Бруха','Тремер','Малкавиан','Гангрел','Носферату']);
   assert.ok(sides[0].groups.every(group => allowed.has(group.name)));
   assert.ok(heroes.get('44').tentative);
   assert.deepEqual(sides[1].roster.filter(h => h.group === 'Вербена').map(h => h.id).sort(), ['24','58','7']);
