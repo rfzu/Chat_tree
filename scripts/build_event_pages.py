@@ -174,7 +174,7 @@ def build(data):
                             f'<img class="event-cover" src="{items[0]["src"]}" alt="{escape(items[0]["alt"])}"></figure>')
         traits = {trait["id"]: trait for trait in data.get("traits", [])}
         traits_html = render_traits(event, traits)
-        trait_script = """  <script src="../../trait-icons.js" defer></script>
+        trait_script = """  <script src="../../src/components/trait-icons.js" defer></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       document.querySelectorAll(".event-traits [data-trait]").forEach(function (chip) {
@@ -207,10 +207,10 @@ def build(data):
   <meta property="og:description" content="{preview}">
   <meta property="og:image" content="{PUBLIC_BASE}{image}">
   <meta property="og:url" content="{PUBLIC_BASE}events/{event_id}/">
-  <link rel="stylesheet" href="../../styles.css?v=20261212-refactor">
+  <link rel="stylesheet" href="../../styles/base.css?v=20261212-refactor">
   <link rel="stylesheet" href="../../styles/events.css?v=20261212-refactor">
   <script src="../share.js" defer></script>
-{('  <script src="../../event-gallery.js?v=20261209-gallery" defer></script>' + chr(10)) if gallery else ''}{trait_script}</head>
+{('  <script src="../../src/components/event-gallery.js?v=20261209-gallery" defer></script>' + chr(10)) if gallery else ''}{trait_script}</head>
 <body>
   <header class="story-top">
     <a class="story-brand" href="../../"><img src="../../images/slowiany-logo.png" alt=""> Słowiańy</a>

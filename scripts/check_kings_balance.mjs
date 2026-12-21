@@ -1,11 +1,11 @@
 // Сравнение одинаковых стратегий на разных стартах. Не прогноз поведения игроков.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRelations } from '../relations.mjs';
-import { councilOptions } from '../kings/council.mjs';
-import { leaders, names, weeks } from '../kings/stories.mjs';
-import { advance, options, startSeason, scene } from '../kings/season.mjs';
-import { createWorld, roster, socialOptions } from '../kings/social.mjs';
+import { createRelations } from '../src/relations/relations.mjs';
+import { councilOptions } from '../src/game/kings/council.mjs';
+import { leaders, names, weeks } from '../src/game/kings/stories.mjs';
+import { advance, options, startSeason, scene } from '../src/game/kings/season.mjs';
+import { createWorld, roster, socialOptions } from '../src/game/kings/social.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url)));
 const original = JSON.stringify(data);

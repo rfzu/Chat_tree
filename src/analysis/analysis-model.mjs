@@ -1,6 +1,6 @@
-import { clusterProximityPeople } from "./proximity-clustering.mjs";
-import { assessCandidateRelations, classifyCandidate, findCandidateTriplets, getPlanningPair, PLANNER_GROUPS } from "./planner-model.mjs";
-import { describeCandidate, groupCandidateReasons } from "./planner-report.mjs";
+import { clusterProximityPeople } from "../graph/proximity-clustering.mjs";
+import { assessCandidateRelations, classifyCandidate, findCandidateTriplets, getPlanningPair, PLANNER_GROUPS } from "../planner/planner-model.mjs";
+import { describeCandidate, groupCandidateReasons } from "../planner/planner-report.mjs";
 
 const INVITE_COLORS = ["#48b58a", "#7ec8a3", "#2f8f6b", "#b7e0c8"];
 const AVOID_COLORS = ["#e99764", "#d4784a", "#c46b6b", "#f0c0a0"];

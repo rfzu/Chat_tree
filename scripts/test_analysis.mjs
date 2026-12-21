@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analysisEvents, buildEventAnalysis, distinctiveTraitIds, explainEventPerson } from "../analysis-model.mjs";
+import { analysisEvents, buildEventAnalysis, distinctiveTraitIds, explainEventPerson } from "../src/analysis/analysis-model.mjs";
 
 const traits = ["t1", "t2", "t3", "t4"];
 const attendees = ["a", "b", "c"].map(id => ({

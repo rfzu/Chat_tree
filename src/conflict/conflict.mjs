@@ -1,9 +1,9 @@
 import { recommendConflictPerks } from './conflict-recommendations.mjs';
 import { isEmptyConflict } from './conflict-layout.mjs';
-import { createConflictView, renderPerks, renderRosters, renderPositionActions, renderPeopleSearch, renderPersonDetail, renderRecommendations } from './conflict-view.js';
+import { createConflictView, renderPerks, renderRosters, renderPositionActions, renderPeopleSearch, renderPersonDetail, renderRecommendations } from './conflict-view.mjs';
 import { createConflictState, setPosition, removePosition, assignPerson, removePerson, buildConflictSnapshot } from './conflict-model.mjs';
 import { describeConflictCandidate } from './conflict-report.mjs';
-import { createConflictGraph } from './conflict-graph.js';
+import { createConflictGraph } from './conflict-graph.mjs';
 
 const instances = new WeakMap();
 let active = null;

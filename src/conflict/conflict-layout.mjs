@@ -1,4 +1,4 @@
-import { clusterProximityPeople } from './proximity-clustering.mjs';
+import { clusterProximityPeople } from '../graph/proximity-clustering.mjs';
 
 export const CONFLICT_DIAMETER = 54;
 const COLUMN_GAP = 96;

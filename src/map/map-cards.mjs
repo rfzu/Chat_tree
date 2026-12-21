@@ -1,5 +1,5 @@
-import { hasEvent, hasTrait } from './relations.mjs';
-import { kindLabel, kindOf, signed, ruleSentence } from './relation-labels.mjs';
+import { hasEvent, hasTrait } from '../relations/relations.mjs';
+import { kindLabel, kindOf, signed, ruleSentence } from '../relations/relation-labels.mjs';
 
 export function createCards(data, model, passes, backLabel) {
   const { people } = data;

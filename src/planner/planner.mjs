@@ -1,7 +1,7 @@
 import { createPlannerState, normalizePlannerState, recommendGuests } from './planner-model.mjs';
 import { buildPlannerReport } from './planner-report.mjs';
-import { createPlannerView } from './planner-view.js';
-import { createPlannerGraph } from './planner-graph.js';
+import { createPlannerView } from './planner-view.mjs';
+import { createPlannerGraph } from './planner-graph.mjs';
 import { layoutPlanner } from './planner-layout.mjs';
 
 const instances = new WeakMap();

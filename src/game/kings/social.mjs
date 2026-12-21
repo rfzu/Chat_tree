@@ -1,6 +1,6 @@
-import { assessPositions } from '../conflict-position.mjs';
-import { getTypeAffinity } from '../planner-model.mjs';
-import { clamp } from '../relations.mjs';
+import { assessPositions } from '../../conflict/conflict-position.mjs';
+import { getTypeAffinity } from '../../planner/planner-model.mjs';
+import { clamp } from '../../relations/relations.mjs';
 import { objection } from './agenda.mjs';
 import { debt } from './memory.mjs';
 import { candidates, leaders, names, rivals } from './stories.mjs';

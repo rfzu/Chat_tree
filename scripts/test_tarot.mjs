@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { readDeck, spheres } from '../tarot-model.mjs';
+import { readDeck, spheres } from '../src/tarot/tarot-model.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const people = new Set(JSON.parse(read('data.json')).people.map(p => p.id));

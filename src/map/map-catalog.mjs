@@ -1,4 +1,4 @@
-import { hasTrait, hasEvent, clamp } from './relations.mjs';
+import { hasTrait, hasEvent, clamp } from '../relations/relations.mjs';
 
 export function createCatalog(data, { contributions }, narrow, closeButton) {
   const { people } = data;

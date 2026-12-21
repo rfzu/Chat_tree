@@ -1,4 +1,4 @@
-import { gothKing } from './game-goths.mjs';
+import { gothKing } from './goths/game-goths.mjs';
 
 // Реплики вымышлены. Порядок решений — договориться, взять власть, чудить.
 export const heroes = {

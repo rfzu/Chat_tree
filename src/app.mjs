@@ -1,10 +1,10 @@
-import * as game from './game.mjs';
-import * as tarot from './tarot.mjs';
-import * as night from './night.mjs?v=20261216-hobbit';
-import { createRelations } from './relations.mjs';
-import { mountMap } from './map-controller.mjs?v=20261212-gestures';
-import { arrangeWorkspace } from './workspace.js';
-import { mountNavigation } from './navigation.mjs?v=20261214-tabs';
+import * as game from './game/game.mjs';
+import * as tarot from './tarot/tarot.mjs';
+import * as night from './night/night.mjs?v=20261216-hobbit';
+import { createRelations } from './relations/relations.mjs';
+import { mountMap } from './map/map-controller.mjs?v=20261212-gestures';
+import { arrangeWorkspace } from './core/workspace.mjs';
+import { mountNavigation } from './core/navigation.mjs?v=20261214-tabs';
 
 function loadError(error) {
   console.error(error);

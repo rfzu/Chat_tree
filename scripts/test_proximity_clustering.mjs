@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProximityTies, clusterProximityPeople } from '../proximity-clustering.mjs';
+import { buildProximityTies, clusterProximityPeople } from '../src/graph/proximity-clustering.mjs';
 
 const people = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id }));
 const relation = records => (a, b) => ({ level: records[a + b] ?? records[b + a] ?? 0 });

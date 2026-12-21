@@ -1,7 +1,7 @@
 import cytoscape from 'cytoscape';
 import { arrangeConflict, CONFLICT_DIAMETER, isEmptyConflict, undecidedCandidates } from './conflict-layout.mjs';
-import { buildProximityTies } from './proximity-clustering.mjs';
-import { plannerInitials } from './planner-portrait.mjs';
+import { buildProximityTies } from '../graph/proximity-clustering.mjs';
+import { plannerInitials } from '../planner/planner-portrait.mjs';
 import { findDropTarget, isCandidateDrop, screenToWorld } from './conflict-drag.mjs';
 
 export function createConflictGraph({ container, overlay, data, relation, onSelect, onAssign, onRemove }) {

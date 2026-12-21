@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PLANNER_TYPES, createPlannerState, normalizePlannerState } from '../planner-model.mjs';
-import { getPlanningRelation } from '../planner-model.mjs';
-import { getPlanningPair } from '../planner-model.mjs';
-import { assessCandidateRelations } from '../planner-model.mjs';
-import { getTypeAffinity } from '../planner-model.mjs';
-import { classifyCandidate } from '../planner-model.mjs';
-import { recommendGuests } from '../planner-model.mjs';
-import { assessConfirmedCompany } from '../planner-model.mjs';
-import { describeCandidate, buildPlannerReport } from '../planner-report.mjs';
-import { layoutPlannerCore } from '../planner-layout.mjs';
-import { layoutPlanner } from '../planner-layout.mjs';
-import { plannerInitials, plannerFallbackPhoto } from '../planner-portrait.mjs';
+import { PLANNER_TYPES, createPlannerState, normalizePlannerState } from '../src/planner/planner-model.mjs';
+import { getPlanningRelation } from '../src/planner/planner-model.mjs';
+import { getPlanningPair } from '../src/planner/planner-model.mjs';
+import { assessCandidateRelations } from '../src/planner/planner-model.mjs';
+import { getTypeAffinity } from '../src/planner/planner-model.mjs';
+import { classifyCandidate } from '../src/planner/planner-model.mjs';
+import { recommendGuests } from '../src/planner/planner-model.mjs';
+import { assessConfirmedCompany } from '../src/planner/planner-model.mjs';
+import { describeCandidate, buildPlannerReport } from '../src/planner/planner-report.mjs';
+import { layoutPlannerCore } from '../src/planner/planner-layout.mjs';
+import { layoutPlanner } from '../src/planner/planner-layout.mjs';
+import { plannerInitials, plannerFallbackPhoto } from '../src/planner/planner-portrait.mjs';
 
 test('fallback portraits retain emoji code points and escape SVG text', () => {
   assert.equal(plannerInitials('  🌲 Лесной путешественник  '), '🌲Л');

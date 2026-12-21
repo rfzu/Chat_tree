@@ -9,24 +9,24 @@
 - Правки через CLI проверяют данные перед записью; повторное добавление ничего не меняет.
 - Люди ссылаются на перки и события по строковым ID. Оценки `pairs` направленные;
   `bonds` симметричные. Несколько разных причин для одной пары допустимы.
-- Формула отношений: `contributions`, `applyRules`, `relation`, `clamp` в `relations.mjs`.
+- Формула отношений: `contributions`, `applyRules`, `relation`, `clamp` в `src/relations/relations.mjs`.
   Итог считается в браузере и ограничивается диапазоном −5…+5. Детали — `docs/GRAPH.md`.
-- Запуск — `app.js`, навигация — `navigation.mjs`, адаптивные панели — `workspace.js`.
-- Карта — `map-controller.mjs`, карточки — `map-cards.mjs`, каталог — `map-catalog.mjs`,
-  подписи — `relation-labels.mjs`, поиск — `people-search.mjs`.
-- Разметка — `index.html`, общие стили — `styles.css`, `workspace.css`, разделы — `styles/`.
-- Граф — `graph-view.js`, `euler-layout.js`, `proximity-layout.js`, `pyramid-layout.mjs`.
-  Иконки — `trait-icons.js`.
+- Запуск — `src/app.mjs`, навигация — `src/core/navigation.mjs`, адаптивные панели — `src/core/workspace.mjs`.
+- Карта — `src/map/map-controller.mjs`, карточки — `src/map/map-cards.mjs`, каталог — `src/map/map-catalog.mjs`,
+  подписи — `src/relations/relation-labels.mjs`, поиск — `src/map/people-search.mjs`.
+- Разметка — `index.html`, общие стили — `styles/base.css`, `styles/workspace.css`, разделы — `styles/`.
+- Граф — `src/graph/graph-view.mjs`, `src/graph/euler-layout.mjs`, `src/graph/proximity-layout.mjs`, `src/graph/pyramid-layout.mjs`.
+  Иконки — `src/components/trait-icons.js`.
 - После изменения модулей графа выполняй `npm run build`; bundle вручную не редактируй.
-- Мобильные сектора «Близости» — `mobile-proximity-layout.mjs`;
+- Мобильные сектора «Близости» — `src/graph/mobile-proximity-layout.mjs`;
   проверка: `node --test scripts/test_proximity_mobile.mjs`.
-- Способы кластеризации «Близости» — `proximity-clustering.mjs`;
+- Способы кластеризации «Близости» — `src/graph/proximity-clustering.mjs`;
   проверка: `node --test scripts/test_proximity_clustering.mjs`.
-- Планировщик: `planner.js`, `planner-model.mjs`, `planner-layout.mjs`,
-  `planner-report.mjs`, `planner-view.js`, `planner-graph.js`, `planner-portrait.mjs`;
+- Планировщик: `src/planner/planner.mjs`, `src/planner/planner-model.mjs`, `src/planner/planner-layout.mjs`,
+  `src/planner/planner-report.mjs`, `src/planner/planner-view.mjs`, `src/planner/planner-graph.mjs`, `src/planner/planner-portrait.mjs`;
   проверка: `node --test scripts/test_planner.mjs`, затем `npm run build`.
 - Фото — `photos/`, иллюстрации — `images/events/`; пути хранятся в JSON.
-- Галерея события — `event-gallery.js`; массив `images: [{src, alt}]` в событии,
+- Галерея события — `src/components/event-gallery.js`; массив `images: [{src, alt}]` в событии,
   `image` остаётся обложкой. После изменения галереи пересобери страницы событий.
 - Материалы событий — `materials/events/<id>/`: хронология, источники, медиа.
 - После изменения данных событий, их участников или материалов выполни

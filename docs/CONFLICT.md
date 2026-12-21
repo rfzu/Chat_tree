@@ -16,7 +16,7 @@ Escape, отмена указателя, потеря фокуса окна и �
 
 ## Рекомендации
 
-Расчёт использует направленные отношения из `relation` в `relations.mjs`. Для кандидата важна его оценка каждого человека на стороне.
+Расчёт использует направленные отношения из `relation` в `src/relations/relations.mjs`. Для кандидата важна его оценка каждого человека на стороне.
 
 Мотив отношений R равен сумме оценок кандидата к участникам стороны, делённой на число этих участников. Неизвестные связи дают нулевой вклад и отмечаются отдельно в объяснении. У пустой стороны R равен нулю.
 
@@ -38,10 +38,10 @@ Escape, отмена указателя, потеря фокуса окна и �
 
 ## Файлы и проверки
 
-- `conflict-model.mjs` хранит состояние, команды и единый снимок рекомендаций.
-- `conflict-position.mjs` оценивает позицию, `conflict-report.mjs` формирует объяснения.
-- `conflict-layout.mjs` адаптирует раскладку, `conflict-drag.mjs` проверяет геометрию переноса.
-- `conflict.js` управляет экраном, `conflict-view.js` формирует DOM, `conflict-graph.js` управляет отдельной сценой Cytoscape.
+- `src/conflict/conflict-model.mjs` хранит состояние, команды и единый снимок рекомендаций.
+- `src/conflict/conflict-position.mjs` оценивает позицию, `src/conflict/conflict-report.mjs` формирует объяснения.
+- `src/conflict/conflict-layout.mjs` адаптирует раскладку, `src/conflict/conflict-drag.mjs` проверяет геометрию переноса.
+- `src/conflict/conflict.mjs` управляет экраном, `src/conflict/conflict-view.mjs` формирует DOM, `src/conflict/conflict-graph.mjs` управляет отдельной сценой Cytoscape.
 - `conflict.bundle.js` генерируется командой `npm run build`.
 
 Проверка модели и раскладки выполняется командой `node --test scripts/test_conflict.mjs scripts/test_conflict_layout.mjs`. Для проверки соседних сценариев запустите `npm test`.

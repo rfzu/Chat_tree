@@ -1,4 +1,4 @@
-import { panorama, renderGoths } from './game-goths-view.mjs';
+import { panorama, renderGoths } from './goths/game-goths-view.mjs';
 import { campaign } from './kings/stories.mjs';
 import { startSeason, advance } from './kings/season.mjs';
 import { createWorld } from './kings/social.mjs';

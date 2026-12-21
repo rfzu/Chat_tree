@@ -1,6 +1,6 @@
 import cytoscape from "cytoscape";
-import { circles, memberships, arrangeEuler } from "./euler-layout.js";
-import { arrangeProximity } from "./proximity-layout.js";
+import { circles, memberships, arrangeEuler } from "./euler-layout.mjs";
+import { arrangeProximity } from "./proximity-layout.mjs";
 import { stackProximity, mobileProximityWidth } from "./mobile-proximity-layout.mjs";
 
 const communityColors = circles.map(circle => circle.color).concat("#8f9aa6");

@@ -16,15 +16,15 @@ npm start
 
 | Область | Файлы |
 | --- | --- |
-| Запуск и разделы | `index.html`, `app.js`, `navigation.mjs`, `workspace.js` |
-| Направленные оценки | `relations.mjs`, `relation-labels.mjs`, [описание формул](docs/GRAPH.md) |
-| Карта | `map-controller.mjs`, `graph-view.js`, модули раскладок |
-| Панель карты | `map-catalog.mjs`, `map-cards.mjs`, `people-search.mjs`, `image-viewer.mjs` |
-| Дополнительные режимы | `analysis.js`, `planner.js`, `conflict.js` и их модели |
-| Игра | `game.mjs`, `game-model.mjs`, `game-stories.mjs`, `styles/game.css` |
-| Оформление | `styles.css` для общих элементов, `workspace.css` для оболочки, `styles/` для экранов |
-| Персонажи | `character.html?id=1`, `character.js`, `character.css`, `characters/<id>.json` |
-| События | `scripts/build_event_pages.py`, `event-gallery.js`, `events/share.js`, `materials/events/` |
+| Запуск и разделы | `index.html`, `src/app.mjs`, `src/core/navigation.mjs`, `src/core/workspace.mjs` |
+| Направленные оценки | `src/relations/relations.mjs`, `src/relations/relation-labels.mjs`, [описание формул](docs/GRAPH.md) |
+| Карта | `src/map/map-controller.mjs`, `src/graph/graph-view.mjs`, модули раскладок |
+| Панель карты | `src/map/map-catalog.mjs`, `src/map/map-cards.mjs`, `src/map/people-search.mjs`, `src/components/image-viewer.mjs` |
+| Дополнительные режимы | `src/analysis/analysis.mjs`, `src/planner/planner.mjs`, `src/conflict/conflict.mjs` и их модели |
+| Игра | `src/game/game.mjs`, `src/game/game-model.mjs`, `src/game/game-stories.mjs`, `styles/game.css` |
+| Оформление | `styles/base.css` для общих элементов, `styles/workspace.css` для оболочки, `styles/` для экранов |
+| Персонажи | `character.html?id=1`, `src/components/character.js`, `styles/character.css`, `characters/<id>.json` |
+| События | `scripts/build_event_pages.py`, `src/components/event-gallery.js`, `events/share.js`, `materials/events/` |
 
 Карта создаётся при запуске. Остальные экраны инициализируются при первом открытии и сохраняют состояние при переключении. На ширине до 800 px включительно навигация находится внизу. При изменении ширины панели перемещаются вместе с их полями и обработчиками.
 

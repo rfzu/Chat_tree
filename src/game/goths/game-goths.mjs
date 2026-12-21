@@ -1,4 +1,4 @@
-import { clamp } from './relations.mjs';
+import { clamp } from '../../relations/relations.mjs';
 
 // По мотивам «Нашествия Питерских шизо-готов». Барная история и диалоги вымышлены.
 export const gothKing = {

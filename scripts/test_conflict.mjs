@@ -1,12 +1,12 @@
-import { recommendConflictPerks } from '../conflict-recommendations.mjs';
+import { recommendConflictPerks } from '../src/conflict/conflict-recommendations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assessPosition } from '../conflict-position.mjs';
-import { assessConflictCandidate } from '../conflict-model.mjs';
-import { buildConflictSnapshot } from '../conflict-model.mjs';
-import { describeConflictCandidate } from '../conflict-report.mjs';
-import { assessSideRelations } from '../conflict-model.mjs';
-import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition, removePosition } from '../conflict-model.mjs';
+import { assessPosition } from '../src/conflict/conflict-position.mjs';
+import { assessConflictCandidate } from '../src/conflict/conflict-model.mjs';
+import { buildConflictSnapshot } from '../src/conflict/conflict-model.mjs';
+import { describeConflictCandidate } from '../src/conflict/conflict-report.mjs';
+import { assessSideRelations } from '../src/conflict/conflict-model.mjs';
+import { createConflictState, normalizeConflictState, assignPerson, removePerson, setPosition, removePosition } from '../src/conflict/conflict-model.mjs';
 
 const people = [{ id: '1' }, { id: '2' }];
 const traits = [{ id: 'sober' }];

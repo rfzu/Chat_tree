@@ -1,7 +1,7 @@
-import { ruleSentence } from '../relation-labels.mjs';
+import { ruleSentence } from '../src/relations/relation-labels.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRelations } from '../relations.mjs';
+import { createRelations } from '../src/relations/relations.mjs';
 
 function fixture() {
   return createRelations({

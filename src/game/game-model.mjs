@@ -1,5 +1,5 @@
-import { clamp } from './relations.mjs';
-import { playGoths } from './game-goths.mjs';
+import { clamp } from '../relations/relations.mjs';
+import { playGoths } from './goths/game-goths.mjs';
 import { heroes } from './game-stories.mjs';
 
 export const limits = { friends: 3, power: 8, stress: 8, weird: 3 };

@@ -4,7 +4,7 @@
 
 Расчёт отношений тот же, что на карте: `contributions`, `relation`, диапазон −5…+5. Перки события сами по себе баллы не меняют. Они называют группы и объясняют карточку человека.
 
-Код: `analysis.js`, `analysis-model.mjs`. Кластеры внутри одного перка считаются тем же способом, что «Близость»: `proximity-clustering.mjs`. Карточка человека берёт группу планировщика из `planner-model.mjs`. После правки этих модулей нужна сборка `npm run build`. Проверка: `node --test scripts/test_analysis.mjs scripts/test_planner.mjs`.
+Код: `src/analysis/analysis.mjs`, `src/analysis/analysis-model.mjs`. Кластеры внутри одного перка считаются тем же способом, что «Близость»: `src/graph/proximity-clustering.mjs`. Карточка человека берёт группу планировщика из `src/planner/planner-model.mjs`. После правки этих модулей нужна сборка `npm run build`. Проверка: `node --test scripts/test_analysis.mjs scripts/test_planner.mjs`.
 
 ## Экран
 

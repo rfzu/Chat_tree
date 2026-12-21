@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { createRelations } from '../relations.mjs';
-import { createWorld, preference, invitation, connection, guests } from '../kings/social.mjs';
-import { candidates, leaders, rivals } from '../kings/stories.mjs';
-import { renderSeason } from '../kings/view.mjs';
-import { election, result } from '../kings/election.mjs';
-import { heard } from '../kings/memory.mjs';
+import { createRelations } from '../src/relations/relations.mjs';
+import { createWorld, preference, invitation, connection, guests } from '../src/game/kings/social.mjs';
+import { candidates, leaders, rivals } from '../src/game/kings/stories.mjs';
+import { renderSeason } from '../src/game/kings/view.mjs';
+import { election, result } from '../src/game/kings/election.mjs';
+import { heard } from '../src/game/kings/memory.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, replay, startSeason, scene, options } from '../kings/season.mjs';
+import { advance, replay, startSeason, scene, options } from '../src/game/kings/season.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url)));
 const w = createWorld(data, createRelations(data).relation);

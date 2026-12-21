@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stackProximity, mobileProximityWidth } from '../mobile-proximity-layout.mjs';
+import { stackProximity, mobileProximityWidth } from '../src/graph/mobile-proximity-layout.mjs';
 
 test('mobile sectors keep membership, fit the width and stack without overlap', () => {
   const positions = {};

@@ -1,9 +1,9 @@
 import { createCards } from './map-cards.mjs';
-import { signed } from './relation-labels.mjs';
-import { createPyramid } from './pyramid-layout.mjs';
+import { signed } from '../relations/relation-labels.mjs';
+import { createPyramid } from '../graph/pyramid-layout.mjs';
 import { createCatalog } from './map-catalog.mjs';
-import { clamp, hasEvent, hasTrait } from './relations.mjs';
-import { createImageViewer } from './image-viewer.mjs';
+import { clamp, hasEvent, hasTrait } from '../relations/relations.mjs';
+import { createImageViewer } from '../components/image-viewer.mjs';
 import { mountPeopleSearch } from './people-search.mjs';
 
 export function mountMap(data, model) {

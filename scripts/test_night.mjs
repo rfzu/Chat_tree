@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRelations } from '../relations.mjs';
-import { createNight, linkType, nightPositions } from '../night-model.mjs';
+import { createRelations } from '../src/relations/relations.mjs';
+import { createNight, linkType, nightPositions } from '../src/night/night-model.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url), 'utf8'));
 const { relation } = createRelations(data);

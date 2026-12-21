@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrangeConflict } from '../conflict-layout.mjs';
-import { screenToWorld, pointInPolygon, findDropTarget, isCandidateDrop } from '../conflict-drag.mjs';
-import { cloudOutline } from '../conflict-layout.mjs';
+import { arrangeConflict } from '../src/conflict/conflict-layout.mjs';
+import { screenToWorld, pointInPolygon, findDropTarget, isCandidateDrop } from '../src/conflict/conflict-drag.mjs';
+import { cloudOutline } from '../src/conflict/conflict-layout.mjs';
 
 test('dense 64-person conflict has no overlapping circles', () => {
   const people = Array.from({ length: 64 }, (_, i) => ({ id: String(i), name: 'Участник ' + i }));

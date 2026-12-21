@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRelations } from '../relations.mjs';
-import { play } from '../game-model.mjs';
-import { gothKing, acts, endings, failedTruce, paths, breakingPoint } from '../game-goths.mjs';
+import { createRelations } from '../src/relations/relations.mjs';
+import { play } from '../src/game/game-model.mjs';
+import { gothKing, acts, endings, failedTruce, paths, breakingPoint } from '../src/game/goths/game-goths.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../data.json', import.meta.url)));
 const original = JSON.stringify(data);
