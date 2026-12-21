@@ -11,12 +11,12 @@ import { assessConfirmedCompany } from '../src/planner/planner-model.mjs';
 import { describeCandidate, buildPlannerReport } from '../src/planner/planner-report.mjs';
 import { layoutPlannerCore } from '../src/planner/planner-layout.mjs';
 import { layoutPlanner } from '../src/planner/planner-layout.mjs';
-import { plannerInitials, plannerFallbackPhoto } from '../src/planner/planner-portrait.mjs';
+import { personInitials, fallbackPhoto } from '../src/components/portrait.mjs';
 
 test('fallback portraits retain emoji code points and escape SVG text', () => {
-  assert.equal(plannerInitials('  🌲 Лесной путешественник  '), '🌲Л');
-  assert.equal(plannerInitials(''), '');
-  const svg = decodeURIComponent(plannerFallbackPhoto('🌲 <имя').split(',').slice(1).join(','));
+  assert.equal(personInitials('  🌲 Лесной путешественник  '), '🌲Л');
+  assert.equal(personInitials(''), '');
+  const svg = decodeURIComponent(fallbackPhoto('🌲 <имя').split(',').slice(1).join(','));
   assert.ok(svg.includes('🌲&lt;'));
   assert.ok(!svg.includes('<имя'));
 });

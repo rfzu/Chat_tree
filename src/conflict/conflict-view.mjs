@@ -1,7 +1,4 @@
-export function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-}
-
+import { escapeHtml } from '../core/html.mjs';
 export function createConflictView(root) {
   root.querySelector('.conflict-main').innerHTML = `
     <header class="conflict-heading"><div><h1>Конфликт</h1><p>Кто за кого впишется</p></div><button type="button" data-conflict-reset>Сбросить</button></header>

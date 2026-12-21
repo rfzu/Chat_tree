@@ -12,7 +12,7 @@
 - Формула отношений: `contributions`, `applyRules`, `relation`, `clamp` в `src/relations/relations.mjs`.
   Итог считается в браузере и ограничивается диапазоном −5…+5. Детали — `docs/GRAPH.md`.
 - Запуск — `src/app.mjs`, навигация — `src/core/navigation.mjs`, адаптивные панели — `src/core/workspace.mjs`.
-- Карта — `src/map/map-controller.mjs`, карточки — `src/map/map-cards.mjs`, каталог — `src/map/map-catalog.mjs`,
+- Карта — `src/map/map-controller.mjs`, рёбра — `src/map/map-edges.mjs`, карточки — `src/map/map-cards.mjs`, каталог — `src/map/map-catalog.mjs`,
   подписи — `src/relations/relation-labels.mjs`, поиск — `src/map/people-search.mjs`.
 - Разметка — `index.html`, общие стили — `styles/base.css`, `styles/workspace.css`, разделы — `styles/`.
 - Граф — `src/graph/graph-view.mjs`, `src/graph/euler-layout.mjs`, `src/graph/proximity-layout.mjs`, `src/graph/pyramid-layout.mjs`.
@@ -23,7 +23,7 @@
 - Способы кластеризации «Близости» — `src/graph/proximity-clustering.mjs`;
   проверка: `node --test tests/test_proximity_clustering.mjs`.
 - Планировщик: `src/planner/planner.mjs`, `src/planner/planner-model.mjs`, `src/planner/planner-layout.mjs`,
-  `src/planner/planner-report.mjs`, `src/planner/planner-view.mjs`, `src/planner/planner-graph.mjs`, `src/planner/planner-portrait.mjs`;
+  `src/planner/planner-report.mjs`, `src/planner/planner-view.mjs`, `src/planner/planner-graph.mjs`, `src/components/portrait.mjs`;
   проверка: `node --test tests/test_planner.mjs`, затем `npm run build`.
 - Фото — `photos/`, иллюстрации — `images/events/`; пути хранятся в JSON.
 - Галерея события — `src/components/event-gallery.js`; массив `images: [{src, alt}]` в событии,

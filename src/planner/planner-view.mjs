@@ -1,6 +1,6 @@
 import { PLANNER_TYPES, PLANNER_GROUPS } from './planner-model.mjs';
 import { describeCandidate } from './planner-report.mjs';
-import { plannerInitials } from './planner-portrait.mjs';
+import { personInitials } from '../components/portrait.mjs';
 
 export function plannerElement(tag, className = '', text = '') {
   const element = document.createElement(tag);
@@ -10,7 +10,7 @@ export function plannerElement(tag, className = '', text = '') {
 }
 
 export function plannerPortrait(person) {
-  const fallback = () => plannerElement('span', 'planner-initials', plannerInitials(person.name));
+  const fallback = () => plannerElement('span', 'planner-initials', personInitials(person.name));
   if (!person.photo) return fallback();
   const img = plannerElement('img', 'planner-portrait');
   img.src = person.photo; img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy';

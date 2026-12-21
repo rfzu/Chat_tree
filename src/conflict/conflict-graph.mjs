@@ -1,7 +1,7 @@
 import cytoscape from 'cytoscape';
 import { arrangeConflict, CONFLICT_DIAMETER, isEmptyConflict, undecidedCandidates } from './conflict-layout.mjs';
 import { buildProximityTies } from '../graph/proximity-clustering.mjs';
-import { plannerInitials } from '../planner/planner-portrait.mjs';
+import { personInitials } from '../components/portrait.mjs';
 import { findDropTarget, isCandidateDrop, screenToWorld } from './conflict-drag.mjs';
 
 export function createConflictGraph({ container, overlay, data, relation, onSelect, onAssign, onRemove }) {
@@ -87,7 +87,7 @@ export function createConflictGraph({ container, overlay, data, relation, onSele
         const side = ['a', 'b'].find(key => snapshot.state.sides[key].personIds.includes(person.id));
         const tendency = side || candidates.get(person.id)?.tendency;
         const color = tendency === 'a' ? '#48b58a' : tendency === 'b' ? '#e99764' : '#a7b6c4';
-        const initials = plannerInitials(person.name).replace(/[&<>]/g, '');
+        const initials = personInitials(person.name).replace(/[&<>]/g, '');
         const fallback = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#263a44"/><text x="32" y="40" text-anchor="middle" fill="${color}" font-family="sans-serif" font-size="24">${initials}</text></svg>`);
         const nodeData = { id: person.id, name: person.name, color, borderWidth: side ? 4 : 1.5, photo: person.photo || fallback };
         let node = cy.getElementById(person.id);

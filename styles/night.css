@@ -432,5 +432,6 @@
   .night-node { height:11.5cqw; transform:translate(-50%,-4cqw); }
 }
 @media (max-width:400px) {
+  .night-node .night-label { padding-inline:0; margin-top:.55cqw; }
   .night-graph { aspect-ratio:1 / 1.32; }
 }

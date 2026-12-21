@@ -207,7 +207,8 @@ def check_night(page, url):
     page.set_viewport_size({"width": 1440, "height": 900})
     night.locator('[data-night-view="list"]').click()
     summaries = night.locator(".night-family > h3 + .night-summary:visible")
-    expect(summaries).to_have_count(16)
+    clans, schools = 7, 10
+    expect(summaries).to_have_count(clans + schools)
     for summary in summaries.all():
         assert summary.inner_text().strip() and summary.bounding_box()["height"] > 20
     night.locator('[data-night-view="graph"]').click()
@@ -238,10 +239,10 @@ def check_night(page, url):
     card.locator(".night-close").click()
     night.locator('[data-night-view="list"]').click()
     expect(night.locator(".night-roster .night-row:visible")).to_have_count(32)
-    expect(night.locator(".night-summary:visible")).to_have_count(10)
+    expect(night.locator(".night-summary:visible")).to_have_count(schools)
     expect(night.locator(".night-family").filter(has_text="Пустые").locator(".night-summary")).to_contain_text("городской готики")
     night.locator('.night-picker [data-camp="vampires"]').click()
-    expect(night.locator(".night-summary:visible")).to_have_count(6)
+    expect(night.locator(".night-summary:visible")).to_have_count(clans)
     night.locator('.night-roster [data-night-id="18"]').click()
     expect(card.locator("h2")).to_have_text("Игорь Шаповалов")
     card.locator(".night-close").click()

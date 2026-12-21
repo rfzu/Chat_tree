@@ -1,10 +1,10 @@
 import cytoscape from 'cytoscape';
 import { PLANNER_COLORS } from './planner-layout.mjs';
-import { plannerFallbackPhoto } from './planner-portrait.mjs';
+import { fallbackPhoto } from '../components/portrait.mjs';
 
 function portrait(person) {
   if (person.photo) return person.photo;
-  return plannerFallbackPhoto(person.name);
+  return fallbackPhoto(person.name);
 }
 
 export function createPlannerGraph({ container, data, onInspect }) {

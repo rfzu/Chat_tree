@@ -26,7 +26,7 @@
   border-left: 1px solid var(--border);
 }
 
-.panel-top, .profile-head, .block, .rel-list, .panel-foot {
+.panel-top, .profile-head, .block, .rel-list {
   padding-left: 18px;
   padding-right: 18px;
 }
@@ -164,7 +164,6 @@
 .score.like { color: #fff; background: #6d5bd0; }
 .score.conflict { color: #fff; background: #e07a32; }
 
-.panel-foot { padding-bottom: 16px; }
 .linkish { width: 100%; height: 40px; }
 
 .empty-panel {
@@ -205,7 +204,7 @@
 .load-state { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--bg); }
 #card { scrollbar-width: thin; scrollbar-color: var(--border) var(--panel); }
 .panel-top { min-height: 60px; padding-top: 12px; padding-bottom: 12px; letter-spacing: 0; color: var(--muted); }
-.panel-top, .profile-head, .block, .rel-list, .panel-foot { padding-left: 24px; padding-right: 24px; }
+.panel-top, .profile-head, .block, .rel-list { padding-left: 24px; padding-right: 24px; }
 .panel-top { position: sticky; top: 0; z-index: 2; background: var(--panel); }
 .panel-actions .catalog-collapse { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:auto; min-width:44px; padding:0 10px; font-size:12px; color:var(--muted); }
 .catalog-rail { display:flex; flex-direction:column; align-items:center; gap:24px; width:56px; padding:20px 0; border:0; border-left:1px solid var(--border); background:var(--panel); color:var(--muted); cursor:pointer; }

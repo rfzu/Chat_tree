@@ -1,10 +1,7 @@
+import { escapeHtml } from '../core/html.mjs';
 import { analysisEvents, buildEventAnalysis, explainEventPerson } from "./analysis-model.mjs";
 
 const instances = new WeakMap();
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
-}
 
 function edgeColor(level) {
   if (level < 0) return "#e99764";
