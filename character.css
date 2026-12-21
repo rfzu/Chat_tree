@@ -62,6 +62,11 @@ main.character-content { display:block; flex:1; min-width:0; min-height:0; margi
 .character-content { scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
 .character-portrait { border-radius:10px; }
 .character-description { max-width:75ch; padding-bottom:14px; }
+.character-svp { margin:22px 0; padding-left:16px; border-left:2px solid #a9e4c7; }
+.character-svp p { margin:6px 0; }
+.character-svp summary { cursor:pointer; padding:6px 0; color:#a9e4c7; }
+.character-svp details { font-size:14px; }
+.character-svp strong { color:#a9e4c7; }
 .character-columns > section { min-width:0; overflow-wrap:anywhere; }
 .character-voice blockquote { border:1px solid var(--border); border-radius:8px; font-size:16px; }
 @media(max-width:800px) {

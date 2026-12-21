@@ -430,6 +430,12 @@ def check_pages(page, url, touch):
     toggle.click()
     page.locator('.character-person[data-id="1"]').click()
     expect(page.locator("#character-profile h1")).to_have_text("Мент")
+    svp = page.locator(".character-svp")
+    expect(svp.locator("h2")).to_have_text("СВП типаж")
+    expect(svp.locator(".character-chips span")).to_have_text(["говорительный", "айтишный", "звуковой"])
+    svp.locator("summary").click()
+    expect(svp.locator("details strong")).to_have_text(["говорительный", "айтишный", "звуковой"])
+    expect(svp.locator("details strong").first).to_be_visible()
     assert page.locator(".character-content").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
 
 

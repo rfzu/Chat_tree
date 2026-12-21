@@ -24,6 +24,46 @@ async function readJson(url, signal) {
   return response.json();
 }
 
+const vectorDescriptions = {
+  'айтишный': 'точность, внимание к деталям и опора на накопленный опыт.',
+  'говорительный': 'умение увлечь компанию рассказом, шуткой или меткой репликой.',
+  'кожный': 'расчёт времени, денег и усилий, интерес к правилам и выгоде.',
+  'зрительный': 'чуткость к настроению, яркие образы и эмоциональные связи.',
+  'звуковой': 'поиск смысла, интерес к абстрактным идеям и внутреннему миру.',
+  'мышечный': 'практическое действие, привычный ритм и работа сообща.',
+  'обонятельный': 'внимание к скрытым мотивам, рискам и возможным последствиям.',
+  'уретральный': 'инициатива, готовность вести за собой и делиться с группой.'
+};
+
+function renderSvp({ vectors, text, basis }) {
+  const section = element('section', '', 'character-svp');
+  section.append(element('h2', 'СВП типаж'));
+  if (!vectors.length) {
+    section.append(element('p', text, 'character-muted'));
+    return section;
+  }
+  const tags = element('div', '', 'character-chips');
+  for (const vector of vectors) tags.append(element('span', vector));
+  section.append(tags);
+  if (basis === 'quotes' || basis === 'brief') {
+    section.append(element('p', basis === 'quotes'
+      ? 'Набросок по цитатам из карточки'
+      : 'Набросок по нескольким репликам', 'character-muted'));
+  }
+  section.append(element('p', text, 'character-style-text'));
+
+  const help = element('details');
+  help.append(element('summary', 'Как читать типаж'));
+  help.append(element('p', 'Это игровая интерпретация речи по мотивам системно-векторной психологии. Первым указан самый заметный в переписке вектор.', 'character-muted'));
+  for (const vector of vectors) {
+    const line = element('p');
+    line.append(element('strong', vector), ' — ', vectorDescriptions[vector]);
+    help.append(line);
+  }
+  section.append(help);
+  return section;
+}
+
 function renderCharacter(person, data, profile) {
   document.title = person.name + ' · Słowiańy';
   const traits = (person.traits || []).map(id => data.traits.find(trait => trait.id === id)).filter(Boolean);
@@ -50,6 +90,7 @@ function renderCharacter(person, data, profile) {
   const description = element('section', '', 'character-description');
   description.append(element('h2', 'О персонаже'));
   description.append(element('p', profile?.verdict || 'Описание пока не добавлено.', 'character-verdict'));
+  if (profile?.svp) description.append(renderSvp(profile.svp));
   if (profile?.portrait) {
     description.append(element('h2', 'Портрет'));
     if (profile.portrait.label) description.append(element('p', profile.portrait.label, 'character-style-label'));
@@ -94,7 +135,7 @@ function renderCharacter(person, data, profile) {
   if (profile?.chat?.quotes?.length) {
     for (const quote of profile.chat.quotes) quotes.append(element('blockquote', quote.text));
   } else {
-    quotes.append(element('p', 'Реплик пока нет.', 'character-muted'));
+    quotes.append(element('p', 'Цитаты в карточку пока не добавлены.', 'character-muted'));
   }
   const columns = element('div', '', 'character-columns');
   columns.append(details, quotes);
