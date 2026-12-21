@@ -17,7 +17,7 @@ npm start
 | Область | Файлы |
 | --- | --- |
 | Запуск и разделы | `index.html`, `app.js`, `navigation.mjs`, `workspace.js` |
-| Направленные оценки | `relations.mjs`, `relation-labels.mjs`, [описание формул](GRAPH.md) |
+| Направленные оценки | `relations.mjs`, `relation-labels.mjs`, [описание формул](docs/GRAPH.md) |
 | Карта | `map-controller.mjs`, `graph-view.js`, модули раскладок |
 | Панель карты | `map-catalog.mjs`, `map-cards.mjs`, `people-search.mjs`, `image-viewer.mjs` |
 | Дополнительные режимы | `analysis.js`, `planner.js`, `conflict.js` и их модели |
@@ -53,4 +53,6 @@ npm run test:ui -- --browser webkit
 npm run test:ui -- --browser firefox
 ```
 
-План и журнал проверок находятся в [PLAN_REFACTOR.md](PLAN_REFACTOR.md).
+## Документация
+
+[Анализ](docs/ANALYSIS.md) · [Конфликт](docs/CONFLICT.md) · [Игра](docs/GAME.md) · [Ночь](docs/NIGHT.md) · [Таро](docs/tarot/README.md) · [Задачи](ROADMAP.md)

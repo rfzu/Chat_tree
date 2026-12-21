@@ -10,7 +10,7 @@
 - Люди ссылаются на перки и события по строковым ID. Оценки `pairs` направленные;
   `bonds` симметричные. Несколько разных причин для одной пары допустимы.
 - Формула отношений: `contributions`, `applyRules`, `relation`, `clamp` в `relations.mjs`.
-  Итог считается в браузере и ограничивается диапазоном −5…+5. Детали — `GRAPH.md`.
+  Итог считается в браузере и ограничивается диапазоном −5…+5. Детали — `docs/GRAPH.md`.
 - Запуск — `app.js`, навигация — `navigation.mjs`, адаптивные панели — `workspace.js`.
 - Карта — `map-controller.mjs`, карточки — `map-cards.mjs`, каталог — `map-catalog.mjs`,
   подписи — `relation-labels.mjs`, поиск — `people-search.mjs`.

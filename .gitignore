@@ -1,2 +1,7 @@
 node_modules/
 __pycache__/
+
+/.evil_ex-sync/
+/debug.log
+/photos.zip
+/relationship-graph.json
