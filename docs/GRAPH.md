@@ -27,7 +27,7 @@
 
 Расчёт находится в `src/graph/proximity-clustering.mjs`; фиксированное начальное значение генератора делает результат повторяемым. fCoSE размещает участников внутри найденных групп по исходным весам отношений. Кластеризация не меняет оценки людей, фильтры рёбер и планировщик. Раскладка кешируется; мобильные сектора строятся из того же результата.
 
-Проверки: `node --test scripts/test_proximity_clustering.mjs scripts/test_proximity_mobile.mjs`; сборка: `npm run build`.
+Проверки: `node --test tests/test_proximity_clustering.mjs tests/test_proximity_mobile.mjs`; сборка: `npm run build`.
 
 Разбор конкретного события, перки события и кластеры «звать / не звать» описаны в `ANALYSIS.md`.
 

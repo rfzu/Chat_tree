@@ -17,14 +17,14 @@
 - Разметка — `index.html`, общие стили — `styles/base.css`, `styles/workspace.css`, разделы — `styles/`.
 - Граф — `src/graph/graph-view.mjs`, `src/graph/euler-layout.mjs`, `src/graph/proximity-layout.mjs`, `src/graph/pyramid-layout.mjs`.
   Иконки — `src/components/trait-icons.js`.
-- После изменения модулей графа выполняй `npm run build`; bundle вручную не редактируй.
+- После изменения модулей графа выполняй `npm run build`; файлы dist/ вручную не редактируй.
 - Мобильные сектора «Близости» — `src/graph/mobile-proximity-layout.mjs`;
-  проверка: `node --test scripts/test_proximity_mobile.mjs`.
+  проверка: `node --test tests/test_proximity_mobile.mjs`.
 - Способы кластеризации «Близости» — `src/graph/proximity-clustering.mjs`;
-  проверка: `node --test scripts/test_proximity_clustering.mjs`.
+  проверка: `node --test tests/test_proximity_clustering.mjs`.
 - Планировщик: `src/planner/planner.mjs`, `src/planner/planner-model.mjs`, `src/planner/planner-layout.mjs`,
   `src/planner/planner-report.mjs`, `src/planner/planner-view.mjs`, `src/planner/planner-graph.mjs`, `src/planner/planner-portrait.mjs`;
-  проверка: `node --test scripts/test_planner.mjs`, затем `npm run build`.
+  проверка: `node --test tests/test_planner.mjs`, затем `npm run build`.
 - Фото — `photos/`, иллюстрации — `images/events/`; пути хранятся в JSON.
 - Галерея события — `src/components/event-gallery.js`; массив `images: [{src, alt}]` в событии,
   `image` остаётся обложкой. После изменения галереи пересобери страницы событий.
@@ -32,7 +32,7 @@
 - После изменения данных событий, их участников или материалов выполни
   `python scripts/build_event_pages.py`: `events/<id>/index.html` генерируются.
 - После правок данных запускай `python scripts/data_tool.py validate`.
-  После правок CLI — `python -m unittest discover -s scripts -p "test_*.py"`.
+  После правок CLI — `python -m unittest discover -s tests -p "test_*.py"`.
 - Общая проверка моделей, генератора и данных — `npm test`.
 - UI проверяй по затронутому сценарию через `npm start` или `npm run test:ui`
   (Python Playwright и Chromium, дополнительные движки описаны в `README.md`).

@@ -42,6 +42,6 @@ Escape, отмена указателя, потеря фокуса окна и �
 - `src/conflict/conflict-position.mjs` оценивает позицию, `src/conflict/conflict-report.mjs` формирует объяснения.
 - `src/conflict/conflict-layout.mjs` адаптирует раскладку, `src/conflict/conflict-drag.mjs` проверяет геометрию переноса.
 - `src/conflict/conflict.mjs` управляет экраном, `src/conflict/conflict-view.mjs` формирует DOM, `src/conflict/conflict-graph.mjs` управляет отдельной сценой Cytoscape.
-- `conflict.bundle.js` генерируется командой `npm run build`.
+- `dist/conflict.bundle.js` генерируется командой `npm run build`.
 
-Проверка модели и раскладки выполняется командой `node --test scripts/test_conflict.mjs scripts/test_conflict_layout.mjs`. Для проверки соседних сценариев запустите `npm test`.
+Проверка модели и раскладки выполняется командой `node --test tests/test_conflict.mjs tests/test_conflict_layout.mjs`. Для проверки соседних сценариев запустите `npm test`.

@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-import data_tool
+from scripts import data_tool
 
 
 class DataToolTests(unittest.TestCase):

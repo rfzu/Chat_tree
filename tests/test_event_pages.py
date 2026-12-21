@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import build_event_pages as pages
+from scripts import build_event_pages as pages
 
 
 class EventPageTests(unittest.TestCase):
