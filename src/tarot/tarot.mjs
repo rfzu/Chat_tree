@@ -8,7 +8,7 @@ const locations = [
 ];
 const portraits = [
   [510,204], [826,343], [191,344], [827,649], [190,650],
-  [511,760], [831,947], [189,947], [498,1056], [511,1330], [511,464]
+  [511,760], [831,947], null, [498,1056], [511,1330], [511,464]
 ];
 const cardArt = card => 'images/tarot/' + String(card.index).padStart(2, '0') + '.jpg';
 const label = card => card.numeral + ' · ' + card.title;
@@ -22,7 +22,7 @@ function button(text, className, action) {
   return item;
 }
 
-function treeView(tree, deck, showCard, showSphere) {
+function treeView(tree, deck, showCard, showSphere, people) {
   const svg = tree.querySelector('svg');
   function place(item, x, y) {
     item.style.left = x / 6 + '%';
@@ -46,9 +46,14 @@ function treeView(tree, deck, showCard, showSphere) {
   });
   const nodes = spheres.map((s, i) => {
     const item = button('', 'tr-sphere', () => showSphere(s));
-    const [x,y] = portraits[i];
-    // Sample the painted medallions on the existing 1024 × 1536 tree.
-    item.style.backgroundPosition = (x-82)/860*100 + '% ' + (y-82)/1372*100 + '%';
+    if (portraits[i]) {
+      const [x,y] = portraits[i];
+      // Sample the painted medallions on the existing 1024 × 1536 tree.
+      item.style.backgroundPosition = (x-82)/860*100 + '% ' + (y-82)/1372*100 + '%';
+    } else {
+      const photo = people.find(p => p.id === s.person).photo;
+      item.style.background = `url("${photo}") center / cover`;
+    }
     item.append(document.createElement('span'));
     item.firstChild.textContent = s.name;
     item.title = s.name + ' · ' + s.meaning;
@@ -105,7 +110,7 @@ function render(root, deck, data, relation) {
   const modal = find('.tr-modal'), zoom = find('.tr-zoom'), dock = find('.tr-dock');
   const gallery = find('.tr-gallery'), work = find('.tr-work');
   let current = deck[0], sphere = null;
-  const highlight = treeView(find('.tr-tree'), deck, showCard, showSphere);
+  const highlight = treeView(find('.tr-tree'), deck, showCard, showSphere, data.people);
 
   function display(open = true) {
     const popup = narrow.matches || !gallery.hidden;
