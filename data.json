@@ -3825,13 +3825,6 @@
       "event": "sober-movie-night"
     },
     {
-      "from": "4",
-      "to": "29",
-      "score": -1,
-      "reason": "утомили обсуждать",
-      "event": "sober-movie-night"
-    },
-    {
       "from": "2",
       "to": "39",
       "score": 1,
