@@ -3867,6 +3867,30 @@
       "to": "8",
       "score": 1,
       "reason": "лет 10 знакомы"
+    },
+    {
+      "from": "8",
+      "to": "12",
+      "score": 1,
+      "reason": "ЗОЖ"
+    },
+    {
+      "from": "12",
+      "to": "8",
+      "score": 1,
+      "reason": "ЗОЖ"
+    },
+    {
+      "from": "8",
+      "to": "39",
+      "score": 1,
+      "reason": "ЗОЖ"
+    },
+    {
+      "from": "39",
+      "to": "8",
+      "score": 1,
+      "reason": "ЗОЖ"
     }
   ],
   "bondPerks": [
