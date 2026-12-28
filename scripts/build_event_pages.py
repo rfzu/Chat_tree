@@ -3,7 +3,7 @@
 import json
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,7 +82,8 @@ def render_timeline(event_id, data, timeline=None):
             item = media[step["media"]]
             caption = escape(item.get("caption", ""))
             path = quote(item["file"], safe="")
-            image = (f'<figure class="timeline-media"><img src="../../materials/events/'
+            size = ' class="full-frame"' if item.get("fullFrame") else ""
+            image = (f'<figure class="timeline-media"><img{size} src="../../materials/events/'
                      f'{quote(event_id)}/media/{path}" alt="{caption}" loading="lazy">'
                      f'<figcaption>{caption}</figcaption></figure>')
         kind = escape(step.get("kind", ""))
@@ -90,6 +91,11 @@ def render_timeline(event_id, data, timeline=None):
         date_line = " · ".join(part for part in (date, kind) if part)
         title = escape(step["title"])
         note = escape(step.get("note", ""))
+        if link := step.get("link"):
+            url = urlsplit(link["url"])
+            if url.scheme != "https" or not url.hostname:
+                raise ValueError(f"Expected an HTTPS link in {event_id}/{step['id']}")
+            note += f' <a href="{escape(link["url"], quote=True)}">{escape(link["label"])}</a>'
         poll = render_poll_result(sources[step["pollSource"]]) if step.get("pollSource") else ""
         step_id = escape(step["id"], quote=True)
         featured = " timeline-featured" if step["id"] in highlights else ""

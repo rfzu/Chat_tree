@@ -146,7 +146,8 @@
         "sleero-hike",
         "sober-movie-night",
         "abandoned-fractures",
-        "capitalist-dispute"
+        "capitalist-dispute",
+        "voeslav-new-year"
       ],
       "photo": "photos/4.jpg"
     },
@@ -174,7 +175,8 @@
         "skazka",
         "blind-okhota-ix",
         "petersburg-goth-invasion",
-        "capitalist-dispute"
+        "capitalist-dispute",
+        "voeslav-new-year"
       ],
       "photo": "photos/5.jpg"
     },
@@ -218,7 +220,8 @@
         "shallow-grave",
         "ment-ny",
         "sleero-hike",
-        "capitalist-dispute"
+        "capitalist-dispute",
+        "voeslav-new-year"
       ],
       "photo": "photos/7.png"
     },
@@ -252,7 +255,8 @@
         "shashlik",
         "skazka",
         "shallow-grave",
-        "sleero-hike"
+        "sleero-hike",
+        "voeslav-new-year"
       ],
       "photo": "photos/8.png"
     },
@@ -291,7 +295,8 @@
         "shallow-grave",
         "darkness",
         "sleero-hike",
-        "sober-movie-night"
+        "sober-movie-night",
+        "voeslav-new-year"
       ],
       "photo": "photos/10.jpg"
     },
@@ -430,7 +435,8 @@
         "darkness",
         "ment-ny",
         "olegovich-bday",
-        "sleero-hike"
+        "sleero-hike",
+        "voeslav-new-year"
       ],
       "photo": "photos/17.jpg"
     },
@@ -466,7 +472,8 @@
         "olegovich-bday",
         "sober-movie-night",
         "abandoned-fractures",
-        "capitalist-dispute"
+        "capitalist-dispute",
+        "voeslav-new-year"
       ],
       "photo": "photos/18.jpg"
     },
@@ -668,7 +675,8 @@
         "ment-bday",
         "ment-ny",
         "petersburg-goth-invasion",
-        "capitalist-dispute"
+        "capitalist-dispute",
+        "voeslav-new-year"
       ],
       "photo": "photos/28.png"
     },
@@ -737,7 +745,8 @@
         "bar-fight",
         "gothic-brawl",
         "darkness",
-        "alisa-cafe"
+        "alisa-cafe",
+        "voeslav-new-year"
       ],
       "photo": "photos/32.png"
     },
@@ -815,7 +824,8 @@
         "stoned-repair",
         "olegovich-bday",
         "sleero-hike",
-        "sober-movie-night"
+        "sober-movie-night",
+        "voeslav-new-year"
       ],
       "photo": "photos/35.jpg"
     },
@@ -938,7 +948,8 @@
         "gamer"
       ],
       "events": [
-        "ment-bday"
+        "ment-bday",
+        "voeslav-new-year"
       ],
       "photo": "photos/42.jpg"
     },
@@ -1174,7 +1185,8 @@
         "gothic-brawl",
         "shallow-grave",
         "zabroha_fight",
-        "alisa-cafe"
+        "alisa-cafe",
+        "voeslav-new-year"
       ],
       "photo": "photos/59.jpg"
     },
@@ -2488,6 +2500,13 @@
       "text": "9 декабря 2026 года в Słowiańy разгорелся Капиталистический Спор. На вершине пирамиды — зажравшийся капиталист ТЕХ: ничего роскошного не покупал, «только хаты», а ещё удачно разогнал инвестиции. На ступени «буржуи» вместе устроились Влад и Игорь: Влад строит из себя нищего, но покупает третью квартиру, а Игорь вспоминает заработок 305 тысяч с премиями, заказывает шмота почти на сотку и поднимает порог среднего класса до миллиона. Сам средний класс представляет Вика Китай Город: спрашивает, как путешествовать с мужчиной, который зарабатывает вчетверо меньше, но оставляет творческую скидку талантливому музыканту. Ниже — полубомжи в лице Андрея Киселева: мечта выплатить ипотеку к 2038-му и возмущение чужой квартирной непринуждённостью. У основания, на ступени «бомжи», — Налари и Гриша. Налари подводит итог: «У меня зарплата ветка и марковки озон, вы все успешные :)».",
       "image": "images/events/capitalist-dispute.png",
       "imageAlt": "Пять ступеней пирамиды: зажравшийся капиталист ТЕХ в цилиндре с моноклем; буржуи Влад и Игорь; средний класс Вика; полубомжи Киселев; бомжи Налари и Гриша"
+    },
+    {
+      "id": "voeslav-new-year",
+      "label": "Воеслав на Новый год",
+      "text": "За несколько дней до Нового года Игорь спросил в чате, можно ли позвать на праздник «некого Артёма». На выяснение, что Артём — это Воеслав, ушло 15 минут. На выяснение, можно ли его позвать, — два вечера. Колос и Тех требовали уважать волю большинства. Кожин предложил распространить демократию на Хоббита и Ская, а СВД решил вычеркнуть из списка гостей самого себя. Игорь объявил новогоднее перемирие. Воеслава в итоге позвали, за что он благодарен Колосу и Теху на +1 каждому. А Тех по мотивам срача сделал для своей игры новогодний эпизод про Гринча.",
+      "image": "images/events/voeslav-new-year.png",
+      "imageAlt": "Воеслав с подарком на пороге новогодней вечеринки. Игорь поднимает бокал, а Кожин и СВД встречают гостя без восторга."
     }
   ],
   "eventRules": [
@@ -3879,6 +3898,48 @@
       "to": "8",
       "score": 1,
       "reason": "ЗОЖ"
+    },
+    {
+      "from": "10",
+      "to": "59",
+      "score": -1,
+      "reason": "Кожин выступил против приглашения Воеслава на Новый год",
+      "event": "voeslav-new-year"
+    },
+    {
+      "from": "59",
+      "to": "10",
+      "score": -1,
+      "reason": "Кожин выступил против приглашения Воеслава на Новый год",
+      "event": "voeslav-new-year"
+    },
+    {
+      "from": "32",
+      "to": "59",
+      "score": 1,
+      "reason": "Эльвира и Воеслав уладили разногласия перед Новым годом",
+      "event": "voeslav-new-year"
+    },
+    {
+      "from": "59",
+      "to": "32",
+      "score": 1,
+      "reason": "Эльвира и Воеслав уладили разногласия перед Новым годом",
+      "event": "voeslav-new-year"
+    },
+    {
+      "from": "59",
+      "to": "8",
+      "score": 1,
+      "reason": "Воеслав благодарен за то, что за него вступились и добились приглашения на Новый год",
+      "event": "voeslav-new-year"
+    },
+    {
+      "from": "59",
+      "to": "4",
+      "score": 1,
+      "reason": "Воеслав благодарен за то, что за него вступились и добились приглашения на Новый год",
+      "event": "voeslav-new-year"
     }
   ],
   "bondPerks": [

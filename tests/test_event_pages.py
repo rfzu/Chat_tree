@@ -10,6 +10,24 @@ from scripts import build_event_pages as pages
 
 
 class EventPageTests(unittest.TestCase):
+    def test_new_year_illustrations_and_game_link(self):
+        data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
+        html = (pages.ROOT / "events/voeslav-new-year/index.html").read_text(encoding="utf-8")
+        self.assertIn(pages.render_timeline("voeslav-new-year", data), html)
+        parts = ["images/events/voeslav-new-year.png", "10 за, 5 против",
+                 "media/democracy.png", "media/grinch.png", 'href="https://rfzu.github.io/kapusta3d/"']
+        positions = [html.index(part, html.index("<article")) for part in parts]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_timeline_link_escapes_text_and_rejects_non_https_urls(self):
+        link = {"url": "https://example.org/?x=1&y=2", "label": "Игра <3"}
+        timeline = {"steps": [{"id": "game", "title": "Игра", "link": link}]}
+        html = pages.render_timeline("sample", {"people": []}, timeline)
+        self.assertIn('<a href="https://example.org/?x=1&amp;y=2">Игра &lt;3</a>', html)
+        link["url"] = "javascript:alert(1)"
+        with self.assertRaises(ValueError):
+            pages.render_timeline("sample", {"people": []}, timeline)
+
     def test_movie_chronicle_references_both_chats_and_keeps_readable_text(self):
         data = json.loads((pages.ROOT / "data.json").read_text(encoding="utf-8"))
         timeline = pages.load_timeline("sober-movie-night")

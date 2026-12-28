@@ -36,6 +36,7 @@
 .timeline-featured h3 { font-size: 26px; }
 .timeline-media { margin: 0; }
 .timeline-media img { display: block; width: 100%; max-height: 340px; object-fit: cover; }
+.timeline-media img.full-frame { max-height: none; }
 .timeline-media figcaption { padding: 8px 20px 0; color: var(--muted); font-size: 11px; }
 .timeline-poll { margin-top:18px; padding:16px; background:#1d2933; border:1px solid var(--border); border-radius:10px; }
 .timeline-entry .timeline-poll-question { margin:0 0 12px; font-size:14px; line-height:1.5; }
